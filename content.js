@@ -29,14 +29,14 @@ window.SITE = {
 
   contact: {
     email:     'hello@example.com',
-    instagram: 'https://www.instagram.com/your_id/',   // 비우면('') 인스타 버튼이 숨겨집니다
-    instagramHandle: '@your_id'
+    instagram: 'https://www.instagram.com/chif_design/',   // 비우면('') 인스타 버튼이 숨겨집니다
+    instagramHandle: '@chif_design'
   },
 
   /* ---------- 2. 섹션 이름·포인트 색 ----------
      키(consulting / strategy / design)는 화면 레이아웃 종류라서 바꾸지 말고,
      label만 원하는 이름으로 바꾸세요. (예: 'Work', 'Lab', 'Archive')
-       consulting → 어두운 글라스 카드 + 리스트형 첫 화면
+       consulting → 흰 배경 About. 왼쪽 제목, 오른쪽 영문·한글
        strategy   → 가로 카드 슬라이더 + 정보 창
        design     → 스크롤 리스트 / 썸네일 그리드                      */
   navLabel: 'CHIF —',
@@ -66,8 +66,15 @@ window.SITE = {
 
   /* ---------- 4. 첫 화면(About 섹션) 문구 ---------- */
   consulting: {
-    lead: 'CHIF is a brand & design studio. <br>Our work begins with chance encounters that grow into <br>relationships. The ideas sparked by those connections <br>come together and gradually take shape as something new.<br>',
-    leadSub: 'CHIF는 우연한 만남으로 인연을 맺고, 그 안에서 시작된 상상들이 모여 <br>새로운 형태를 만들어가는 브랜드 디자인 스튜디오입니다.',
+    title: 'Who we are.',
+    lead: 'CHIF is a brand and design studio. Our work begins with chance encounters that grow into relationships, and the ideas from those connections take shape as something new.',
+    leadSub: 'CHIF는 우연한 만남으로 인연을 맺고, 그 안에서 시작된 상상들이 모여 새로운 형태를 만들어가는 브랜드 디자인 스튜디오입니다.',
+    howTitle: 'How To Works.',
+    canTitle: 'We Can Do.',
+    partnersTitle: 'Partners that\nbelieve in us.',
+    partnersEn: 'These are the clients who build a brand with us, from the first identity to the channels that follow.',
+    partnersKo: '브랜드의 방향과 아이덴티티를 함께 만들고, 론칭과 확장을 이어가는 클라이언트입니다.',
+    // 클라이언트 심볼은 img/clients/01.svg, 02.png … 파일만 넣으면 번호 순으로 자동 배치됩니다. 지원 확장자: svg, png, webp, jpg.
     miniLines: ['CHIF<br>Brand &amp; Design Studio'],
     whoTitle: 'Brand Development',
     who:      '브랜드의 방향과 아이덴티티를 설계하고, 2D·3D 비주얼과 캠페인, <br>공간을 통해 새로운 브랜드의 론칭과 기존 브랜드의 확장을 함께합니다.',
@@ -324,17 +331,56 @@ const esc=t=>String(t==null?'':t);
 document.title=C.brand.title||C.brand.name;
 [$('#logo-img'),$('#i-logo')].forEach(i=>{i.src=C.brand.logo;i.alt=C.brand.name});$('#home').setAttribute('aria-label',C.brand.name);
 $('#nav-lbl').innerHTML=esc(C.navLabel);
-$('#go-s').textContent=SECTIONS.strategy.label;$('#go-d').textContent=SECTIONS.design.label;
 {const ig=$('#f-ig');if(C.contact.instagram)ig.href=C.contact.instagram;else ig.remove();$('#f-mail').textContent=C.contact.email}
 {const cc=C.consulting;
- $('#c-bg').innerHTML=(cc.bgColors||[]).slice(0,3).map((c,i)=>['width:46vw;height:46vw;left:4vw;top:30vh','width:38vw;height:38vw;right:6vw;top:6vh;animation-delay:-6s','width:30vw;height:30vw;left:38vw;bottom:-6vh;animation-delay:-12s'][i]).map((st,i)=>`<i style="${st};background:${cc.bgColors[i]}"></i>`).join('');
- $('#c-lead').innerHTML=esc(cc.lead)+(cc.leadSub?`<span class="ko">${cc.leadSub}</span>`:'');
- $('#c-mini').innerHTML=(cc.miniLines||[]).join('<br>');$('#c-copy').innerHTML=`${esc(C.brand.copyright)}<br>All rights reserved`;
- $('#c-whot').innerHTML=esc(cc.whoTitle);$('#c-who').innerHTML=esc(cc.who);
- $('#c-services').innerHTML=(cc.services||[]).map((t,i)=>`<span>${cc.servicePrefix||''}${pad(i+1)}.</span><span>${t}</span>`).join('');
- $('#c-segs').innerHTML=(cc.segments||[]).map(([a,b])=>`<div class="c-seg"><span>${a}</span><span>${b}</span></div>`).join('');
- $('#c-casest').innerHTML=esc(cc.casesTitle);
- if(cc.fieldsTitle&&(cc.fields||[]).length){$('#c-fieldst').innerHTML=cc.fieldsTitle;$('#c-fields').innerHTML=cc.fields.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join('')}else{$('#c-fieldst').remove();$('#c-fields').remove()}}
+ $('#c-whot').textContent=cc.title||'Who we are.';
+ $('#c-lead').textContent=cc.lead||'';
+ $('#c-who').textContent=cc.leadSub||'';
+ $('#c-howt').textContent=cc.howTitle||'';
+ $('#c-howen').textContent=cc.lead||'';
+ $('#c-howko').textContent=String(cc.who||'').replace(/<br>/g,' ');
+ const groups=[
+   {n:'1', title:cc.fields?.[0]?.[0]||'Brand Strategy', kicker:cc.whoTitle||'Brand Development', items:(cc.fields||[]).map(([,b])=>b)},
+   {n:'2', title:'Brand Identity', kicker:'Practice', items:cc.services||[]},
+   {n:'3', title:cc.segments?.[0]?.[0]||'New brand', kicker:'Launch', items:[cc.segments?.[0]?.[1]].filter(Boolean)},
+   {n:'4', title:cc.segments?.[1]?.[0]||'Growing brand', kicker:'In-house', items:(cc.segments||[]).slice(1).map(([,b])=>b)}
+ ];
+ $('#c-can').textContent=cc.canTitle||'';
+ $('#c-groups').innerHTML=groups.map(g=>`<section><h3>${esc(g.title)}<sup>${esc(g.n)}</sup></h3><p class="kicker">${esc(g.kicker)}</p><ul>${g.items.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></section>`).join('');
+ $('#c-part').innerHTML=esc(cc.partnersTitle||'').split('\n').join('<br>');
+ $('#c-parten').textContent=cc.partnersEn||'';
+ $('#c-partko').textContent=cc.partnersKo||'';
+ const clientGrid=$('#client-grid');
+ const exts=['svg','png','webp','jpg','jpeg'];
+ const placeClients=(n)=>{
+   if(n>80) return;
+   const num=String(n).padStart(2,'0');
+   let e=0;
+   const tryExt=()=>{
+     if(e>=exts.length) return;
+     const img=new Image();
+     img.alt='';
+     img.onload=()=>{const cell=document.createElement('div');cell.className='client-mark';cell.appendChild(img);clientGrid.appendChild(cell);placeClients(n+1)};
+     img.onerror=()=>{e++;tryExt()};
+     img.src=`img/clients/${num}.${exts[e]}`;
+   };
+   tryExt();
+ };
+ placeClients(1);
+ const cBg=$('#c-bg');
+ cBg.innerHTML=(cc.bgColors||[]).slice(0,3).map((c,i)=>['width:46vw;height:46vw;left:4vw;top:30vh','width:38vw;height:38vw;right:6vw;top:6vh;animation-delay:-6s','width:30vw;height:30vw;left:38vw;bottom:-6vh;animation-delay:-12s'][i]).map((st,i)=>`<i style="${st};background:${cc.bgColors[i]}"></i>`).join('');
+ $('#c-casest').textContent=cc.casesTitle||'Selected work';
+ const cImgs={};
+ bySec('consulting').forEach((w,i)=>{
+   const row=document.createElement('div');row.className='c-case';
+   row.innerHTML=`<span>${pad(i+1)}.</span><span>${w.title} <span class="y">— ${w.sub}</span></span><span class="y year">${w.year}</span>`;
+   if(w.imgs.length){const im=new Image();im.src=`img/${w.imgs[0]}.jpg`;im.alt='';cBg.appendChild(im);cImgs[w.id]=im}
+   row.onmouseenter=()=>{Object.values(cImgs).forEach(x=>x.classList.remove('on'));if(cImgs[w.id])cImgs[w.id].classList.add('on');setViewing(SECTIONS.consulting.label+' / '+w.title);cursorLabel('Open case')};
+   row.onmouseleave=()=>{Object.values(cImgs).forEach(x=>x.classList.remove('on'));setViewing(SECTIONS.consulting.label+' / Overview');cursorLabel('')};
+   row.onclick=()=>{cursorLabel('');openViewer(w)};
+   $('#c-cases').appendChild(row);
+ });
+}
 {const ab=C.about;
  $$('[data-open="about"]').forEach(button=>button.textContent='Studio profile');
  $('#ab-title').textContent='Studio profile — '+C.brand.person;$('#ab-h').innerHTML=esc(ab.headline);$('#ab-txt').innerHTML=esc(ab.text);
@@ -349,10 +395,16 @@ const stripLogo=w=>{const m=Object.entries(C.stripLogos||{}).find(([k])=>String(
 
 /* ---------- sections nav / switching ---------- */
 const secNav=$('#sections');
+const sheetNav=$('#nav-sheet');
 Object.entries(SECTIONS).forEach(([k,v])=>{
   const b=document.createElement('button');b.className='hov';b.dataset.sec=k;
   b.innerHTML=`${v.label}<sup>${pad(bySec(k).length)}</sup>`;b.onclick=()=>show(k);secNav.appendChild(b);
+  const m=document.createElement('button');m.dataset.sec=k;m.textContent=v.label;m.onclick=()=>show(k);sheetNav.appendChild(m);
 });
+const navToggle=$('#nav-toggle');
+const setNavOpen=open=>{document.body.classList.toggle('nav-open',open);navToggle.setAttribute('aria-expanded',open?'true':'false')};
+navToggle.onclick=()=>setNavOpen(!document.body.classList.contains('nav-open'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setNavOpen(false)});
 function setViewing(t){$('#viewing').textContent='Viewing: '+t}
 const workThumbnail = '#d-grid .sq, #d-reel .im';
 function updateWorkViewing(element) {
@@ -376,10 +428,11 @@ function show(k,opts={}){
   peek.replaceChildren();
   SEC=k;document.body.dataset.sec=k;
   $$('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));
-  $$('#sections button').forEach(b=>b.classList.toggle('on',b.dataset.sec===k));
+  setNavOpen(false);
+  $$('#sections button, #nav-sheet button').forEach(b=>b.classList.toggle('on',b.dataset.sec===k));
   setAccent(SECTIONS[k].color);
   if(k!=='strategy'&&S.syncVideos)S.syncVideos();
-  if(k==='consulting'){setViewing(SECTIONS.consulting.label+' / Overview')}
+  if(k==='consulting'){const about=$('#s-consulting');about.scrollTop=0;setViewing(SECTIONS.consulting.label+' / Overview')}
   if(k==='strategy'){let i=opts.id?S.view.findIndex(w=>w.id===opts.id):S.cur;S.cur=Math.max(0,i);S.update()}
   if(k==='design'){updateWorkViewing(null);if(opts.id)setTimeout(()=>openViewer(WORKS.find(w=>w.id===opts.id)),350)}
   if(k==='consulting'&&opts.id)setTimeout(()=>openViewer(WORKS.find(w=>w.id===opts.id)),350);
@@ -394,17 +447,6 @@ function tick(){let t;try{t=new Intl.DateTimeFormat('en-GB',{timeZone:C.location
 tick();setInterval(tick,1000);
 
 /* ================= CONSULTING ================= */
-const cBg=$('#c-bg'), cImgs={};
-bySec('consulting').forEach((w,i)=>{
-  const r=document.createElement('div');r.className='c-case';
-  r.innerHTML=`<span>${pad(i+1)}.</span><span>${w.title} <span class="y">— ${w.sub}</span></span><span class="y">${w.year}</span>`;
-  if(w.imgs.length){const im=new Image();im.src=`img/${w.imgs[0]}.jpg`;im.alt='';cBg.appendChild(im);cImgs[w.id]=im}
-  r.onmouseenter=()=>{Object.values(cImgs).forEach(x=>x.classList.remove('on'));if(cImgs[w.id])cImgs[w.id].classList.add('on');setViewing(SECTIONS.consulting.label+' / '+w.title);cursorLabel('Open case')};
-  r.onmouseleave=()=>{Object.values(cImgs).forEach(x=>x.classList.remove('on'));setViewing(SECTIONS.consulting.label+' / Overview');cursorLabel('')};
-  r.onclick=()=>{cursorLabel('');openViewer(w)};
-  $('#c-cases').appendChild(r);
-});
-$$('[data-mode]').forEach(b=>b.onclick=()=>{$$('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));$('#c-card').classList.toggle('light',b.dataset.mode==='light')});
 
 /* ================= STRATEGY ================= */
 const S={view:bySec('strategy'),cur:0,slides:[],imgIdx:{}};
@@ -433,7 +475,7 @@ S.view.forEach((w,i)=>{
   stage.appendChild(s);S.slides.push(s);
 });
 S.layout=function(){
-  const W=innerWidth,m=mobile(),cx=m?W*.5:W*.33,nx=m?W*1.02:W*.98,px=m?-W*.02:-W*.04;
+  const W=innerWidth,cx=W*.33,nx=W*.98,px=-W*.04;
   this.slides.forEach((s,i)=>{
     const d=i-this.cur,sc=d===0?1:Math.abs(d)===1?.86:.8,w=s.firstChild.offsetWidth||300;
     const x=d===0?cx:d===1?nx:d===-1?px:(d>0?W*1.4:-W*.6);
@@ -594,7 +636,7 @@ bySec('design').forEach(w=>{
 });
 /* Instagram: 실제 사이트에 올릴 때 #ig-feed 안에 피드 위젯 코드를 붙여넣으면 됩니다 */
 if(C.contact.instagram){const ig=document.createElement('a');ig.className='d-ig up';ig.href=C.contact.instagram;ig.target='_blank';ig.rel='noopener';
- ig.innerHTML='<span>More on Instagram</span><span>Follow →</span>';
+ ig.innerHTML='<span>Instagram</span><span>Follow →</span>';
  const feed=document.createElement('div');feed.id='ig-feed';feed.style.gridColumn='1/-1';
  $('#d-grid').append(feed);document.body.appendChild(ig);}
 
@@ -665,7 +707,7 @@ Object.entries(SECTIONS).forEach(([k,v])=>{
   $('#ix-grid').appendChild(col);
 });
 function toggleIndex(f){const o=$('#index'),open=f===undefined?!o.classList.contains('open'):f;o.classList.toggle('open',open);$('#f-index').classList.toggle('on',open);if(!open)peek.classList.remove('on')}
-$('#f-index').onclick=()=>toggleIndex();$('#f-intro').onclick=e=>{e.stopPropagation();toggleIndex(false);$$('.win.open').forEach(w=>w.classList.remove('open'));playIntro()};$('#p-index').onclick=()=>toggleIndex(true);
+$('#f-index').onclick=()=>toggleIndex();$('#p-index').onclick=()=>toggleIndex(true);
 
 addEventListener('keydown',e=>{
   const vOpen=$('#viewer').classList.contains('open');
@@ -681,18 +723,22 @@ const setHH=()=>document.documentElement.style.setProperty('--hh',document.query
 
 /* ===== intro splash ===== */
 function playIntro(){
+  const progressBar = $('#i-bar');
   const counter = $('#i-count');
   if(counter) counter.hidden = true;
   const el=$('#intro'),sl=$('#i-slash');el.className='';sl.className='i-slash';sl.style.transform='';void sl.offsetWidth;document.body.classList.add('intro-on');
   const backgroundFilm = el.querySelector('.intro-film');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  // 배경은 img/chif-intro.mp4 파일만 교체하면 바뀝니다.
+  if (backgroundFilm) {
     if (!backgroundFilm.hasAttribute('src')) backgroundFilm.src = 'img/chif-intro.mp4';
     backgroundFilm.currentTime = 0;
-    backgroundFilm.play().catch(() => { /* The poster remains available. */ });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      backgroundFilm.play().catch(() => {});
+    }
   }
   let ended=false,ang=24,tAng=24,lastMove=0,hold=false,holdT=0,mx=innerWidth/2,my=innerHeight/2,lx=mx,ly=my;
   const end=()=>{if(ended)return;ended=true;sl.style.transform=`translate(-50%,-50%) rotate(${ang}deg) scaleY(1)`;void sl.offsetWidth;sl.style.transform='';el.classList.add('out','zoom');sl.classList.add('tick');clearInterval(flip);
-    setTimeout(()=>{el.classList.add('done');document.body.classList.remove('intro-on');if(typeof show==='function')window.__showSec('consulting')},1050);setTimeout(()=>{el.classList.add('gone');backgroundFilm.pause()},1700)};
+    setTimeout(()=>{el.classList.add('done');document.body.classList.remove('intro-on');if(typeof show==='function')window.__showSec('consulting')},1050);setTimeout(()=>{el.classList.add('gone');backgroundFilm?.pause()},1700)};
   const pairs=(C.intro.pairs&&C.intro.pairs.length)?C.intro.pairs:[[C.brand.name,'Portfolio']];
   const secI={};Object.values(SECTIONS).forEach((v,i)=>secI[v.label]=i);let k=0,done100=false;
   const setPair=i=>{if(done100)return;k=(i+pairs.length)%pairs.length;const [l,r]=pairs[k];$('#i-wl i').textContent=l;$('#i-wr i').textContent=r;
@@ -711,7 +757,8 @@ function playIntro(){
     const now=performance.now(),real=imgs.length?loaded/imgs.length:1,time=Math.min((now-t0)/3400,1);
     let target=Math.min(Math.max(real,(now-t0)/5000),time)*100;
     if(hold){holdT+=1;shown=Math.min(100,shown+1.6)}else shown+=(target-shown)*.08;
-    const n=Math.min(100,Math.round(shown+.4));$('#i-bar').style.width=n+'%';
+    const n=Math.min(100,Math.round(shown+.4));
+    if (progressBar) progressBar.style.width = n + '%';
     el.style.setProperty('--hold',hold?1:0);
     /* slash follows cursor */
     if(now-lastMove<1200){const dx=mx-innerWidth/2,dy=my-innerHeight/2;tAng=Math.atan2(dx,-dy)*180/Math.PI;if(tAng>90)tAng-=180;if(tAng<-90)tAng+=180}else tAng=24;
@@ -733,7 +780,7 @@ function playIntro(){
 }
 $('#i-topc').textContent=C.intro.topCenter||'';$('#i-hint').textContent=C.intro.hint||'';
 $('#i-secs').innerHTML=Object.values(SECTIONS).map((v,i)=>`<span>${pad(i+1)} ${v.label}</span>`).join('');
-if(location.hash==='#design'){$('#intro').className='gone';document.body.classList.remove('intro-on')}else if(C.intro.enabled===false){$('#intro').className='gone';document.body.classList.remove('intro-on');$('#f-intro').remove()}else playIntro();
+if(location.hash==='#design'){$('#intro').className='gone';document.body.classList.remove('intro-on')}else if(C.intro.enabled===false){$('#intro').className='gone';document.body.classList.remove('intro-on')}else playIntro();
 
 /* ===== custom cursor ===== */
 if(matchMedia('(pointer:fine)').matches){
@@ -783,12 +830,40 @@ if(matchMedia('(pointer:fine)').matches){
     act=-1;
   };
   D.updateReel();
-  const H=()=>innerHeight,SQ=()=>innerWidth<=820?Math.min(H()*.76,innerWidth*.86,700):Math.min(H()*.82,innerWidth*.50,900),minH=()=>Math.max(54,H()*.085),maxH=()=>SQ()*9/16+1+2*(innerWidth<=820?20:32);
+  const H=()=>innerHeight,SQ=()=>Math.min(H()*.82,innerWidth*.50,900),minH=()=>Math.max(54,H()*.085);
+  const inset=6,narrow=()=>innerWidth<=820;
+  let rowMax=400,syncedW=-1,syncedH=-1;
+  const syncMedia=()=>{
+    const h=box.clientHeight||H();
+    if(h===syncedH && innerWidth===syncedW) return;
+    syncedW=innerWidth;syncedH=h;
+    if(!narrow()){
+      const original=SQ()*9/16+52;
+      const edge=parseFloat(getComputedStyle(document.body).getPropertyValue('--work-edge'))||34;
+      const byWidth=Math.max(180,innerWidth-edge*2);
+      const avail=Math.max(120,h-inset*2-16);
+      const large=Math.min(byWidth*9/16,avail);
+      const height=(original+large)/2;
+      box.style.setProperty('--media-width',(height*16/9)+'px');
+      rowMax=height+inset*2+1;
+      return;
+    }
+    const edge=parseFloat(getComputedStyle(document.body).getPropertyValue('--work-edge'))||18;
+    const byWidth=Math.max(180,innerWidth-edge*2);
+    const avail=Math.max(120,h-inset*2-16);
+    const height=Math.min(byWidth*9/16,avail);
+    box.style.setProperty('--media-width',(height*16/9)+'px');
+    rowMax=height+inset*2+1;
+  };
+  const maxH=()=>rowMax;
+  syncMedia();
+  addEventListener('resize',syncMedia);
   const K=(()=>{let t=0;for(let x=-.5;x<.5;x+=.001)t+=Math.exp(-x*x*1.6)*.001;return t})();const h=u=>minH()+(maxH()-minH())/K*Math.exp(-u*u*1.6);
   const Y=u=>{const st=.05;let y=0,s=Math.sign(u),a=Math.abs(u);for(let x=0;x<a;x+=st)y+=h(x+st/2)*Math.min(st,a-x);return s*y};
   function frame(){
     cur+=(target-cur)*.09;
     if(N && document.body.dataset.sec==='design'&&document.body.classList.contains('reel-on')){
+      syncMedia();
       const c=box.clientHeight/2,m=mod(cur,N);
       rows.forEach((r,i)=>{let u=short(i-m);const top=c+Y(u-.5),bot=c+Y(u+.5);
         if(bot<-50||top>H()+50){r.style.visibility='hidden';return}r.style.visibility='';
@@ -818,12 +893,32 @@ if(matchMedia('(pointer:fine)').matches){
   addEventListener('keydown',e=>{if(document.body.dataset.sec!=='design'||!document.body.classList.contains('reel-on')||$('#viewer').classList.contains('open'))return;
     if(N>1 && e.key==='ArrowDown')target=Math.round(target)+1;if(N>1 && e.key==='ArrowUp')target=Math.round(target)-1;if(e.key==='Enter' && !e.target.closest('a,button'))openViewer(items[act])});
   $$('[data-rv]').forEach(b=>b.onclick=()=>{$$('[data-rv]').forEach(x=>x.classList.toggle('on',x===b));document.body.classList.toggle('reel-on',b.dataset.rv==='reel')});
+  window.__openWorkGrid=()=>{document.body.classList.remove('reel-on');$$('[data-rv]').forEach(x=>x.classList.toggle('on',x.dataset.rv==='grid'))};
   $('[data-rt]').onclick=()=>{const d=box.classList.toggle('dark');document.body.classList.toggle('reel-dark',d)};
 })();
 /* ---------- start ---------- */
 function fromHash(){const h=location.hash.slice(1);
-  if(SECTIONS[h])return show(h);const w=WORKS.find(x=>x.id===h);if(w)return show(w.sec,{id:w.id});show('consulting')}
+  const openGrid=new URLSearchParams(location.search).get('view')==='grid';
+  if(SECTIONS[h]){show(h);if(h==='design'&&openGrid)window.__openWorkGrid();return}
+  const w=WORKS.find(x=>x.id===h);if(w)return show(w.sec,{id:w.id});show('consulting')}
 fromHash();addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==SEC&&!(SEC==='strategy'&&S.view[S.cur].id===h))fromHash()});
 setTimeout(()=>document.body.classList.add('ready'),120);
 
+}
+
+// Intro text compositing over the background film.
+if (!document.getElementById('chif-intro-text-blend')) {
+  const style = document.createElement('style');
+  style.id = 'chif-intro-text-blend';
+  style.textContent = `#intro > .i-top { mix-blend-mode:normal; }
+#intro .i-top img { mix-blend-mode:difference; }
+#intro .i-top span, #intro > :is(.i-cap,.i-secs) {
+  mix-blend-mode:hard-light;
+  color:#fff;
+}
+#intro > .i-word {
+  mix-blend-mode:difference;
+  color:#fff;
+}`;
+  document.head.appendChild(style);
 }
