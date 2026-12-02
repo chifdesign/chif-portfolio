@@ -139,7 +139,7 @@ window.SITE = {
      tag    : design 섹션 필터 이름 (예: 'Branding', 'Poster')
      featured : Work에만. 'Beauty', 'F&B', 'Ent.' 중 하나. 적으면 Featured의 같은 목록에 Work 순서대로 들어갑니다. 비우면 Featured에는 나오지 않습니다.
                 폴더로도 넣을 수 있습니다. img/Beauty, img/F&B, img/Ent 안의 04는 그 카테고리 네 번째 작업입니다. 한 프로젝트는 01-01부터 01-10까지 10장입니다. 01.jpg, 01-1.jpg 도 첫 장으로 읽습니다. 없는 번호는 건너뛰고 페이지에 빈 칸을 만들지 않습니다.
-                Work 썸네일은 01-thumb.jpg 입니다. 프로젝트 페이지에는 들어가지 않고, Work 목록의 대표 이미지로만 쓰입니다.
+                Work 썸네일은 01-thumb.jpg 입니다. 프로젝트 페이지에는 들어가지 않습니다. Work 목록의 대표 이미지이자, Featured 호버 배경도 이 이미지를 씁니다.
                 메인 영상은 파일명에 -main 이 들어갑니다. 01-03-main.mp4 는 프로젝트 페이지의 3번이자, Work 썸네일에 마우스를 올리면 재생되는 영상입니다. 01-main.mp4 만 있으면 호버 영상이고 페이지에는 나오지 않습니다.
                 프로젝트 페이지에는 01-01부터 01-10만 나옵니다. 예전 이미지 목록은 폴더 파일이 있으면 섞이지 않습니다. 공개 사이트는 img/catalog.json 목록만 읽고, 없는 파일을 하나씩 확인하지 않습니다.
      title, sub, client, year : 제목·부제·클라이언트·연도
@@ -404,7 +404,11 @@ async function renderProject() {
     : tag && tag === w.tag ? works.filter(item => item.tag === tag) : works;
   const index = list.indexOf(w);
   document.title = w.title + ' — ' + C.brand.name;
-  $('#v-head').textContent = SECTIONS.design.label + ' — ' + pad(index + 1) + ' / ' + pad(list.length);
+  const homeHref = params.get('from') === 'selected' ? 'index.html#selected' : 'index.html#design';
+  const home = document.querySelector('a.logo');
+  const logo = document.querySelector('#logo-img');
+  if (logo) { logo.src = C.brand.logo; logo.alt = C.brand.name; }
+  if (home) home.href = homeHref;
   $('#v-title').textContent = w.title;
   const sub = document.createElement('small');
   sub.textContent = w.sub;
@@ -417,11 +421,6 @@ async function renderProject() {
   if (params.get('from') === 'selected') {
     prevHref += '&from=selected';
     nextHref += '&from=selected';
-    const back = document.querySelector('nav a[href="index.html#design"]');
-    if (back) {
-      back.href = 'index.html#selected';
-      back.textContent = 'Back';
-    }
   }
   $('#v-prev').href = prevHref;
   $('#v-next').href = nextHref;
@@ -558,10 +557,10 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
      const i=list.querySelectorAll('.c-case').length;
      const row=document.createElement('div');row.className='c-case';
      row.innerHTML=`<span>${pad(i+1)}.</span><span>${w.title} <span class="y">— ${w.sub}</span></span><span class="y year">${w.year}</span>`;
-     if(!sImgs[w.id]&&(w.video||w.imgs.length)){
-       const el=w.video?document.createElement('video'):new Image();
-       if(w.video){el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true;if(w.poster)el.poster='img/'+w.poster;el.src='img/'+w.video}
-       else{el.alt='';el.src=`img/${w.imgs[0]}.jpg`}
+     if(!sImgs[w.id]&&w.thumb){
+       const el=new Image();
+       el.alt='';
+       el.src=`img/${w.thumb}`;
        shadeBrightCover(el);sBg.appendChild(el);sImgs[w.id]=el;
      }
      row.onmouseenter=()=>{Object.values(sImgs).forEach(x=>x.classList.remove('on'));if(sImgs[w.id])sImgs[w.id].classList.add('on');setViewing(SECTIONS.selected.label+' / '+w.title);cursorLabel('Open case')};
@@ -584,22 +583,21 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  const fileTargets={Beauty:'#s-cases','F&B':'#s-fnb','Ent.':'#s-ent'};
  discoverFileWorks().then(files=>{
    inFeatured().forEach(w=>document.querySelectorAll(`[data-work="${CSS.escape(w.id)}"]`).forEach(node=>mountWorkPreview(w, node.querySelector('.sq, .im'))));
-  inFeatured().forEach(w=>{
-    const image=w.thumb?`img/${w.thumb}`:(w.mediaOrder||[]).find(item=>item.type==='image');
-    const video=(w.mediaOrder||[]).find(item=>item.type==='video');
-    const src=w.thumb?`img/${w.thumb}`:image?`img/${image.src}.jpg`:video?`img/${video.src}`:w.video?`img/${w.video}`:w.imgs[0]?`img/${w.imgs[0]}.jpg`:'';
-    if(!src) return;
-    const wantVideo=!w.thumb&&!image&&!!(video||w.video);
-    let el=sImgs[w.id];
-    if(!el||wantVideo!==(el.tagName==='VIDEO')){
-      if(el) el.remove();
-      el=wantVideo?document.createElement('video'):new Image();
-      if(wantVideo){el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true}
-      else el.alt='';
-      shadeBrightCover(el);sBg.appendChild(el);sImgs[w.id]=el;
-    }
-    if(el.src!==new URL(src,location.href).href) el.src=src;
-  });
+   inFeatured().forEach(w=>{
+     let el=sImgs[w.id];
+     if(!w.thumb){
+       if(el){el.remove();delete sImgs[w.id]}
+       return;
+     }
+     if(!el||el.tagName==='VIDEO'){
+       if(el) el.remove();
+       el=new Image();
+       el.alt='';
+       shadeBrightCover(el);sBg.appendChild(el);sImgs[w.id]=el;
+     }
+     const src=`img/${w.thumb}`;
+     if(el.src!==new URL(src,location.href).href) el.src=src;
+   });
    files.forEach(w=>appendCases(fileTargets[featuredGroup(w)],[w]));
    const total=inFeatured().length+files.length;
    const sup=document.querySelector('#sections button[data-sec=selected] sup');
@@ -769,8 +767,9 @@ function stopWorkVideo(video) {
   }
 }
 function setWorkVideo(next) {
+  if (next && next.classList.contains('hover-main')) return;
   if (next === activeWorkVideo) return;
-  if (activeWorkVideo) stopWorkVideo(activeWorkVideo);
+  if (activeWorkVideo && !activeWorkVideo.classList.contains('hover-main')) stopWorkVideo(activeWorkVideo);
   activeWorkVideo = next;
   if (next) next.play().catch(() => {});
 }
@@ -843,13 +842,49 @@ function mountWorkPreview(work, slot){
   video.setAttribute('aria-label', work.title);
   if(work.thumb) video.poster='img/'+work.thumb;
   video.src='img/'+work.mainVideo;
+  video.defaultMuted=true;
+  video.setAttribute('muted','');
   slot.prepend(video);
-  const play=()=>{video.play().catch(()=>{})};
-  const stop=()=>{video.pause();try{video.currentTime=0}catch(e){}};
-  slot.addEventListener('pointerenter',play);
-  slot.addEventListener('pointerleave',stop);
-  if(slot.matches(':hover')) play();
+  if(slot.classList.contains('show-main')||slot.matches(':hover')){
+    activeWorkVideo=video;
+    video.play().catch(()=>{});
+  }
 }
+function playHover(slot){
+  if(!slot) return;
+  document.querySelectorAll('.im.show-main, .sq.show-main').forEach(el=>{if(el!==slot)stopHover(el)});
+  slot.classList.add('show-main');
+  const video=slot.querySelector('video.hover-main');
+  if(!video) return;
+  video.muted=true;
+  if(activeWorkVideo&&activeWorkVideo!==video&&!activeWorkVideo.classList.contains('hover-main')) stopWorkVideo(activeWorkVideo);
+  activeWorkVideo=video;
+  video.play().catch(()=>{});
+}
+function stopHover(slot){
+  if(!slot) return;
+  slot.classList.remove('show-main');
+  const video=slot.querySelector('video.hover-main');
+  if(!video) return;
+  video.pause();
+  try{video.currentTime=0}catch(e){}
+  if(activeWorkVideo===video) activeWorkVideo=null;
+}
+function bindHoverPlay(root){
+  if(!root) return;
+  root.addEventListener('pointerover',e=>{
+    const slot=e.target.closest('.im, .sq');
+    if(slot&&root.contains(slot)) playHover(slot);
+  });
+  root.addEventListener('pointerout',e=>{
+    const slot=e.target.closest('.im, .sq');
+    if(!slot||!root.contains(slot)) return;
+    const next=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.im, .sq');
+    if(next===slot) return;
+    stopHover(slot);
+  });
+}
+bindHoverPlay(workGrid);
 for (const work of bySec('design')) designMedia.set(work, prepareWorkMedia(work));
 const tags=['All',...new Set(bySec('design').map(w=>w.tag).filter(Boolean))];
 tags.forEach(t=>{const b=document.createElement('button');b.textContent=t+(t==='All'?` ${pad(bySec('design').length)}`:'');if(t==='All')b.className='on';
@@ -1159,8 +1194,7 @@ if(matchMedia('(pointer:fine)').matches){
       setWorkVideo(null);
       markGridHoverChanged();
     } else if (document.body.classList.contains('reel-on')) {
-      const hovered=box.querySelector('.im:hover video.hover-main');
-      setWorkVideo(hovered || rows[act]?.querySelector('.im video:not(.hover-main)') || null);
+      if(!box.querySelector('.im.show-main video.hover-main')) setWorkVideo(rows[act]?.querySelector('.im video:not(.hover-main)') || null);
       markGridHoverChanged();
     } else if (gridHoverChanged) {
       gridHoverChanged = false;
@@ -1168,6 +1202,7 @@ if(matchMedia('(pointer:fine)').matches){
     }
     requestAnimationFrame(frame)}
   frame();
+  bindHoverPlay(box);
   box.addEventListener('wheel',e=>{e.preventDefault();if(N<2)return;target+=(Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX)/180},{passive:false});
   let sy=null,st0=0;
   box.addEventListener('pointerdown',e=>{sy=N>1?e.clientY:null;st0=target;dragMoved=false});

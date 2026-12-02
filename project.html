@@ -35,15 +35,18 @@ a{color:inherit;text-decoration:none}
 .cover h3{font:500 clamp(24px,3.2vh,38px)/1.1 var(--ui);letter-spacing:-.02em}
 .cover h3 i{font-style:normal;font-weight:400;opacity:.55;font-size:.5em}
 .cover .n{font:500 clamp(60px,12vh,130px)/.8 var(--ui);letter-spacing:-.05em}
-.row{border-bottom:1px solid var(--line);display:flex;min-height:30px;align-items:stretch}
+.row{position:relative;border-bottom:1px solid var(--line);display:flex;min-height:30px;align-items:stretch}
 .row:last-child{border-bottom:0}
 .row>*{padding:8px 10px;display:flex;align-items:center}
+.row>.logo{padding:0}
 .row .grow{flex:1}
 .row .split{flex:1;border-right:1px solid var(--line)}
 .row .split:last-child{border-right:0}
 .cell-k{display:block;color:var(--mute);font-size:9.5px;margin-bottom:3px}
 html,body{height:auto;min-height:100%;overflow:visible}
 body{background:#ebebe9}
+.logo{position:absolute;z-index:2;left:50%;top:50%;width:60px;display:block;transform:translate(-50%,-50%)}
+.logo img{width:100%;height:auto;display:block}
 main{min-height:100vh;background:rgba(250,250,248,.78)}
 .project-info{display:grid;grid-template-columns:2fr 1fr .7fr 2.3fr;border-bottom:1px solid var(--line)}
 .project-info>*{min-width:0;padding:10px;overflow-wrap:anywhere}
@@ -64,7 +67,8 @@ main{min-height:100vh;background:rgba(250,250,248,.78)}
 }
 </style></head>
 <body data-project-page><main>
-<nav aria-label="Project navigation" class="row up"><span id="v-head" class="grow"></span><a id="v-prev">‹ Prev</a><a id="v-next">Next ›</a><a href="index.html#design">Back to Work</a></nav>
+<nav aria-label="Project navigation" class="row up"><a class="logo" id="home" href="index.html#design"><img id="logo-img" src="img/logo.png" alt="CHIF"></a><span class="grow" aria-hidden="true">&nbsp;</span></nav>
+<nav aria-label="Project actions" class="row up"><a id="v-back" href="index.html#design">Back to Work</a><span class="grow"></span><a id="v-prev">‹ Prev</a><a id="v-next">Next ›</a></nav>
   <section class="project-info" aria-labelledby="v-title">
     <h1 id="v-title"></h1>
     <div><span class="cell-k up">Client</span><span id="v-client"></span></div>
@@ -72,4 +76,4 @@ main{min-height:100vh;background:rgba(250,250,248,.78)}
     <div id="v-desc"></div>
   </section>
   <div class="v-img" id="v-img"></div>
-</main><script src="content.js?v=29"></script></body></html>
+</main><script src="content.js?v=35"></script></body></html>
