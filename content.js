@@ -42,7 +42,7 @@ window.SITE = {
   navLabel: 'CHIF —',
   sections: {
     consulting: { label: 'About', color: '#ff5a1f' },
-    strategy:   { label: 'Featured',   color: '#2f5bff' },
+    selected:   { label: 'Featured', color: '#ff5a1f' },
     design:     { label: 'Work',     color: '#e3337f' }
   },
 
@@ -86,7 +86,7 @@ window.SITE = {
       ['In-house team', '디자인 파트의 역할과 협업 구조를 정리해야 하는 팀.'],
       ['In-house team', '디자인 파트의 역할과 협업 구조를 정리해야 하는 팀.']
     ],
-    casesTitle:  'Selected work',        // 이 섹션(consulting) 작업 목록 제목
+    casesTitle:  'Beauty',        // 이 섹션(consulting) 작업 목록 제목
     fieldsTitle: 'Fields of practice',   // 비우면 아래 목록이 숨겨집니다
     fields: [
       ['Brand Strategy', '브랜드 전략 구조 설계'],
@@ -137,6 +137,11 @@ window.SITE = {
      id     : 영문·숫자·하이픈만 (주소 #id 로 쓰임, 겹치면 안 됨)
      sec    : 'consulting' | 'strategy' | 'design'  (어느 섹션에 보일지)
      tag    : design 섹션 필터 이름 (예: 'Branding', 'Poster')
+     featured : Work에만. 'Beauty', 'F&B', 'Ent.' 중 하나. 적으면 Featured의 같은 목록에 Work 순서대로 들어갑니다. 비우면 Featured에는 나오지 않습니다.
+                폴더로도 넣을 수 있습니다. img/Beauty, img/F&B, img/Ent 안의 04는 그 카테고리 네 번째 작업입니다. 한 프로젝트는 01-01부터 01-10까지 10장입니다. 01.jpg, 01-1.jpg 도 첫 장으로 읽습니다. 없는 번호는 건너뛰고 페이지에 빈 칸을 만들지 않습니다.
+                Work 썸네일은 01-thumb.jpg 입니다. 프로젝트 페이지에는 들어가지 않고, Work 목록의 대표 이미지로만 쓰입니다.
+                메인 영상은 파일명에 -main 이 들어갑니다. 01-03-main.mp4 는 프로젝트 페이지의 3번이자, Work 썸네일에 마우스를 올리면 재생되는 영상입니다. 01-main.mp4 만 있으면 호버 영상이고 페이지에는 나오지 않습니다.
+                프로젝트 페이지에는 01-01부터 01-10만 나옵니다. 예전 이미지 목록은 폴더 파일이 있으면 섞이지 않습니다.
      title, sub, client, year : 제목·부제·클라이언트·연도
      imgs   : 이미지 이름 배열. 첫 장이 썸네일. 비우면 글자 커버가 나옵니다.
      video  : (선택) 'd/xxx.mp4' — 카드에서 자동 반복 재생, 뷰어 첫 장
@@ -176,28 +181,28 @@ window.SITE = {
     // MP4가 없으면 img/d1-1.jpg를 사용합니다. imgs에는 확장자를 쓰지 마세요.
     // 두 번째~여섯 번째 작업: d2-1.mp4, d3-1.mp4, d4-1.mp4, d5-1.mp4, d6-1.mp4.
     // 영상 자동 선택은 함께 제공한 index.html에서 실행됩니다.
-    { id:'design-one',   sec:'design', tag:'3D motion', title:'COSMAX', sub:'Mineral Sunscreen Visualization', client:'COSMAX', year:'2026.09', imgs:['d1-1','d1-2'], desc:['코스맥스의 수분 기반 미네랄 선크림이 피부 본연의 톤을 살리는 과정을 3D 모션으로 표현했습니다. 성분 입자의 구조에서 시작해 한 방울의 크림이 피부 위에 퍼지는 장면으로 이어지며, 기존 미네랄 선크림의 백탁을 개선한 포뮬러의 투명한 마무리감을 보여줍니다.'], meta:{ Format:'3D Animation, Formulation Visualization' } },
-    { id:'design-two',   sec:'design', tag:'Branding',   title:'SKIN1004', sub:'Concert poster', client:'Client B', year:'2025', imgs:['d2-1','d2-2'], desc:['짧은 설명.'], meta:{ Format:'Poster' } },
-    { id:'design-three', sec:'design', tag:'3D motion', title:'NO力 STUDIO', sub:'NO力 Studio Brand Film', client:'NO力 Studio', year:'2025.04', imgs:['d3-1','d3-2','d3-3','d3-4','d3-5'], desc:['소리와 스타일을 담은 청각 보조 기기 브랜드 ‘노력 스튜디오’의 필름 영상.'], meta:{ Format:'Brand Identity · Motion Design · Brand Film' } },
-    { id:'design-four',  sec:'design', tag:'Web Design', title:'COMMONLABS',  sub:'Key Visual & Web Design',            client:'commonlabs', year:'2024.02', imgs:['d4-1','d4-2','d4-3','d4-4','d4-5'],        desc:['커먼랩스 브랜드 비주얼과 웹사이트 디자인.'], meta:{ Format:'Brand Identity · Key Visual · Web Design' } },
-    { id:'design-five',  sec:'design', tag:'Editorial',title:'SKIN1004',  sub:'Magazine',             client:'Client D', year:'2023', imgs:['d5-1','d5-2','d5-3','d5-4','d5-5','d5-6','d5-7'],        desc:['짧은 설명.'], meta:{ Format:'Editorial' } },
-    { id:'design-six',   sec:'design', tag:'Branding', title:'SM ENT RIIZE <br>GET A GUITAR POP-UP',   sub:'Album Package & Goods Design',              client:'SM Entertainment', year:'2023.05', imgs:['d6-1','d6-2','d6-3','d6-4','d6-5'],        desc:['공연 아이덴티티, 포스터, 아티스트 SNS 그래픽과 상세 페이지.'], meta:{ Format:'poster, social' } },
+    { id:'design-one',   sec:'design', featured:'Beauty', tag:'3D motion', title:'COSMAX', sub:'Mineral Sunscreen Visualization', client:'COSMAX', year:'2026.09', imgs:['d1-1','d1-2'], desc:['코스맥스의 수분 기반 미네랄 선크림이 피부 본연의 톤을 살리는 과정을 3D 모션으로 표현했습니다. 성분 입자의 구조에서 시작해 한 방울의 크림이 피부 위에 퍼지는 장면으로 이어지며, 기존 미네랄 선크림의 백탁을 개선한 포뮬러의 투명한 마무리감을 보여줍니다.'], meta:{ Format:'3D Animation, Formulation Visualization' } },
+    { id:'design-two',   sec:'design', featured:'Beauty', tag:'Branding',   title:'SKIN1004', sub:'Concert poster', client:'Client B', year:'2025', imgs:['d2-1','d2-2'], desc:['짧은 설명.'], meta:{ Format:'Poster' } },
+    { id:'design-three', sec:'design', featured:'Beauty', tag:'3D motion', title:'NO力 STUDIO', sub:'NO力 Studio Brand Film', client:'NO力 Studio', year:'2025.04', imgs:['d3-1','d3-2','d3-3','d3-4','d3-5'], desc:['소리와 스타일을 담은 청각 보조 기기 브랜드 ‘노력 스튜디오’의 필름 영상.'], meta:{ Format:'Brand Identity · Motion Design · Brand Film' } },
+    { id:'design-four',  sec:'design', featured:'Beauty', tag:'Web Design', title:'COMMONLABS',  sub:'Key Visual & Web Design',            client:'commonlabs', year:'2024.02', imgs:['d4-1','d4-2','d4-3','d4-4','d4-5'],        desc:['커먼랩스 브랜드 비주얼과 웹사이트 디자인.'], meta:{ Format:'Brand Identity · Key Visual · Web Design' } },
+    { id:'design-five',  sec:'design', featured:'Beauty', tag:'Editorial',title:'SKIN1004',  sub:'Magazine',             client:'Client D', year:'2023', imgs:['d5-1','d5-2','d5-3','d5-4','d5-5','d5-6','d5-7'],        desc:['짧은 설명.'], meta:{ Format:'Editorial' } },
+    { id:'design-six',   sec:'design', featured:'Beauty', tag:'Branding', title:'SM ENT RIIZE <br>GET A GUITAR POP-UP',   sub:'Album Package & Goods Design',              client:'SM Entertainment', year:'2023.05', imgs:['d6-1','d6-2','d6-3','d6-4','d6-5'],        desc:['공연 아이덴티티, 포스터, 아티스트 SNS 그래픽과 상세 페이지.'], meta:{ Format:'poster, social' } },
     // Work 07–20. '—'는 실제 부제·클라이언트·연도·형식으로 교체하세요.
     // 대표 미디어는 img/d번호-1.jpg 또는 같은 이름의 MP4를 사용합니다.
-    { id:'design-seven', sec:'design', tag:'Branding', title:'NO力 STUDIO', sub:'NO力 Studio Branding', client:'NO力 STUDIO', year:'2026.01', imgs:['d7-1','d7-2','d7-3','d7-4','d7-5'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-eight', sec:'design', tag:'Branding', title:'The Nostalgia Hotel', sub:'Hotel Brand Identity', client:'The Nostalgia Hotel', year:'2024.09', imgs:['d8-1','d8-2','d8-3'], desc:['타향에서 고향을 그리워하는 이들을 위한 호텔. 향수(鄕愁)를 공간 경험으로 풀어 로고, 어메니티, 객실, 다이닝까지 브랜드 세계관을 설계했습니다.'], meta:{ Format:'Brand Identity · Amenity · Space Experience' } },
-    { id:'design-nine', sec:'design', tag:'Branding', title:'alotof', sub:'Dumpling Restaurant Brand Identity', client:'alotof', year:'2023.04', imgs:['d9-1','d9-2','d9-3','d9-4'], desc:['"다다익선"을 콘셉트로 한 아메리칸 차이니즈 덤플링 레스토랑 브랜드. 로고, 패키지, 웹사이트, 인쇄물까지 아이덴티티를 설계했습니다..'], meta:{ Format:'Brand Identity · Logo · Packaging · Web' } },
-    { id:'design-ten', sec:'design', tag:'Campaign', title:'aiedo', sub:'Product Visual & Campaign', client:'aiedo', year:'2025.04', imgs:['d10-1','d10-2','d10-3','d10-4','d10-5'], desc:['핸드크림·필로우 미스트·탈취제 라인의 제품 비주얼과 캠페인 컷.'], meta:{ Format:'Product Visual · Campaign' } },
-    { id:'design-eleven', sec:'design', tag:'Branding', title:'Sometimes FUNNYTURE', sub:'Furniture Select Shop Brand Identity', client:'Sometimes Funnyture', year:'2022.02', imgs:['d11-1','d11-2','d11-3'], desc:['"질서 속의 자유"를 그리드로 시각화한 가구 셀렉트숍 브랜드. 로고, 모바일·웹, 패키지, 옥외 적용까지 아이덴티티를 설계했습니다.'], meta:{ Format:'Brand Identity · Logo · Web · Package' } },
-    { id:'design-twelve', sec:'design', tag:'Branding', title:'Saahrang', sub:'—', client:'—', year:'—', imgs:['d12-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-thirteen', sec:'design', tag:'Branding', title:'Bar IN YEON', sub:'—', client:'—', year:'—', imgs:['d13-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-fourteen', sec:'design', tag:'Uncategorized', title:'Round and Round Vol.01', sub:'—', client:'—', year:'—', imgs:['d14-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-fifteen', sec:'design', tag:'Branding', title:'Dauspice', sub:'Apparel Brand Identity & Graphic', client:'Dauspice', year:'2023.03', imgs:['d15-1','d15-2','d15-3','d15-4','d15-5'], desc:['블랙레터 로고타입과 동전 엠블럼으로 브랜드 아이덴티티를 만들고, 티셔츠 그래픽과 룩북 비주얼까지 확장했습니다.'], meta:{ Format:'Logotype · Typeface · Emblem · Apparel Graphic · Lookbook' } },
-    { id:'design-sixteen', sec:'design', tag:'Uncategorized', title:'Design Sixteen', sub:'—', client:'—', year:'—', imgs:['d16-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-seventeen', sec:'design', tag:'Uncategorized', title:'Design Seventeen', sub:'—', client:'—', year:'—', imgs:['d17-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-eighteen', sec:'design', tag:'Uncategorized', title:'Design Eighteen', sub:'—', client:'—', year:'—', imgs:['d18-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-nineteen', sec:'design', tag:'Uncategorized', title:'Design Nineteen', sub:'—', client:'—', year:'—', imgs:['d19-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-twenty', sec:'design', tag:'Uncategorized', title:'Design Twenty', sub:'—', client:'—', year:'—', imgs:['d20-1'], desc:['짧은 설명.'], meta:{ Format:'—' } }
+    { id:'design-seven', sec:'design', featured:'Beauty', tag:'Branding', title:'NO力 STUDIO', sub:'NO力 Studio Branding', client:'NO力 STUDIO', year:'2026.01', imgs:['d7-1','d7-2','d7-3','d7-4','d7-5'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-eight', sec:'design', featured:'Beauty', tag:'Branding', title:'The Nostalgia Hotel', sub:'Hotel Brand Identity', client:'The Nostalgia Hotel', year:'2024.09', imgs:['d8-1','d8-2','d8-3'], desc:['타향에서 고향을 그리워하는 이들을 위한 호텔. 향수(鄕愁)를 공간 경험으로 풀어 로고, 어메니티, 객실, 다이닝까지 브랜드 세계관을 설계했습니다.'], meta:{ Format:'Brand Identity · Amenity · Space Experience' } },
+    { id:'design-nine', sec:'design', featured:'Beauty', tag:'Branding', title:'alotof', sub:'Dumpling Restaurant Brand Identity', client:'alotof', year:'2023.04', imgs:['d9-1','d9-2','d9-3','d9-4'], desc:['"다다익선"을 콘셉트로 한 아메리칸 차이니즈 덤플링 레스토랑 브랜드. 로고, 패키지, 웹사이트, 인쇄물까지 아이덴티티를 설계했습니다..'], meta:{ Format:'Brand Identity · Logo · Packaging · Web' } },
+    { id:'design-ten', sec:'design', featured:'Beauty', tag:'Campaign', title:'aiedo', sub:'Product Visual & Campaign', client:'aiedo', year:'2025.04', imgs:['d10-1','d10-2','d10-3','d10-4','d10-5'], desc:['핸드크림·필로우 미스트·탈취제 라인의 제품 비주얼과 캠페인 컷.'], meta:{ Format:'Product Visual · Campaign' } },
+    { id:'design-eleven', sec:'design', featured:'Beauty', tag:'Branding', title:'Sometimes FUNNYTURE', sub:'Furniture Select Shop Brand Identity', client:'Sometimes Funnyture', year:'2022.02', imgs:['d11-1','d11-2','d11-3'], desc:['"질서 속의 자유"를 그리드로 시각화한 가구 셀렉트숍 브랜드. 로고, 모바일·웹, 패키지, 옥외 적용까지 아이덴티티를 설계했습니다.'], meta:{ Format:'Brand Identity · Logo · Web · Package' } },
+    { id:'design-twelve', sec:'design', featured:'Beauty', tag:'Branding', title:'Saahrang', sub:'—', client:'—', year:'—', imgs:['d12-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-thirteen', sec:'design', featured:'Beauty', tag:'Branding', title:'Bar IN YEON', sub:'—', client:'—', year:'—', imgs:['d13-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-fourteen', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Round and Round Vol.01', sub:'—', client:'—', year:'—', imgs:['d14-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-fifteen', sec:'design', featured:'Beauty', tag:'Branding', title:'Dauspice', sub:'Apparel Brand Identity & Graphic', client:'Dauspice', year:'2023.03', imgs:['d15-1','d15-2','d15-3','d15-4','d15-5'], desc:['블랙레터 로고타입과 동전 엠블럼으로 브랜드 아이덴티티를 만들고, 티셔츠 그래픽과 룩북 비주얼까지 확장했습니다.'], meta:{ Format:'Logotype · Typeface · Emblem · Apparel Graphic · Lookbook' } },
+    { id:'design-sixteen', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Design Sixteen', sub:'—', client:'—', year:'—', imgs:['d16-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-seventeen', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Design Seventeen', sub:'—', client:'—', year:'—', imgs:['d17-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-eighteen', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Design Eighteen', sub:'—', client:'—', year:'—', imgs:['d18-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-nineteen', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Design Nineteen', sub:'—', client:'—', year:'—', imgs:['d19-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-twenty', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Design Twenty', sub:'—', client:'—', year:'—', imgs:['d20-1'], desc:['짧은 설명.'], meta:{ Format:'—' } }
   ]
 };
 
@@ -209,7 +214,100 @@ const WORKS=C.works.map(w=>Object.assign({imgs:[],desc:[],meta:{},sub:'',client:
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const mobile=()=>innerWidth<=820, pad=n=>String(n).padStart(2,'0');
 const bySec=k=>WORKS.filter(w=>w.sec===k);
-const accentOf=w=>w.accent||SECTIONS[w.sec].color;
+const FILE_CATS=[['Beauty','Beauty'],['F&B','F&B'],['Ent','Ent.']];
+function categoryFromImage(name){
+  const folder=String(name||'').replace(/\\/g,'/').split('/')[0].toLowerCase();
+  if(folder==='beauty')return 'Beauty';
+  if(folder==='f&b'||folder==='fnb')return 'F&B';
+  if(folder==='ent'||folder==='ent.')return 'Ent.';
+  return '';
+}
+function featuredGroup(w){
+  const fromFile=categoryFromImage(w.imgs&&w.imgs[0]);
+  if(fromFile)return fromFile;
+  const v=String(w.featured||'').trim().toLowerCase().replace(/\.$/,'');
+  if(v==='beauty')return 'Beauty';
+  if(v==='f&b'||v==='fnb')return 'F&B';
+  if(v==='ent'||v==='entertainment')return 'Ent.';
+  return '';
+}
+const inFeatured=()=>bySec('design').filter(w=>featuredGroup(w));
+function fileExists(url){
+  return fetch(url,{method:'HEAD',cache:'no-store'}).then(r=>r.ok).catch(()=>false);
+}
+let fileWorksPromise;
+function discoverFileWorks(){
+  if(!fileWorksPromise) fileWorksPromise=(async()=>{
+    const used=new Set(WORKS.flatMap(w=>w.imgs||[]));
+    const found=[];
+    const slot=async stem=>{
+      const [jpg,mp4]=await Promise.all([fileExists(`img/${stem}.jpg`),fileExists(`img/${stem}.mp4`)]);
+      return jpg||mp4?{stem,jpg,mp4}:null;
+    };
+    const findSlot=async candidates=>{
+      for(const stem of candidates){
+        const found=await slot(stem);
+        if(found)return found;
+      }
+      return null;
+    };
+    for(const [prefix,label] of FILE_CATS){
+      const hosts=inFeatured().filter(w=>featuredGroup(w)===label);
+      for(let n=1;n<=80;n++){
+        const num=String(n).padStart(2,'0');
+        const thumbStem=`${prefix}/${num}-thumb`;
+        const mainStem=`${prefix}/${num}-main`;
+        const [slots,thumbOk,explicitMain]=await Promise.all([
+          Promise.all(Array.from({length:10},(_,i)=>{
+            const k=i+1;
+            const part=String(k).padStart(2,'0');
+            const candidates=k===1
+              ?[`${prefix}/${num}`,`${prefix}/${num}-1`,`${prefix}/${num}-01`,`${prefix}/${num}-1-main`,`${prefix}/${num}-01-main`]
+              :[`${prefix}/${num}-${k}`,`${prefix}/${num}-${part}`,`${prefix}/${num}-${k}-main`,`${prefix}/${num}-${part}-main`];
+            return findSlot(candidates);
+          })),
+          fileExists(`img/${thumbStem}.jpg`),
+          fileExists(`img/${mainStem}.mp4`)
+        ]);
+        const items=[];
+        slots.forEach(slot=>{
+          if(!slot)return;
+          if(slot.mp4)items.push({type:'video',src:`${slot.stem}.mp4`,poster:slot.jpg?`${slot.stem}.jpg`:''});
+          else items.push({type:'image',src:slot.stem});
+        });
+        const thumb=thumbOk?`${thumbStem}.jpg`:'';
+        const markedMain=slots.find(slot=>slot&&slot.mp4&&slot.stem.endsWith('-main'));
+        const firstVideo=items.find(item=>item.type==='video');
+        const mainVideo=explicitMain?`${mainStem}.mp4`:(markedMain?`${markedMain.stem}.mp4`:(firstVideo?firstVideo.src:''));
+        if(!items.length&&!thumb&&!mainVideo){
+          if(n>=hosts.length)break;
+          continue;
+        }
+        const host=hosts[n-1];
+        if(host){
+          if(items.length||thumb||mainVideo){
+            host.mediaOrder=items;
+            host.imgs=items.filter(item=>item.type==='image').map(item=>item.src);
+            host.clips=items.filter(item=>item.type==='video').map(item=>item.src);
+            host.video='';
+          }
+          if(thumb) host.thumb=thumb;
+          else delete host.thumb;
+          if(mainVideo) host.mainVideo=mainVideo;
+          else delete host.mainVideo;
+          continue;
+        }
+        if(!items.length||used.has(items[0].src.replace(/\.mp4$/,'')))continue;
+        const imgs=items.filter(item=>item.type==='image').map(item=>item.src);
+        const videos=items.filter(item=>item.type==='video');
+        found.push({id:`file-${prefix}-${num}`.replace(/&/g,''),sec:'design',featured:label,title:`${label} ${num}`,sub:'',client:'',year:'',imgs,clips:videos.slice(1).map(item=>item.src),video:videos[0]?videos[0].src:'',poster:videos[0]?videos[0].poster:'',thumb,mainVideo,desc:[],meta:{}});
+      }
+    }
+    return found;
+  })();
+  return fileWorksPromise;
+}
+const accentOf=w=>w.accent||(SECTIONS[w.sec]&&SECTIONS[w.sec].color)||'#111';
 let SEC='consulting';
 
 function metaHTML(w){const m=Object.entries(w.meta||{}).map(([k,v])=>`<div class="m"><span>${k}:</span> ${v}</div>`).join('');return w.desc.map(p=>`<p>${p}</p>`).join('')+(m?`<p style="margin-top:9px">${m}</p>`:'')}
@@ -284,13 +382,17 @@ function workURL(work, tag) {
 async function renderProject() {
   const params = new URLSearchParams(location.search);
   const works = bySec('design');
-  const w = works.find(item => item.id === params.get('id'));
+  const files = await discoverFileWorks();
+  let w = works.find(item => item.id === params.get('id')) || files.find(item => item.id === params.get('id'));
   if (!w) {
     location.replace('index.html#design');
     return;
   }
   const tag = params.get('tag');
-  const list = tag && tag === w.tag ? works.filter(item => item.tag === tag) : works;
+  const group = featuredGroup(w);
+  const list = params.get('from') === 'selected' && group
+    ? [...inFeatured().filter(item => featuredGroup(item) === group), ...files.filter(item => featuredGroup(item) === group)]
+    : tag && tag === w.tag ? works.filter(item => item.tag === tag) : works;
   const index = list.indexOf(w);
   document.title = w.title + ' — ' + C.brand.name;
   $('#v-head').textContent = SECTIONS.design.label + ' — ' + pad(index + 1) + ' / ' + pad(list.length);
@@ -301,30 +403,86 @@ async function renderProject() {
   $('#v-client').textContent = w.client || '—';
   $('#v-year').textContent = w.year || '—';
   $('#v-desc').innerHTML = metaHTML(w);
-  $('#v-prev').href = workURL(list[(index + list.length - 1) % list.length], tag);
-  $('#v-next').href = workURL(list[(index + 1) % list.length], tag);
+  let prevHref = workURL(list[(index + list.length - 1) % list.length], tag);
+  let nextHref = workURL(list[(index + 1) % list.length], tag);
+  if (params.get('from') === 'selected') {
+    prevHref += '&from=selected';
+    nextHref += '&from=selected';
+    const back = document.querySelector('nav a[href="index.html#design"]');
+    if (back) {
+      back.href = 'index.html#selected';
+      back.textContent = 'Back';
+    }
+  }
+  $('#v-prev').href = prevHref;
+  $('#v-next').href = nextHref;
   await prepareWorkMedia(w);
   const gallery = $('#v-img');
+  const addVideo=(src,poster)=>{
+    const video=document.createElement('video');
+    Object.assign(video,{src:'img/'+src,controls:true,muted:true,autoplay:true,loop:true,playsInline:true});
+    video.setAttribute('aria-label', w.title);
+    if(poster) video.poster='img/'+poster;
+    video.onerror=()=>video.remove();
+    video.play().catch(()=>{});
+    gallery.append(video);
+  };
+  const addImage=(src,alt)=>{
+    const image=new Image();
+    image.alt=alt||w.title;
+    image.hidden=true;
+    image.onload=()=>{image.hidden=false};
+    image.onerror=()=>image.remove();
+    image.src='img/'+src+'.jpg';
+    gallery.append(image);
+  };
+  if(w.mediaOrder&&w.mediaOrder.length){
+    w.mediaOrder.forEach(item=>{
+      if(item.type==='video') addVideo(item.src, item.poster);
+      else addImage(item.src, w.title);
+    });
+    return;
+  }
   if (w.video) {
     const video = document.createElement('video');
     Object.assign(video, {src: 'img/' + w.video, controls: true, muted: true,
       autoplay: true, loop: true, playsInline: true});
     video.setAttribute('aria-label', w.title);
     if (w.poster) video.poster = 'img/' + w.poster;
+    video.onerror=()=>video.remove();
     gallery.append(video);
   }
-  w.imgs.forEach((name, index) => {
-    const image = new Image();
-    image.alt = w.title + ' — ' + (index + 1);
-    image.src = 'img/' + name + '.jpg';
-    gallery.append(image);
+  (w.clips||[]).forEach(src=>{
+    const clip=document.createElement('video');
+    Object.assign(clip,{src:'img/'+src,controls:true,muted:true,loop:true,playsInline:true});
+    clip.setAttribute('aria-label', w.title);
+    clip.onerror=()=>clip.remove();
+    gallery.append(clip);
   });
+  w.imgs.forEach(name => addImage(name, w.title));
   if (!w.video && !w.imgs.length) gallery.append(cover(w));
 }
 if (document.body.hasAttribute('data-project-page')) renderProject();
 else initPortfolio();
 
 function initPortfolio() {
+
+function shadeBrightCover(im){
+  const measure=()=>{
+    if(!(im.videoWidth||im.naturalWidth)) return;
+    const n=24, canvas=document.createElement('canvas');
+    canvas.width=canvas.height=n;
+    const ctx=canvas.getContext('2d',{willReadFrequently:true});
+    let data;
+    try{ctx.drawImage(im,0,0,n,n);data=ctx.getImageData(0,0,n,n).data}catch(e){return}
+    let sum=0;
+    for(let i=0;i<data.length;i+=4) sum+=0.2126*data[i]+0.7152*data[i+1]+0.0722*data[i+2];
+    const shown=(sum/(data.length/4)/255)*0.9;
+    if(shown>0.58) im.style.setProperty('--dim', Math.max(0.42, 0.42/shown).toFixed(2));
+  };
+  if(im.tagName==='VIDEO'){if(im.readyState>=2)measure();else im.addEventListener('loadeddata',measure,{once:true})}
+  else if(im.complete) measure(); else im.addEventListener('load', measure, {once:true});
+}
 
 /* ---------- render content.js ---------- */
 const esc=t=>String(t==null?'':t);
@@ -369,16 +527,65 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  placeClients(1);
  const cBg=$('#c-bg');
  cBg.innerHTML=(cc.bgColors||[]).slice(0,3).map((c,i)=>['width:46vw;height:46vw;left:4vw;top:30vh','width:38vw;height:38vw;right:6vw;top:6vh;animation-delay:-6s','width:30vw;height:30vw;left:38vw;bottom:-6vh;animation-delay:-12s'][i]).map((st,i)=>`<i style="${st};background:${cc.bgColors[i]}"></i>`).join('');
- $('#c-casest').textContent=cc.casesTitle||'Selected work';
+ $('#c-casest').textContent=cc.casesTitle||'Beauty';
  const cImgs={};
  bySec('consulting').forEach((w,i)=>{
    const row=document.createElement('div');row.className='c-case';
    row.innerHTML=`<span>${pad(i+1)}.</span><span>${w.title} <span class="y">— ${w.sub}</span></span><span class="y year">${w.year}</span>`;
-   if(w.imgs.length){const im=new Image();im.src=`img/${w.imgs[0]}.jpg`;im.alt='';cBg.appendChild(im);cImgs[w.id]=im}
+   if(w.imgs.length){const im=new Image();im.src=`img/${w.imgs[0]}.jpg`;im.alt='';shadeBrightCover(im);cBg.appendChild(im);cImgs[w.id]=im}
    row.onmouseenter=()=>{Object.values(cImgs).forEach(x=>x.classList.remove('on'));if(cImgs[w.id])cImgs[w.id].classList.add('on');setViewing(SECTIONS.consulting.label+' / '+w.title);cursorLabel('Open case')};
    row.onmouseleave=()=>{Object.values(cImgs).forEach(x=>x.classList.remove('on'));setViewing(SECTIONS.consulting.label+' / Overview');cursorLabel('')};
    row.onclick=()=>{cursorLabel('');openViewer(w)};
    $('#c-cases').appendChild(row);
+ });
+}
+{const cc=C.consulting;
+ const sBg=$('#s-bg');
+ sBg.innerHTML=(cc.bgColors||[]).slice(0,3).map((c,i)=>['width:46vw;height:46vw;left:4vw;top:30vh','width:38vw;height:38vw;right:6vw;top:6vh;animation-delay:-6s','width:30vw;height:30vw;left:38vw;bottom:-6vh;animation-delay:-12s'][i]).map((st,i)=>`<i style="${st};background:${cc.bgColors[i]}"></i>`).join('');
+ const sImgs={};
+ const appendCases=(listId,works)=>{
+   const list=$(listId);
+   works.forEach(w=>{
+     const i=list.querySelectorAll('.c-case').length;
+     const row=document.createElement('div');row.className='c-case';
+     row.innerHTML=`<span>${pad(i+1)}.</span><span>${w.title} <span class="y">— ${w.sub}</span></span><span class="y year">${w.year}</span>`;
+     if(!sImgs[w.id]&&(w.video||w.imgs.length)){
+       const el=w.video?document.createElement('video'):new Image();
+       if(w.video){el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true;if(w.poster)el.poster='img/'+w.poster;el.src='img/'+w.video}
+       else{el.alt='';el.src=`img/${w.imgs[0]}.jpg`}
+       shadeBrightCover(el);sBg.appendChild(el);sImgs[w.id]=el;
+     }
+     row.onmouseenter=()=>{Object.values(sImgs).forEach(x=>x.classList.remove('on'));if(sImgs[w.id])sImgs[w.id].classList.add('on');setViewing(SECTIONS.selected.label+' / '+w.title);cursorLabel('Open case')};
+     row.onmouseleave=()=>{Object.values(sImgs).forEach(x=>x.classList.remove('on'));setViewing(SECTIONS.selected.label+' / Overview');cursorLabel('')};
+     row.onclick=()=>{
+       cursorLabel('');
+       const query=new URLSearchParams({id:w.id,from:'selected'});
+       location.assign('project.html?'+query);
+     };
+     list.appendChild(row);
+   });
+ };
+ const addCasePage=(titleId,listId,title,works)=>{
+   $(titleId).textContent=title;
+   appendCases(listId,works);
+ };
+ addCasePage('#s-casest','#s-cases',cc.casesTitle||'Beauty',inFeatured().filter(w=>featuredGroup(w)==='Beauty'));
+ addCasePage('#s-fnbt','#s-fnb','F&B',inFeatured().filter(w=>featuredGroup(w)==='F&B'));
+ addCasePage('#s-entt','#s-ent','Ent.',inFeatured().filter(w=>featuredGroup(w)==='Ent.'));
+ const fileTargets={Beauty:'#s-cases','F&B':'#s-fnb','Ent.':'#s-ent'};
+ discoverFileWorks().then(files=>{
+   inFeatured().forEach(w=>document.querySelectorAll(`[data-work="${CSS.escape(w.id)}"]`).forEach(node=>mountWorkPreview(w, node.querySelector('.sq, .im'))));
+   inFeatured().forEach(w=>{
+     const el=sImgs[w.id];
+     const first=w.mediaOrder&&w.mediaOrder[0];
+     if(el&&first&&first.type==='image') el.src=`img/${first.src}.jpg`;
+   });
+   files.forEach(w=>appendCases(fileTargets[featuredGroup(w)],[w]));
+   const total=inFeatured().length+files.length;
+   const sup=document.querySelector('#sections button[data-sec=selected] sup');
+   if(sup)sup.textContent=pad(total);
+   window.__fileWorks=files;
+   if(window.__addFileIndex)window.__addFileIndex(files);
  });
 }
 {const ab=C.about;
@@ -398,7 +605,7 @@ const secNav=$('#sections');
 const sheetNav=$('#nav-sheet');
 Object.entries(SECTIONS).forEach(([k,v])=>{
   const b=document.createElement('button');b.className='hov';b.dataset.sec=k;
-  b.innerHTML=`${v.label}<sup>${pad(bySec(k).length)}</sup>`;b.onclick=()=>show(k);secNav.appendChild(b);
+  b.innerHTML=`${v.label}<sup>${pad((k==='selected'?inFeatured():bySec(k)).length)}</sup>`;b.onclick=()=>show(k);secNav.appendChild(b);
   const m=document.createElement('button');m.dataset.sec=k;m.textContent=v.label;m.onclick=()=>show(k);sheetNav.appendChild(m);
 });
 const navToggle=$('#nav-toggle');
@@ -433,6 +640,7 @@ function show(k,opts={}){
   setAccent(SECTIONS[k].color);
   if(k!=='strategy'&&S.syncVideos)S.syncVideos();
   if(k==='consulting'){const about=$('#s-consulting');about.scrollTop=0;setViewing(SECTIONS.consulting.label+' / Overview')}
+  if(k==='selected'){const page=$('#s-selected');page.scrollTop=0;setViewing(SECTIONS.selected.label+' / Overview');if(opts.id)setTimeout(()=>openViewer(WORKS.find(w=>w.id===opts.id)),350)}
   if(k==='strategy'){let i=opts.id?S.view.findIndex(w=>w.id===opts.id):S.cur;S.cur=Math.max(0,i);S.update()}
   if(k==='design'){updateWorkViewing(null);if(opts.id)setTimeout(()=>openViewer(WORKS.find(w=>w.id===opts.id)),350)}
   if(k==='consulting'&&opts.id)setTimeout(()=>openViewer(WORKS.find(w=>w.id===opts.id)),350);
@@ -457,7 +665,7 @@ function edCard(w,i,total){
   const years=String(w.year).match(/\d{4}/g)||[];const lastY=years.length?years[years.length-1]:'—';
   d.innerHTML=`<div class="ed-bg">${w.video?`<video class="show" src="img/${w.video}" ${w.poster?`poster="img/${w.poster}"`:''} muted loop playsinline preload="auto"></video>`:''}${w.imgs.map((n,j)=>`<img src="img/${n}.jpg" alt="${w.title}" draggable="false" class="${j?'':'show'}">`).join('')}</div>
    <div class="ed-main">
-     <div class="ed-top"><span>${SECTIONS[w.sec].label}</span><span>${ROMAN(i+1)}</span><span>${ROMAN(total)}</span></div>
+     <div class="ed-top"><span>${SECTIONS[w.sec]?SECTIONS[w.sec].label:''}</span><span>${ROMAN(i+1)}</span><span>${ROMAN(total)}</span></div>
      <div class="ed-mid"><div>${w.year}</div><div class="sb">${w.sub||''}</div><h3>${w.title}</h3></div>
      <p class="ed-body"><b>${w.client},</b> ${w.desc.join(' ')} ${Object.entries(w.meta||{}).map(([k,v])=>`<b>${k}</b> ${v}.`).join(' ')}</p>
      <button class="ed-more">Read more +</button>
@@ -580,7 +788,17 @@ function designVideo(work) {
   video.src = 'img/' + work.video;
   return video;
 }
+function workThumb(work){
+  if(!work.thumb) return null;
+  const image=new Image();
+  image.alt=work.title;
+  image.draggable=false;
+  image.src='img/'+work.thumb;
+  return image;
+}
 function designPreview(work) {
+  const thumb=workThumb(work);
+  if(thumb) return thumb;
   if (work.video) return designVideo(work);
   if (!work.imgs.length) return cover(work);
   const image = new Image();
@@ -588,6 +806,29 @@ function designPreview(work) {
   image.draggable = false;
   image.src = 'img/' + work.imgs[0] + '.jpg';
   return image;
+}
+function mountWorkPreview(work, slot){
+  if(!slot) return;
+  slot.querySelectorAll(':scope > img, :scope > video').forEach(el=>el.remove());
+  const preview=designPreview(work);
+  preview.classList.add('fg');
+  slot.prepend(preview);
+  if(!work.mainVideo) return;
+  const video=document.createElement('video');
+  video.className='fg hover-main';
+  video.muted=true;
+  video.loop=true;
+  video.playsInline=true;
+  video.preload='auto';
+  video.setAttribute('aria-label', work.title);
+  if(work.thumb) video.poster='img/'+work.thumb;
+  video.src='img/'+work.mainVideo;
+  slot.prepend(video);
+  const play=()=>{video.play().catch(()=>{})};
+  const stop=()=>{video.pause();try{video.currentTime=0}catch(e){}};
+  slot.addEventListener('pointerenter',play);
+  slot.addEventListener('pointerleave',stop);
+  if(slot.matches(':hover')) play();
 }
 for (const work of bySec('design')) designMedia.set(work, prepareWorkMedia(work));
 const tags=['All',...new Set(bySec('design').map(w=>w.tag).filter(Boolean))];
@@ -599,16 +840,15 @@ tags.forEach(t=>{const b=document.createElement('button');b.textContent=t+(t==='
   $('#d-filters').appendChild(b)});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{root:$('#s-design'),threshold:.08});
 bySec('design').forEach(w=>{
-  const c=document.createElement('article');c.className='d-card';c.dataset.tag=w.tag;
+  const c=document.createElement('article');c.className='d-card';c.dataset.tag=w.tag;c.dataset.work=w.id;
   c.innerHTML=`<a class="sq"><span class="pill up">${w.client}</span></a>
     <div class="d-txt"><b>${w.title}</b>${w.desc[0] ? ' — '+w.desc[0] : ''}<span class="s up">${w.sub}</span></div>`;
   const sq=c.querySelector('.sq');
   designMedia.get(w).then(() => {
-    const preview = designPreview(w);
-    preview.classList.add('fg');
-    sq.prepend(preview);
+    mountWorkPreview(w, sq);
     markGridHoverChanged();
-    if (w.video || !w.imgs.length) return;
+    const preview=sq.querySelector('img.fg');
+    if (w.thumb || w.mainVideo || w.video || !w.imgs.length || !preview) return;
     const background = preview.cloneNode();
     background.className = 'bgb';
     background.alt = '';
@@ -641,15 +881,19 @@ if(C.contact.instagram){const ig=document.createElement('a');ig.className='d-ig 
  $('#d-grid').append(feed);document.body.appendChild(ig);}
 
 /* ================= VIEWER ================= */
-async function openViewer(w){
+async function openViewer(w,opts={}){
   if(!w)return;
-  if (w.sec === 'design') {
+  const popup=opts.popup||(V.popup&&V.list&&V.list.includes(w));
+  if (w.sec === 'design' && !popup) {
     location.assign(workURL(w,D.filter));
     return;
   }
   if (designMedia.has(w)) await designMedia.get(w);
-  V.w=w;V.k=0;V.list=w.sec==='design'?bySec('design').filter(x=>D.filter==='All'||x.tag===D.filter):bySec(w.sec);
-  $('#v-head').textContent=`${SECTIONS[w.sec].label} — ${pad(V.list.indexOf(w)+1)} / ${pad(V.list.length)}`;
+  V.popup=popup;
+  V.w=w;V.k=0;V.list=opts.list||(popup&&V.list&&V.list.includes(w)?V.list:w.sec==='design'?bySec('design').filter(x=>D.filter==='All'||x.tag===D.filter):bySec(w.sec));
+  const label=opts.label||(popup&&V.label)||SECTIONS[w.sec].label;
+  V.label=label;
+  $('#v-head').textContent=`${label} — ${pad(V.list.indexOf(w)+1)} / ${pad(V.list.length)}`;
   $('#v-title').innerHTML=`${w.title}<small>${w.sub||''}</small>`;$('#v-client').textContent=w.client;$('#v-year').textContent=w.year;$('#v-desc').innerHTML=metaHTML(w);
   setAccent(accentOf(w));vImg();
   const win=$('#viewer');if(!win.classList.contains('open')){win.classList.remove('dragged');win.style.left=win.style.top=''}win.classList.add('open');
@@ -696,7 +940,7 @@ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(C.contact.e
 
 const peek=$('#peek');
 Object.entries(SECTIONS).forEach(([k,v])=>{
-  const col=document.createElement('div');col.className='ix-col';const list=bySec(k);
+  const col=document.createElement('div');col.className='ix-col';col.dataset.sec=k;const list=k==='selected'?inFeatured():bySec(k);
   col.innerHTML=`<div class="ix-h up"><strong>${v.label}</strong><span>${pad(list.length)}</span></div>`;
   list.forEach(w=>{const r=document.createElement('div');r.className='ix-row';
     r.innerHTML=`<span class="c">${pad(WORKS.indexOf(w)+1)}</span><span>${w.title}<br><span class="c">${w.client}</span></span><span class="c">${w.year}</span>`;
@@ -706,6 +950,25 @@ Object.entries(SECTIONS).forEach(([k,v])=>{
     col.appendChild(r)});
   $('#ix-grid').appendChild(col);
 });
+window.__addFileIndex=files=>{
+  const col=document.querySelector('#ix-grid .ix-col[data-sec=selected]');
+  if(!col||col.dataset.files)return;
+  col.dataset.files='1';
+  const head=col.querySelector('.ix-h span');
+  if(head)head.textContent=pad(inFeatured().length+files.length);
+  files.forEach((w,i)=>{
+    const r=document.createElement('div');r.className='ix-row';
+    r.innerHTML=`<span class="c">${pad(inFeatured().length+i+1)}</span><span>${w.title}<br><span class="c">${featuredGroup(w)}</span></span><span class="c">${w.year}</span>`;
+    r.onmouseenter=()=>{peek.innerHTML='';
+      if(w.video){const v=document.createElement('video');v.muted=true;v.loop=true;v.autoplay=true;v.playsInline=true;if(w.poster)v.poster='img/'+w.poster;v.src='img/'+w.video;peek.appendChild(v)}
+      else if(w.imgs.length)peek.appendChild(Object.assign(new Image(),{src:`img/${w.imgs[0]}.jpg`}));
+      peek.classList.add('on')};
+    r.onmouseleave=()=>peek.classList.remove('on');
+    r.onclick=()=>{peek.classList.remove('on');toggleIndex(false);location.assign('project.html?id='+encodeURIComponent(w.id)+'&from=selected')};
+    col.appendChild(r);
+  });
+};
+if(window.__fileWorks)window.__addFileIndex(window.__fileWorks);
 function toggleIndex(f){const o=$('#index'),open=f===undefined?!o.classList.contains('open'):f;o.classList.toggle('open',open);$('#f-index').classList.toggle('on',open);if(!open)peek.classList.remove('on')}
 $('#f-index').onclick=()=>toggleIndex();$('#p-index').onclick=()=>toggleIndex(true);
 
@@ -715,7 +978,7 @@ addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'){vOpen?$('#v-prev').click():SEC==='strategy'&&S.go(S.cur-1)}
   if(e.key==='i'||e.key==='I')toggleIndex();
   if(e.key==='Escape'){toggleIndex(false);$$('.win.open').forEach(w=>w.classList.remove('open'))}
-  if(['1','2','3'].includes(e.key)&&!vOpen)show(Object.keys(SECTIONS)[+e.key-1]);
+  if(/^[1-9]$/.test(e.key)&&!vOpen){const key=Object.keys(SECTIONS)[+e.key-1];if(key)show(key)}
 });
 addEventListener('resize',()=>S.layout());
 const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');setHH();addEventListener('resize',setHH);
@@ -800,9 +1063,9 @@ if(matchMedia('(pointer:fine)').matches){
   const box=$('#d-reel');
   const allWorks=bySec('design');
   const workRows=new Map(allWorks.map(w=>{
-    const r=document.createElement('div');r.className='r-row';
+    const r=document.createElement('div');r.className='r-row';r.dataset.work=w.id;
     r.innerHTML=`<div class="r-title"><small></small>${w.title}</div><span class="lab l">${w.title}</span><span class="lab r">${[w.client,w.year].filter(Boolean).join(' · ')}</span><a class="im"></a>`;
-    designMedia.get(w).then(() => r.querySelector('.im').append(designPreview(w)));
+    designMedia.get(w).then(() => mountWorkPreview(w, r.querySelector('.im')));
     const link=r.querySelector('.im');
     link.href=workURL(w);
     link.setAttribute('aria-label',w.title);
@@ -876,7 +1139,8 @@ if(matchMedia('(pointer:fine)').matches){
       setWorkVideo(null);
       markGridHoverChanged();
     } else if (document.body.classList.contains('reel-on')) {
-      setWorkVideo(rows[act]?.querySelector('.im video') || null);
+      const hovered=box.querySelector('.im:hover video.hover-main');
+      setWorkVideo(hovered || rows[act]?.querySelector('.im video:not(.hover-main)') || null);
       markGridHoverChanged();
     } else if (gridHoverChanged) {
       gridHoverChanged = false;
@@ -900,7 +1164,7 @@ if(matchMedia('(pointer:fine)').matches){
 function fromHash(){const h=location.hash.slice(1);
   const openGrid=new URLSearchParams(location.search).get('view')==='grid';
   if(SECTIONS[h]){show(h);if(h==='design'&&openGrid)window.__openWorkGrid();return}
-  const w=WORKS.find(x=>x.id===h);if(w)return show(w.sec,{id:w.id});show('consulting')}
+  const w=WORKS.find(x=>x.id===h);if(w&&SECTIONS[w.sec])return show(w.sec,{id:w.id});show('consulting')}
 fromHash();addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==SEC&&!(SEC==='strategy'&&S.view[S.cur].id===h))fromHash()});
 setTimeout(()=>document.body.classList.add('ready'),120);
 
