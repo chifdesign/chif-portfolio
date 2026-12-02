@@ -584,11 +584,22 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  const fileTargets={Beauty:'#s-cases','F&B':'#s-fnb','Ent.':'#s-ent'};
  discoverFileWorks().then(files=>{
    inFeatured().forEach(w=>document.querySelectorAll(`[data-work="${CSS.escape(w.id)}"]`).forEach(node=>mountWorkPreview(w, node.querySelector('.sq, .im'))));
-   inFeatured().forEach(w=>{
-     const el=sImgs[w.id];
-     const first=w.mediaOrder&&w.mediaOrder[0];
-     if(el&&first&&first.type==='image') el.src=`img/${first.src}.jpg`;
-   });
+  inFeatured().forEach(w=>{
+    const image=w.thumb?`img/${w.thumb}`:(w.mediaOrder||[]).find(item=>item.type==='image');
+    const video=(w.mediaOrder||[]).find(item=>item.type==='video');
+    const src=w.thumb?`img/${w.thumb}`:image?`img/${image.src}.jpg`:video?`img/${video.src}`:w.video?`img/${w.video}`:w.imgs[0]?`img/${w.imgs[0]}.jpg`:'';
+    if(!src) return;
+    const wantVideo=!w.thumb&&!image&&!!(video||w.video);
+    let el=sImgs[w.id];
+    if(!el||wantVideo!==(el.tagName==='VIDEO')){
+      if(el) el.remove();
+      el=wantVideo?document.createElement('video'):new Image();
+      if(wantVideo){el.muted=true;el.loop=true;el.autoplay=true;el.playsInline=true}
+      else el.alt='';
+      shadeBrightCover(el);sBg.appendChild(el);sImgs[w.id]=el;
+    }
+    if(el.src!==new URL(src,location.href).href) el.src=src;
+  });
    files.forEach(w=>appendCases(fileTargets[featuredGroup(w)],[w]));
    const total=inFeatured().length+files.length;
    const sup=document.querySelector('#sections button[data-sec=selected] sup');
