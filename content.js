@@ -141,7 +141,7 @@ window.SITE = {
                 폴더로도 넣을 수 있습니다. img/Beauty, img/F&B, img/Ent 안의 04는 그 카테고리 네 번째 작업입니다. 한 프로젝트는 01-01부터 01-10까지 10장입니다. 01.jpg, 01-1.jpg 도 첫 장으로 읽습니다. 없는 번호는 건너뛰고 페이지에 빈 칸을 만들지 않습니다.
                 Work 썸네일은 01-thumb.jpg 입니다. 프로젝트 페이지에는 들어가지 않고, Work 목록의 대표 이미지로만 쓰입니다.
                 메인 영상은 파일명에 -main 이 들어갑니다. 01-03-main.mp4 는 프로젝트 페이지의 3번이자, Work 썸네일에 마우스를 올리면 재생되는 영상입니다. 01-main.mp4 만 있으면 호버 영상이고 페이지에는 나오지 않습니다.
-                프로젝트 페이지에는 01-01부터 01-10만 나옵니다. 예전 이미지 목록은 폴더 파일이 있으면 섞이지 않습니다.
+                프로젝트 페이지에는 01-01부터 01-10만 나옵니다. 예전 이미지 목록은 폴더 파일이 있으면 섞이지 않습니다. 공개 사이트는 img/catalog.json 목록만 읽고, 없는 파일을 하나씩 확인하지 않습니다.
      title, sub, client, year : 제목·부제·클라이언트·연도
      imgs   : 이미지 이름 배열. 첫 장이 썸네일. 비우면 글자 커버가 나옵니다.
      video  : (선택) 'd/xxx.mp4' — 카드에서 자동 반복 재생, 뷰어 첫 장
@@ -232,16 +232,25 @@ function featuredGroup(w){
   return '';
 }
 const inFeatured=()=>bySec('design').filter(w=>featuredGroup(w));
-function fileExists(url){
+function fileExists(url,catalog){
+  if(catalog) return Promise.resolve(catalog.has(url.replace(/^img\//,'')));
   return fetch(url,{method:'HEAD',cache:'no-store'}).then(r=>r.ok).catch(()=>false);
 }
 let fileWorksPromise;
 function discoverFileWorks(){
   if(!fileWorksPromise) fileWorksPromise=(async()=>{
+    const local=location.hostname==='127.0.0.1'||location.hostname==='localhost';
+    let catalog=null;
+    if(!local){
+      try{
+        const res=await fetch('img/catalog.json',{cache:'force-cache'});
+        catalog=new Set(res.ok?await res.json():[]);
+      }catch(e){catalog=new Set()}
+    }
     const used=new Set(WORKS.flatMap(w=>w.imgs||[]));
     const found=[];
     const slot=async stem=>{
-      const [jpg,mp4]=await Promise.all([fileExists(`img/${stem}.jpg`),fileExists(`img/${stem}.mp4`)]);
+      const [jpg,mp4]=await Promise.all([fileExists(`img/${stem}.jpg`,catalog),fileExists(`img/${stem}.mp4`,catalog)]);
       return jpg||mp4?{stem,jpg,mp4}:null;
     };
     const findSlot=async candidates=>{
@@ -266,8 +275,8 @@ function discoverFileWorks(){
               :[`${prefix}/${num}-${k}`,`${prefix}/${num}-${part}`,`${prefix}/${num}-${k}-main`,`${prefix}/${num}-${part}-main`];
             return findSlot(candidates);
           })),
-          fileExists(`img/${thumbStem}.jpg`),
-          fileExists(`img/${mainStem}.mp4`)
+          fileExists(`img/${thumbStem}.jpg`,catalog),
+          fileExists(`img/${mainStem}.mp4`,catalog)
         ]);
         const items=[];
         slots.forEach(slot=>{
