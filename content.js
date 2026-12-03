@@ -49,8 +49,8 @@ window.SITE = {
   /* ---------- 3. 인트로(플래시) 페이지 ---------- */
   intro: {
     enabled: true,                       // false면 인트로 없이 바로 시작
-    topCenter: 'Portfolio 2020 — 2026',
-    hint: 'Hold to enter · Click to skip',
+    topCenter: 'Portfolio 2026',
+    hint: '',
     // 슬래시(/) 양옆에 번갈아 나오는 단어 쌍. 왼쪽 단어가 섹션 label과 같으면 왼쪽 아래 섹션 표시가 켜집니다.
     pairs: [
       ['CHIF',     'Studio'],
@@ -137,10 +137,10 @@ window.SITE = {
      id     : 영문·숫자·하이픈만 (주소 #id 로 쓰임, 겹치면 안 됨)
      sec    : 'consulting' | 'strategy' | 'design'  (어느 섹션에 보일지)
      tag    : design 섹션 필터 이름 (예: 'Branding', 'Poster')
-     featured : Work에만. 'Beauty', 'F&B', 'Ent.' 중 하나. 적으면 Featured의 같은 목록에 Work 순서대로 들어갑니다. 비우면 Featured에는 나오지 않습니다.
-                폴더로도 넣을 수 있습니다. img/Beauty, img/F&B, img/Ent 안의 04는 그 카테고리 네 번째 작업입니다. 한 프로젝트는 01-01부터 01-10까지 10장입니다. 01.jpg, 01-1.jpg 도 첫 장으로 읽습니다. 없는 번호는 건너뛰고 페이지에 빈 칸을 만들지 않습니다.
-                Work 썸네일은 01-thumb.jpg 입니다. 프로젝트 페이지에는 들어가지 않습니다. Work 목록의 대표 이미지이자, Featured 호버 배경도 이 이미지를 씁니다.
-                메인 영상은 파일명에 -main 이 들어갑니다. 01-03-main.mp4 는 프로젝트 페이지의 3번이자, Work 썸네일에 마우스를 올리면 재생되는 영상입니다. 01-main.mp4 만 있으면 호버 영상이고 페이지에는 나오지 않습니다.
+     featured : Work에만. 'Beauty', 'F&B', 'Ent.', 'LifeStyle' 중 하나. 적으면 Featured의 같은 목록에 Work 순서대로 들어갑니다. 비우면 Featured에는 나오지 않습니다.
+                폴더로도 넣을 수 있습니다. 번호는 Featured 전체 순서입니다. img/Ent/06 은 6번 작업을 Ent. 목록으로 옮기고, img/LifeStyle/06 은 LifeStyle 목록으로 옮깁니다. 한 프로젝트는 01-01부터 01-10까지 10장입니다. 01.jpg, 01-1.jpg 도 첫 장으로 읽습니다. 없는 번호는 건너뛰고 페이지에 빈 칸을 만들지 않습니다.
+                Work 썸네일은 01-thumb.jpg 입니다. 프로젝트 페이지에는 들어가지 않습니다. 썸네일과 -main 이 같이 있으면 Work 목록은 썸네일을 보여주고, 마우스를 올리면 -main 을 재생합니다.
+                메인 영상은 파일명에 -main 이 들어갑니다. 01-03-main.mp4 는 프로젝트 페이지의 3번이자, Work 호버와 Featured에서 재생되는 영상입니다. Featured는 썸네일을 쓰지 않고 -main 을 재생합니다. 01-main.mp4 만 있으면 호버 영상이고 페이지에는 나오지 않습니다.
                 프로젝트 페이지에는 01-01부터 01-10만 나옵니다. 예전 이미지 목록은 폴더 파일이 있으면 섞이지 않습니다. 공개 사이트는 img/catalog.json 목록만 읽고, 없는 파일을 하나씩 확인하지 않습니다.
      title, sub, client, year : 제목·부제·클라이언트·연도
      imgs   : 이미지 이름 배열. 첫 장이 썸네일. 비우면 글자 커버가 나옵니다.
@@ -214,12 +214,13 @@ const WORKS=C.works.map(w=>Object.assign({imgs:[],desc:[],meta:{},sub:'',client:
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const mobile=()=>innerWidth<=820, pad=n=>String(n).padStart(2,'0');
 const bySec=k=>WORKS.filter(w=>w.sec===k);
-const FILE_CATS=[['Beauty','Beauty'],['F&B','F&B'],['Ent','Ent.']];
+const FILE_CATS=[['Beauty','Beauty'],['F&B','F&B'],['Ent','Ent.'],['LifeStyle','LifeStyle']];
 function categoryFromImage(name){
   const folder=String(name||'').replace(/\\/g,'/').split('/')[0].toLowerCase();
   if(folder==='beauty')return 'Beauty';
   if(folder==='f&b'||folder==='fnb')return 'F&B';
   if(folder==='ent'||folder==='ent.')return 'Ent.';
+  if(folder==='lifestyle')return 'LifeStyle';
   return '';
 }
 function featuredGroup(w){
@@ -229,6 +230,7 @@ function featuredGroup(w){
   if(v==='beauty')return 'Beauty';
   if(v==='f&b'||v==='fnb')return 'F&B';
   if(v==='ent'||v==='entertainment')return 'Ent.';
+  if(v==='lifestyle')return 'LifeStyle';
   return '';
 }
 const inFeatured=()=>bySec('design').filter(w=>featuredGroup(w));
@@ -260,8 +262,8 @@ function discoverFileWorks(){
       }
       return null;
     };
+    const hosts=inFeatured().slice();
     for(const [prefix,label] of FILE_CATS){
-      const hosts=inFeatured().filter(w=>featuredGroup(w)===label);
       for(let n=1;n<=80;n++){
         const num=String(n).padStart(2,'0');
         const thumbStem=`${prefix}/${num}-thumb`;
@@ -295,6 +297,7 @@ function discoverFileWorks(){
         const host=hosts[n-1];
         if(host){
           if(items.length||thumb||mainVideo){
+            host.featured=label;
             host.mediaOrder=items;
             host.imgs=items.filter(item=>item.type==='image').map(item=>item.src);
             host.clips=items.filter(item=>item.type==='video').map(item=>item.src);
@@ -535,6 +538,8 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  placeClients(1);
  const cBg=$('#c-bg');
  cBg.innerHTML=(cc.bgColors||[]).slice(0,3).map((c,i)=>['width:46vw;height:46vw;left:4vw;top:30vh','width:38vw;height:38vw;right:6vw;top:6vh;animation-delay:-6s','width:30vw;height:30vw;left:38vw;bottom:-6vh;animation-delay:-12s'][i]).map((st,i)=>`<i style="${st};background:${cc.bgColors[i]}"></i>`).join('');
+ const caseList=$('#c-cases');
+ if(caseList){
  $('#c-casest').textContent=cc.casesTitle||'Beauty';
  const cImgs={};
  bySec('consulting').forEach((w,i)=>{
@@ -544,8 +549,9 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    row.onmouseenter=()=>{Object.values(cImgs).forEach(x=>x.classList.remove('on'));if(cImgs[w.id])cImgs[w.id].classList.add('on');setViewing(SECTIONS.consulting.label+' / '+w.title);cursorLabel('Open case')};
    row.onmouseleave=()=>{Object.values(cImgs).forEach(x=>x.classList.remove('on'));setViewing(SECTIONS.consulting.label+' / Overview');cursorLabel('')};
    row.onclick=()=>{cursorLabel('');openViewer(w)};
-   $('#c-cases').appendChild(row);
+   caseList.appendChild(row);
  });
+ }
 }
 {const cc=C.consulting;
  const sBg=$('#s-bg');
@@ -646,7 +652,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
      const row=document.createElement('div');row.className='c-case';
      const lineTitle=String(w.title).replace(/<br\s*\/?>/gi,' ');
      row.innerHTML=`<span>${pad(i+1)}.</span><span>${lineTitle} <span class="y">— ${w.sub}</span></span><span class="y year">${w.year}</span>`;
-     if(!sImgs[w.id]&&w.thumb){
+     if(!sImgs[w.id]&&!w.mainVideo&&w.thumb){
        const el=new Image();
        el.alt='';
        el.src=`img/${w.thumb}`;
@@ -654,8 +660,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
      }
      row.onmouseenter=()=>{
        if(!featuredDesktop()) return;
-       Object.values(sImgs).forEach(x=>x.classList.remove('on'));
-       if(sImgs[w.id])sImgs[w.id].classList.add('on');
+       showFeatBg(w.id);
        setViewing(SECTIONS.selected.label+' / '+w.title);
        $$('#s-selected .c-case.picked').forEach(el=>el.classList.remove('picked'));
        row.classList.add('picked');
@@ -664,7 +669,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
      };
      row.onmouseleave=e=>{
        if(!featuredDesktop()) return;
-       Object.values(sImgs).forEach(x=>x.classList.remove('on'));
+       showFeatBg('');
        setViewing(SECTIONS.selected.label+' / Overview');
        const next=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#s-selected .c-case');
        if(next) return;
@@ -676,8 +681,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
        if(row.classList.contains('picked')){location.assign(featuredOpen(w));return}
        $$('#s-selected .c-case.picked').forEach(el=>el.classList.remove('picked'));
        row.classList.add('picked');
-       Object.values(sImgs).forEach(x=>x.classList.remove('on'));
-       if(sImgs[w.id])sImgs[w.id].classList.add('on');
+       showFeatBg(w.id);
        showFeatInline(w,row);
      };
      list.appendChild(row);
@@ -690,22 +694,47 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  addCasePage('#s-casest','#s-cases',cc.casesTitle||'Beauty',inFeatured().filter(w=>featuredGroup(w)==='Beauty'));
  addCasePage('#s-fnbt','#s-fnb','F&B',inFeatured().filter(w=>featuredGroup(w)==='F&B'));
  addCasePage('#s-entt','#s-ent','Ent.',inFeatured().filter(w=>featuredGroup(w)==='Ent.'));
- const fileTargets={Beauty:'#s-cases','F&B':'#s-fnb','Ent.':'#s-ent'};
+ addCasePage('#s-lifet','#s-life','LifeStyle',inFeatured().filter(w=>featuredGroup(w)==='LifeStyle'));
+ const showFeatBg=id=>{
+   Object.entries(sImgs).forEach(([key,el])=>{
+     const on=key===id;
+     el.classList.toggle('on',on);
+     if(el.tagName!=='VIDEO') return;
+     if(on) el.play().catch(()=>{});
+     else{el.pause();try{el.currentTime=0}catch(e){}}
+   });
+ };
+ const fileTargets={Beauty:'#s-cases','F&B':'#s-fnb','Ent.':'#s-ent',LifeStyle:'#s-life'};
+ const refillFeatured=()=>{
+   ['#s-cases','#s-fnb','#s-ent','#s-life'].forEach(id=>{const el=$(id);if(el)el.replaceChildren()});
+   addCasePage('#s-casest','#s-cases',cc.casesTitle||'Beauty',inFeatured().filter(w=>featuredGroup(w)==='Beauty'));
+   addCasePage('#s-fnbt','#s-fnb','F&B',inFeatured().filter(w=>featuredGroup(w)==='F&B'));
+   addCasePage('#s-entt','#s-ent','Ent.',inFeatured().filter(w=>featuredGroup(w)==='Ent.'));
+   addCasePage('#s-lifet','#s-life','LifeStyle',inFeatured().filter(w=>featuredGroup(w)==='LifeStyle'));
+ };
  discoverFileWorks().then(files=>{
+   refillFeatured();
    inFeatured().forEach(w=>document.querySelectorAll(`[data-work="${CSS.escape(w.id)}"]`).forEach(node=>mountWorkPreview(w, node.querySelector('.sq, .im'))));
    inFeatured().forEach(w=>{
      let el=sImgs[w.id];
-     if(!w.thumb){
+     const src=w.mainVideo?`img/${w.mainVideo}`:(w.thumb?`img/${w.thumb}`:'');
+     if(!src){
        if(el){el.remove();delete sImgs[w.id]}
        return;
      }
-     if(!el||el.tagName==='VIDEO'){
+     const wantVideo=!!w.mainVideo;
+     if(!el||wantVideo!==(el.tagName==='VIDEO')){
        if(el) el.remove();
-       el=new Image();
-       el.alt='';
+       if(wantVideo){
+         el=document.createElement('video');
+         el.muted=true;el.defaultMuted=true;el.loop=true;el.playsInline=true;el.preload='metadata';
+         el.setAttribute('muted','');
+       }else{
+         el=new Image();
+         el.alt='';
+       }
        shadeBrightCover(el);sBg.appendChild(el);sImgs[w.id]=el;
      }
-     const src=`img/${w.thumb}`;
      if(el.src!==new URL(src,location.href).href) el.src=src;
    });
    files.forEach(w=>appendCases(fileTargets[featuredGroup(w)],[w]));
@@ -781,7 +810,12 @@ function show(k,opts={}){
   if(k!=='strategy')try{if(location.hash.slice(1)!==k)history.replaceState(null,'','#'+k)}catch(e){}
 }
 $$('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));window.__showSec=k=>show(k);
-$('#home').onclick=e=>{e.preventDefault();toggleIndex(false);show('consulting')};
+$('#home').onclick=e=>{
+  e.preventDefault();
+  toggleIndex(false);
+  if(document.body.dataset.sec==='consulting'){setNavOpen(false);playIntro();return}
+  show('consulting');
+};
 
 /* ---------- clock ---------- */
 function tick(){let t;try{t=new Intl.DateTimeFormat('en-GB',{timeZone:C.location.timezone,hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date())}catch(e){t=new Date().toTimeString().slice(0,8)}
@@ -1168,12 +1202,18 @@ function playIntro(){
   const el=$('#intro'),sl=$('#i-slash');el.className='';sl.className='i-slash';sl.style.transform='';void sl.offsetWidth;document.body.classList.add('intro-on');
   const backgroundFilm = el.querySelector('.intro-film');
   // 배경은 img/chif-intro.mp4 파일만 교체하면 바뀝니다.
-  if (backgroundFilm) {
-    if (!backgroundFilm.hasAttribute('src')) backgroundFilm.src = 'img/chif-intro.mp4';
-    backgroundFilm.currentTime = 0;
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      backgroundFilm.play().catch(() => {});
-    }
+  if (backgroundFilm && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    backgroundFilm.muted = true;
+    backgroundFilm.defaultMuted = true;
+    backgroundFilm.playsInline = true;
+    backgroundFilm.setAttribute('muted', '');
+    backgroundFilm.setAttribute('playsinline', '');
+    backgroundFilm.setAttribute('webkit-playsinline', '');
+    if (!backgroundFilm.getAttribute('src')) backgroundFilm.src = 'img/chif-intro.mp4';
+    try{backgroundFilm.currentTime=0}catch(e){}
+    const startFilm = () => backgroundFilm.play().catch(() => {});
+    backgroundFilm.addEventListener('canplay', startFilm, {once:true});
+    startFilm();
   }
   let ended=false,ang=24,tAng=24,lastMove=0,hold=false,holdT=0,mx=innerWidth/2,my=innerHeight/2,lx=mx,ly=my;
   const end=()=>{if(ended)return;ended=true;sl.style.transform=`translate(-50%,-50%) rotate(${ang}deg) scaleY(1)`;void sl.offsetWidth;sl.style.transform='';el.classList.add('out','zoom');sl.classList.add('tick');clearInterval(flip);
@@ -1351,14 +1391,12 @@ if (!document.getElementById('chif-intro-text-blend')) {
   const style = document.createElement('style');
   style.id = 'chif-intro-text-blend';
   style.textContent = `#intro > .i-top { mix-blend-mode:normal; }
-#intro .i-top img { mix-blend-mode:difference; }
-#intro .i-top span, #intro > :is(.i-cap,.i-secs) {
-  mix-blend-mode:hard-light;
+#intro .i-top span,
+#intro > :is(.i-word,.i-cap,.i-secs) {
+  mix-blend-mode:normal;
   color:#fff;
+  opacity:1;
 }
-#intro > .i-word {
-  mix-blend-mode:difference;
-  color:#fff;
-}`;
+#intro > .i-slash { mix-blend-mode:normal; background:#fff; }`;
   document.head.appendChild(style);
 }
