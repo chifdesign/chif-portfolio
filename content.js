@@ -76,6 +76,20 @@ window.SITE = {
     partnersKo: '브랜드의 방향과 아이덴티티를 함께 만들고, 론칭과 확장을 이어가는 클라이언트입니다.',
     // 클라이언트 심볼은 img/clients/01.svg, 02.png … 파일만 넣으면 번호 순으로 자동 배치됩니다. 지원 확장자: svg, png, webp, jpg.
     miniLines: ['CHIF<br>Brand &amp; Design Studio'],
+    can: [
+      { title:'Brand Strategy', kicker:'전략 · 설계', items:[
+        '브랜드 포지셔닝과 핵심 메시지 정립',
+        '네이밍과 브랜드 콘셉트 개발',
+        '브랜드와 서브브랜드 간 관계 설계'
+      ]},
+      { title:'Design Practice', kicker:'디자인 · 제작', items:[
+        '브랜드 아이덴티티와 패키지 디자인',
+        '아트디렉션과 2D·3D 비주얼 제작',
+        '팝업·전시 공간과 VMD 디자인'
+      ]},
+      { title:'New Brands', kicker:'브랜드 론칭', text:'첫 아이디어에 이름을 붙이고 브랜드 아이덴티티를 설계합니다. 패키지부터 론칭 캠페인까지, 브랜드가 고객을 처음 만나는 장면을 함께 만듭니다.' },
+      { title:'Growing Brands', kicker:'브랜드 확장', text:'브랜드 고유의 개성을 살려 새로운 제품과 채널에 맞는 디자인 기준을 세웁니다. 브랜드 팀이 이 기준을 일관되게 적용할 수 있도록 가이드와 템플릿을 만듭니다.' }
+    ],
     whoTitle: 'Brand Development',
     who:      '브랜드의 방향과 아이덴티티를 설계하고, 2D·3D 비주얼과 캠페인, <br>공간을 통해 새로운 브랜드의 론칭과 기존 브랜드의 확장을 함께합니다.',
     services: ['Branding', '2D & 3D Visuals', 'Campaign Direction', 'Space & VMD'],
@@ -508,14 +522,14 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  $('#c-howt').textContent=cc.howTitle||'';
  $('#c-howen').textContent=cc.lead||'';
  $('#c-howko').textContent=String(cc.who||'').replace(/<br>/g,' ');
- const groups=[
-   {n:'1', title:cc.fields?.[0]?.[0]||'Brand Strategy', kicker:cc.whoTitle||'Brand Development', items:(cc.fields||[]).map(([,b])=>b)},
-   {n:'2', title:'Brand Identity', kicker:'Practice', items:cc.services||[]},
-   {n:'3', title:cc.segments?.[0]?.[0]||'New brand', kicker:'Launch', items:[cc.segments?.[0]?.[1]].filter(Boolean)},
-   {n:'4', title:cc.segments?.[1]?.[0]||'Growing brand', kicker:'In-house', items:(cc.segments||[]).slice(1).map(([,b])=>b)}
- ];
+ const groups=cc.can||[];
  $('#c-can').textContent=cc.canTitle||'';
- $('#c-groups').innerHTML=groups.map(g=>`<section><h3>${esc(g.title)}<sup>${esc(g.n)}</sup></h3><p class="kicker">${esc(g.kicker)}</p><ul>${g.items.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></section>`).join('');
+ $('#c-groups').innerHTML=groups.map((g,i)=>{
+   const body=g.text
+     ? `<p class="copy">${esc(g.text)}</p>`
+     : `<ul>${(g.items||[]).map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`;
+   return `<section><h3>${esc(g.title)}<sup>${i+1}</sup></h3><p class="kicker">${esc(g.kicker)}</p>${body}</section>`;
+ }).join('');
  $('#c-part').innerHTML=esc(cc.partnersTitle||'').split('\n').join('<br>');
  $('#c-parten').textContent=cc.partnersEn||'';
  $('#c-partko').textContent=cc.partnersKo||'';
@@ -1210,7 +1224,10 @@ function playIntro(){
     backgroundFilm.setAttribute('playsinline', '');
     backgroundFilm.setAttribute('webkit-playsinline', '');
     if (!backgroundFilm.getAttribute('src')) backgroundFilm.src = 'img/chif-intro.mp4';
-    try{backgroundFilm.currentTime=0}catch(e){}
+    if (!backgroundFilm.getAttribute('poster')) backgroundFilm.poster = 'img/chif-intro.jpg';
+    if (backgroundFilm.readyState >= 1 && backgroundFilm.currentTime > 0.05) {
+      try{backgroundFilm.currentTime=0}catch(e){}
+    }
     const startFilm = () => backgroundFilm.play().catch(() => {});
     backgroundFilm.addEventListener('canplay', startFilm, {once:true});
     startFilm();
