@@ -665,7 +665,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
      const i=list.querySelectorAll('.c-case').length;
      const row=document.createElement('div');row.className='c-case';
      const lineTitle=String(w.title).replace(/<br\s*\/?>/gi,' ');
-     row.innerHTML=`<span>${pad(i+1)}.</span><span>${lineTitle} <span class="y">— ${w.sub}</span></span><span class="y year">${w.year}</span>`;
+     row.innerHTML=`<span class="n">${pad(i+1)}.</span><span class="t"><b>${lineTitle}</b>${w.sub?`<span class="sub y">${w.sub}</span>`:''}</span><span class="y year">${w.year}</span>`;
      if(!sImgs[w.id]&&!w.mainVideo&&w.thumb){
        const el=new Image();
        el.alt='';
