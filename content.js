@@ -445,11 +445,25 @@ async function renderProject() {
   const gallery = $('#v-img');
   const addVideo=(src,poster)=>{
     const video=document.createElement('video');
-    Object.assign(video,{src:'img/'+src,controls:true,muted:true,autoplay:true,loop:true,playsInline:true});
+    video.src='img/'+src;
+    video.muted=true;
+    video.defaultMuted=true;
+    video.autoplay=true;
+    video.loop=true;
+    video.playsInline=true;
+    video.preload='auto';
+    video.controls=false;
+    video.setAttribute('muted','');
+    video.setAttribute('autoplay','');
+    video.setAttribute('loop','');
+    video.setAttribute('playsinline','');
+    video.setAttribute('webkit-playsinline','');
     video.setAttribute('aria-label', w.title);
     if(poster) video.poster='img/'+poster;
     video.onerror=()=>video.remove();
-    video.play().catch(()=>{});
+    const start=()=>video.play().catch(()=>{});
+    video.addEventListener('canplay', start, {once:true});
+    start();
     gallery.append(video);
   };
   const addImage=(src,alt)=>{
@@ -468,22 +482,8 @@ async function renderProject() {
     });
     return;
   }
-  if (w.video) {
-    const video = document.createElement('video');
-    Object.assign(video, {src: 'img/' + w.video, controls: true, muted: true,
-      autoplay: true, loop: true, playsInline: true});
-    video.setAttribute('aria-label', w.title);
-    if (w.poster) video.poster = 'img/' + w.poster;
-    video.onerror=()=>video.remove();
-    gallery.append(video);
-  }
-  (w.clips||[]).forEach(src=>{
-    const clip=document.createElement('video');
-    Object.assign(clip,{src:'img/'+src,controls:true,muted:true,loop:true,playsInline:true});
-    clip.setAttribute('aria-label', w.title);
-    clip.onerror=()=>clip.remove();
-    gallery.append(clip);
-  });
+  if (w.video) addVideo(w.video, w.poster);
+  (w.clips||[]).forEach(src=>addVideo(src));
   w.imgs.forEach(name => addImage(name, w.title));
   if (!w.video && !w.imgs.length) gallery.append(cover(w));
 }
@@ -770,7 +770,6 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  $('#ab-rows').innerHTML=(ab.rows||[]).map(([a,b])=>`<tr><td class="up">${a}</td><td>${b}</td></tr>`).join('');
  if(ab.image){$('#ab-img').src=ab.image;$('#ab-img').alt=C.brand.person}else $('#ab-img').remove();
  if(ab.record){$('#ab-rec-tab').textContent=ab.record.tab||'Record';$('#rec-h').innerHTML=esc(ab.record.headline);$('#rec-foot').innerHTML=esc(ab.record.footnote)}else $('#ab-tabs').remove()}
-$('#ct-h').innerHTML=esc(C.contactHeadline);
 $('#ct-rows').innerHTML=`<tr><td class="up">Email</td><td>${esc(C.contact.email)} &nbsp;<button class="hov up" id="copy">Copy</button> <span id="copied" class="up"></span></td></tr>`
   +(C.contact.instagram?`<tr><td class="up">Instagram</td><td><a class="hov" href="${C.contact.instagram}" target="_blank" rel="noopener">${esc(C.contact.instagramHandle||'Instagram')}</a></td></tr>`:'')
   +(C.location.basedIn?`<tr><td class="up">Based in</td><td>${esc(C.location.basedIn)}</td></tr>`:'');
