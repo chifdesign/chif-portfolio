@@ -992,6 +992,29 @@ function designPreview(work) {
 function mountWorkPreview(work, slot){
   if(!slot) return;
   slot.querySelectorAll(':scope > img, :scope > video').forEach(el=>el.remove());
+  if(slot.classList.contains('sq')&&work.mainVideo){
+    const video=document.createElement('video');
+    video.className='fg';
+    video.muted=true;
+    video.defaultMuted=true;
+    video.loop=true;
+    video.autoplay=true;
+    video.playsInline=true;
+    video.preload='auto';
+    video.controls=false;
+    video.setAttribute('muted','');
+    video.setAttribute('autoplay','');
+    video.setAttribute('loop','');
+    video.setAttribute('playsinline','');
+    video.setAttribute('webkit-playsinline','');
+    video.setAttribute('aria-label', work.title);
+    video.src='img/'+work.mainVideo;
+    const start=()=>video.play().catch(()=>{});
+    video.addEventListener('canplay', start, {once:true});
+    slot.prepend(video);
+    start();
+    return;
+  }
   const preview=designPreview(work);
   preview.classList.add('fg');
   slot.prepend(preview);
@@ -1014,7 +1037,7 @@ function mountWorkPreview(work, slot){
   }
 }
 function playHover(slot){
-  if(!slot) return;
+  if(!slot||slot.classList.contains('sq')) return;
   document.querySelectorAll('.im.show-main, .sq.show-main').forEach(el=>{if(el!==slot)stopHover(el)});
   slot.classList.add('show-main');
   const video=slot.querySelector('video.hover-main');
@@ -1060,7 +1083,7 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.targe
 bySec('design').forEach(w=>{
   const c=document.createElement('article');c.className='d-card';c.dataset.tag=w.tag;c.dataset.work=w.id;
   c.innerHTML=`<a class="sq"><span class="pill up">${w.client}</span></a>
-    <div class="d-txt"><b>${w.title}</b>${w.desc[0] ? ' — '+w.desc[0] : ''}<span class="s up">${w.sub}</span></div>`;
+    <div class="d-txt"><b>${w.title}</b>${w.desc[0] ? `<span class="ko"> — ${w.desc[0]}</span>` : ''}<span class="s up">${w.sub}</span></div>`;
   const sq=c.querySelector('.sq');
   designMedia.get(w).then(() => {
     mountWorkPreview(w, sq);
@@ -1410,9 +1433,9 @@ if (!document.getElementById('chif-intro-text-blend')) {
 #intro .i-top span,
 #intro > :is(.i-word,.i-cap,.i-secs) {
   mix-blend-mode:normal;
-  color:#fff;
+  color:#ebebe9;
   opacity:1;
 }
-#intro > .i-slash { mix-blend-mode:normal; background:#fff; }`;
+#intro > .i-slash { mix-blend-mode:normal; background:#ebebe9; }`;
   document.head.appendChild(style);
 }
