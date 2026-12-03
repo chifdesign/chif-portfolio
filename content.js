@@ -28,7 +28,7 @@ window.SITE = {
   },
 
   contact: {
-    email:     'hello@example.com',
+    email:     'chif@chiftoform.com',
     instagram: 'https://www.instagram.com/chif_design/',   // 비우면('') 인스타 버튼이 숨겨집니다
     instagramHandle: '@chif_design'
   },
@@ -551,25 +551,126 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  const sBg=$('#s-bg');
  sBg.innerHTML=(cc.bgColors||[]).slice(0,3).map((c,i)=>['width:46vw;height:46vw;left:4vw;top:30vh','width:38vw;height:38vw;right:6vw;top:6vh;animation-delay:-6s','width:30vw;height:30vw;left:38vw;bottom:-6vh;animation-delay:-12s'][i]).map((st,i)=>`<i style="${st};background:${cc.bgColors[i]}"></i>`).join('');
  const sImgs={};
+ const stage=$('#feat-stage');
+ let hoverId='';
+ const featuredDesktop=()=>matchMedia('(hover:hover) and (min-width:821px)').matches;
+ const featuredOpen=w=>'project.html?'+new URLSearchParams({id:w.id,from:'selected'});
+ const clearFeatInline=()=>{
+   $$('#s-selected .feat-inline').forEach(box=>{
+     box.querySelectorAll('video').forEach(video=>video.pause());
+     box.remove();
+   });
+ };
+ const closeFeatStage=()=>{
+   hoverId='';
+   stage.classList.remove('on');
+   stage.removeAttribute('data-id');
+   stage.querySelectorAll('video').forEach(video=>video.pause());
+   stage.replaceChildren();
+   clearFeatInline();
+   $$('#s-selected .c-case.picked').forEach(el=>el.classList.remove('picked'));
+ };
+ const showFeatInline=(w,row)=>{
+   clearFeatInline();
+   const src=w.mainVideo?`img/${w.mainVideo}`:w.thumb?`img/${w.thumb}`:'';
+   if(!src) return;
+   const box=document.createElement('div');
+   box.className='feat-inline';
+   if(w.mainVideo){
+     const video=document.createElement('video');
+     video.muted=true;video.defaultMuted=true;video.loop=true;video.autoplay=true;video.playsInline=true;
+     video.setAttribute('muted','');
+     video.src=src;
+     video.play().catch(()=>{});
+     box.append(video);
+   }else{
+     const image=new Image();
+     image.alt=w.title;
+     image.src=src;
+     box.append(image);
+   }
+   row.append(box);
+ };
+ const placeFeatStage=list=>{
+   const vh=window.innerHeight, vw=window.innerWidth;
+   const right=Math.max(20, vw*0.01);
+   const gap=40;
+   const minLeft=list?list.getBoundingClientRect().right+gap:34;
+   let height=vh*0.7251;
+   let width=height*16/9;
+   let left=vw-right-width;
+   if(left<minLeft){
+     width=Math.max(0, vw-right-minLeft);
+     height=width*9/16;
+     left=minLeft;
+   }
+   let top=vh*0.1392;
+   if(top+height>vh-16) top=Math.max(72, vh-16-height);
+   if(width<220||height<120){stage.classList.remove('on');return false}
+   stage.style.top=top+'px';
+   stage.style.left=left+'px';
+   stage.style.width=width+'px';
+   stage.style.height=height+'px';
+   return true;
+ };
+ const showFeatStage=(w,list)=>{
+   if(!placeFeatStage(list)) return;
+   const src=w.mainVideo?`img/${w.mainVideo}`:w.thumb?`img/${w.thumb}`:'';
+   if(stage.dataset.id===w.id&&stage.dataset.src===src&&stage.classList.contains('on')) return;
+   stage.replaceChildren();
+   stage.dataset.id=w.id;
+   stage.dataset.src=src;
+   if(!src){stage.classList.remove('on');return}
+   if(w.mainVideo){
+     const video=document.createElement('video');
+     video.muted=true;video.defaultMuted=true;video.loop=true;video.autoplay=true;video.playsInline=true;
+     video.setAttribute('muted','');
+     video.src=src;
+     video.play().catch(()=>{});
+     stage.append(video);
+   }else{
+     const image=new Image();
+     image.alt=w.title;
+     image.src=src;
+     stage.append(image);
+   }
+   stage.classList.add('on');
+ };
+ window.__closeFeatStage=closeFeatStage;
+ $('#s-selected').addEventListener('scroll',()=>{if(hoverId){const row=document.querySelector('#s-selected .c-case.picked');const list=row&&row.parentElement;if(list)placeFeatStage(list)}},{passive:true});
+ addEventListener('resize',()=>{if(hoverId){const row=document.querySelector('#s-selected .c-case.picked');const list=row&&row.parentElement;if(list)placeFeatStage(list)}});
  const appendCases=(listId,works)=>{
    const list=$(listId);
    works.forEach(w=>{
      const i=list.querySelectorAll('.c-case').length;
      const row=document.createElement('div');row.className='c-case';
-     row.innerHTML=`<span>${pad(i+1)}.</span><span>${w.title} <span class="y">— ${w.sub}</span></span><span class="y year">${w.year}</span>`;
+     const lineTitle=String(w.title).replace(/<br\s*\/?>/gi,' ');
+     row.innerHTML=`<span>${pad(i+1)}.</span><span>${lineTitle} <span class="y">— ${w.sub}</span></span><span class="y year">${w.year}</span>`;
      if(!sImgs[w.id]&&w.thumb){
        const el=new Image();
        el.alt='';
        el.src=`img/${w.thumb}`;
        shadeBrightCover(el);sBg.appendChild(el);sImgs[w.id]=el;
      }
-     row.onmouseenter=()=>{Object.values(sImgs).forEach(x=>x.classList.remove('on'));if(sImgs[w.id])sImgs[w.id].classList.add('on');setViewing(SECTIONS.selected.label+' / '+w.title);cursorLabel('Open case')};
-     row.onmouseleave=()=>{Object.values(sImgs).forEach(x=>x.classList.remove('on'));setViewing(SECTIONS.selected.label+' / Overview');cursorLabel('')};
-     row.onclick=()=>{
-       cursorLabel('');
-       const query=new URLSearchParams({id:w.id,from:'selected'});
-       location.assign('project.html?'+query);
+     row.onmouseenter=()=>{
+       Object.values(sImgs).forEach(x=>x.classList.remove('on'));
+       if(sImgs[w.id])sImgs[w.id].classList.add('on');
+       setViewing(SECTIONS.selected.label+' / '+w.title);
+       $$('#s-selected .c-case.picked').forEach(el=>el.classList.remove('picked'));
+       if(!featuredDesktop()){showFeatInline(w,row);return}
+       row.classList.add('picked');
+       hoverId=w.id;
+       showFeatStage(w,list);
      };
+     row.onmouseleave=e=>{
+       Object.values(sImgs).forEach(x=>x.classList.remove('on'));
+       setViewing(SECTIONS.selected.label+' / Overview');
+       const next=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#s-selected .c-case');
+       if(next) return;
+       row.classList.remove('picked');
+       closeFeatStage();
+     };
+     row.onclick=()=>location.assign(featuredOpen(w));
      list.appendChild(row);
    });
  };
@@ -604,6 +705,11 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    if(sup)sup.textContent=pad(total);
    window.__fileWorks=files;
    if(window.__addFileIndex)window.__addFileIndex(files);
+   if(hoverId){
+     const picked=document.querySelector('#s-selected .c-case.picked');
+     const work=[...inFeatured(),...files].find(item=>item.id===hoverId);
+     if(picked&&work) showFeatStage(work,picked.parentElement);
+   }
  });
 }
 {const ab=C.about;
@@ -658,10 +764,11 @@ function show(k,opts={}){
   setAccent(SECTIONS[k].color);
   if(k!=='strategy'&&S.syncVideos)S.syncVideos();
   if(k==='consulting'){const about=$('#s-consulting');about.scrollTop=0;setViewing(SECTIONS.consulting.label+' / Overview')}
-  if(k==='selected'){const page=$('#s-selected');page.scrollTop=0;setViewing(SECTIONS.selected.label+' / Overview');if(opts.id)setTimeout(()=>openViewer(WORKS.find(w=>w.id===opts.id)),350)}
+  if(k==='selected'){const page=$('#s-selected');page.scrollTop=0;setViewing(SECTIONS.selected.label+' / Overview');if(window.__closeFeatStage)window.__closeFeatStage();if(opts.id)setTimeout(()=>openViewer(WORKS.find(w=>w.id===opts.id)),350)}
   if(k==='strategy'){let i=opts.id?S.view.findIndex(w=>w.id===opts.id):S.cur;S.cur=Math.max(0,i);S.update()}
   if(k==='design'){updateWorkViewing(null);if(opts.id)setTimeout(()=>openViewer(WORKS.find(w=>w.id===opts.id)),350)}
   if(k==='consulting'&&opts.id)setTimeout(()=>openViewer(WORKS.find(w=>w.id===opts.id)),350);
+  if(k!=='selected'&&window.__closeFeatStage)window.__closeFeatStage();
   if(k!=='strategy')try{if(location.hash.slice(1)!==k)history.replaceState(null,'','#'+k)}catch(e){}
 }
 $$('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));window.__showSec=k=>show(k);
@@ -1098,7 +1205,7 @@ function playIntro(){
 }
 $('#i-topc').textContent=C.intro.topCenter||'';$('#i-hint').textContent=C.intro.hint||'';
 $('#i-secs').innerHTML=Object.values(SECTIONS).map((v,i)=>`<span>${pad(i+1)} ${v.label}</span>`).join('');
-if(location.hash==='#design'){$('#intro').className='gone';document.body.classList.remove('intro-on')}else if(C.intro.enabled===false){$('#intro').className='gone';document.body.classList.remove('intro-on')}else playIntro();
+if(location.hash==='#design'||location.hash==='#selected'){$('#intro').className='gone';document.body.classList.remove('intro-on')}else if(C.intro.enabled===false){$('#intro').className='gone';document.body.classList.remove('intro-on')}else playIntro();
 
 /* ===== custom cursor ===== */
 if(matchMedia('(pointer:fine)').matches){
