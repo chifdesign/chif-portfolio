@@ -653,16 +653,17 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
        shadeBrightCover(el);sBg.appendChild(el);sImgs[w.id]=el;
      }
      row.onmouseenter=()=>{
+       if(!featuredDesktop()) return;
        Object.values(sImgs).forEach(x=>x.classList.remove('on'));
        if(sImgs[w.id])sImgs[w.id].classList.add('on');
        setViewing(SECTIONS.selected.label+' / '+w.title);
        $$('#s-selected .c-case.picked').forEach(el=>el.classList.remove('picked'));
-       if(!featuredDesktop()){showFeatInline(w,row);return}
        row.classList.add('picked');
        hoverId=w.id;
        showFeatStage(w,list);
      };
      row.onmouseleave=e=>{
+       if(!featuredDesktop()) return;
        Object.values(sImgs).forEach(x=>x.classList.remove('on'));
        setViewing(SECTIONS.selected.label+' / Overview');
        const next=e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('#s-selected .c-case');
@@ -670,7 +671,15 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
        row.classList.remove('picked');
        closeFeatStage();
      };
-     row.onclick=()=>location.assign(featuredOpen(w));
+     row.onclick=()=>{
+       if(featuredDesktop()){location.assign(featuredOpen(w));return}
+       if(row.classList.contains('picked')){location.assign(featuredOpen(w));return}
+       $$('#s-selected .c-case.picked').forEach(el=>el.classList.remove('picked'));
+       row.classList.add('picked');
+       Object.values(sImgs).forEach(x=>x.classList.remove('on'));
+       if(sImgs[w.id])sImgs[w.id].classList.add('on');
+       showFeatInline(w,row);
+     };
      list.appendChild(row);
    });
  };
@@ -1143,7 +1152,12 @@ addEventListener('keydown',e=>{
   if(/^[1-9]$/.test(e.key)&&!vOpen){const key=Object.keys(SECTIONS)[+e.key-1];if(key)show(key)}
 });
 addEventListener('resize',()=>S.layout());
-const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');setHH();addEventListener('resize',setHH);
+const setHH=()=>{
+  const root=document.documentElement;
+  root.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
+  const foot=document.querySelector('footer');
+  if(foot) root.style.setProperty('--fh',foot.offsetHeight+'px');
+};setHH();addEventListener('resize',setHH);
 
 
 /* ===== intro splash ===== */
