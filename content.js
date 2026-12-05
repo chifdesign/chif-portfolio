@@ -265,7 +265,7 @@ function discoverFileWorks(){
     let catalog=null;
     if(!local){
       try{
-        const res=await fetch('img/catalog.json?v=68',{cache:'no-store'});
+        const res=await fetch('img/catalog.json?v=69',{cache:'no-store'});
         catalog=new Set(res.ok?await res.json():[]);
       }catch(e){catalog=new Set()}
     }
@@ -1065,9 +1065,9 @@ function mountWorkPreview(work, slot){
 function playHover(slot){
   if(!slot||slot.classList.contains('sq')) return;
   document.querySelectorAll('.im.show-main, .sq.show-main').forEach(el=>{if(el!==slot)stopHover(el)});
-  slot.classList.add('show-main');
   const video=slot.querySelector('video.hover-main');
   if(!video) return;
+  slot.classList.add('show-main');
   video.muted=true;
   if(activeWorkVideo&&activeWorkVideo!==video&&!activeWorkVideo.classList.contains('hover-main')) stopWorkVideo(activeWorkVideo);
   activeWorkVideo=video;
