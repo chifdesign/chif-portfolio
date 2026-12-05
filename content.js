@@ -247,6 +247,12 @@ function featuredGroup(w){
   if(v==='lifestyle')return 'LifeStyle';
   return '';
 }
+function workHasMedia(w){
+  if(!w) return false;
+  if(w.mainVideo||w.thumb||w.video) return true;
+  if(w.mediaOrder&&w.mediaOrder.length) return true;
+  return (w.imgs||[]).some(src=>String(src).includes('/'));
+}
 const inFeatured=()=>bySec('design').filter(w=>featuredGroup(w));
 function fileExists(url,catalog){
   if(catalog) return Promise.resolve(catalog.has(url.replace(/^img\//,'')));
@@ -407,8 +413,8 @@ function workURL(work, tag) {
 
 async function renderProject() {
   const params = new URLSearchParams(location.search);
-  const works = bySec('design');
   const files = await discoverFileWorks();
+  const works = bySec('design').filter(workHasMedia);
   let w = works.find(item => item.id === params.get('id')) || files.find(item => item.id === params.get('id'));
   if (!w) {
     location.replace('index.html#design');
@@ -723,14 +729,31 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  const fileTargets={Beauty:'#s-cases','F&B':'#s-fnb','Ent.':'#s-ent',LifeStyle:'#s-life'};
  const refillFeatured=()=>{
    ['#s-cases','#s-fnb','#s-ent','#s-life'].forEach(id=>{const el=$(id);if(el)el.replaceChildren()});
-   addCasePage('#s-casest','#s-cases',cc.casesTitle||'Beauty',inFeatured().filter(w=>featuredGroup(w)==='Beauty'));
-   addCasePage('#s-fnbt','#s-fnb','F&B',inFeatured().filter(w=>featuredGroup(w)==='F&B'));
-   addCasePage('#s-entt','#s-ent','Ent.',inFeatured().filter(w=>featuredGroup(w)==='Ent.'));
-   addCasePage('#s-lifet','#s-life','LifeStyle',inFeatured().filter(w=>featuredGroup(w)==='LifeStyle'));
+   addCasePage('#s-casest','#s-cases',cc.casesTitle||'Beauty',inFeatured().filter(w=>featuredGroup(w)==='Beauty'&&workHasMedia(w)));
+   addCasePage('#s-fnbt','#s-fnb','F&B',inFeatured().filter(w=>featuredGroup(w)==='F&B'&&workHasMedia(w)));
+   addCasePage('#s-entt','#s-ent','Ent.',inFeatured().filter(w=>featuredGroup(w)==='Ent.'&&workHasMedia(w)));
+   addCasePage('#s-lifet','#s-life','LifeStyle',inFeatured().filter(w=>featuredGroup(w)==='LifeStyle'&&workHasMedia(w)));
  };
  discoverFileWorks().then(files=>{
    refillFeatured();
-   inFeatured().forEach(w=>document.querySelectorAll(`[data-work="${CSS.escape(w.id)}"]`).forEach(node=>mountWorkPreview(w, node.querySelector('.sq, .im'))));
+   bySec('design').forEach(w=>document.querySelectorAll(`[data-work="${CSS.escape(w.id)}"]`).forEach(node=>{
+    const slot=node.matches('.sq, .im')?node:node.querySelector('.sq, .im');
+    mountWorkPreview(w, slot);
+  }));
+  const visibleDesign=bySec('design').filter(workHasMedia);
+  bySec('design').forEach(w=>{
+    if(workHasMedia(w)) return;
+    document.querySelectorAll(`[data-work="${CSS.escape(w.id)}"]`).forEach(node=>node.remove());
+  });
+  const designSup=document.querySelector('#sections button[data-sec=design] sup');
+  if(designSup) designSup.textContent=pad(visibleDesign.length);
+  const featSup=document.querySelector('#sections button[data-sec=selected] sup');
+  if(featSup) featSup.textContent=pad(inFeatured().filter(workHasMedia).length+files.length);
+  const allBtn=document.querySelector('#d-filters button');
+  if(allBtn&&allBtn.classList.contains('on')) allBtn.textContent='All '+pad(visibleDesign.length);
+  const designIndex=document.querySelector('#ix-grid .ix-col[data-sec=design] .ix-h span');
+  if(designIndex) designIndex.textContent=pad(visibleDesign.length);
+  if(D.updateReel) D.updateReel();
    inFeatured().forEach(w=>{
      let el=sImgs[w.id];
      const src=w.mainVideo?`img/${w.mainVideo}`:(w.thumb?`img/${w.thumb}`:'');
@@ -984,7 +1007,7 @@ function designPreview(work) {
   const thumb=workThumb(work);
   if(thumb) return thumb;
   if (work.video) return designVideo(work);
-  if (!work.imgs.length) return cover(work);
+  if (!work.imgs.length) return null;
   const image = new Image();
   image.alt = work.title;
   image.draggable = false;
@@ -993,7 +1016,7 @@ function designPreview(work) {
 }
 function mountWorkPreview(work, slot){
   if(!slot) return;
-  slot.querySelectorAll(':scope > img, :scope > video').forEach(el=>el.remove());
+  slot.querySelectorAll(':scope > img, :scope > video, :scope > .cover').forEach(el=>el.remove());
   if(slot.classList.contains('sq')&&work.mainVideo){
     const video=document.createElement('video');
     video.className='fg';
@@ -1018,6 +1041,7 @@ function mountWorkPreview(work, slot){
     return;
   }
   const preview=designPreview(work);
+  if(!preview) return;
   preview.classList.add('fg');
   slot.prepend(preview);
   if(!work.mainVideo) return;
@@ -1185,7 +1209,7 @@ const peek=$('#peek');
 Object.entries(SECTIONS).forEach(([k,v])=>{
   const col=document.createElement('div');col.className='ix-col';col.dataset.sec=k;const list=k==='selected'?inFeatured():bySec(k);
   col.innerHTML=`<div class="ix-h up"><strong>${v.label}</strong><span>${pad(list.length)}</span></div>`;
-  list.forEach(w=>{const r=document.createElement('div');r.className='ix-row';
+  list.forEach(w=>{const r=document.createElement('div');r.className='ix-row';r.dataset.work=w.id;
     r.innerHTML=`<span class="c">${pad(WORKS.indexOf(w)+1)}</span><span>${w.title}<br><span class="c">${w.client}</span></span><span class="c">${w.year}</span>`;
     r.onmouseenter=()=>{peek.innerHTML='';peek.appendChild(w.sec==='design'?designPreview(w):w.imgs.length?Object.assign(new Image(),{src:`img/${w.imgs[0]}.jpg`}):cover(w));peek.classList.add('on')};
     r.onmouseleave=()=>peek.classList.remove('on');
@@ -1336,7 +1360,7 @@ if(matchMedia('(pointer:fine)').matches){
   let cur=0,target=0,act=-1,dragMoved=false;
   D.updateReel=()=>{
     markGridHoverChanged();
-    items=allWorks.filter(w=>D.filter==='All'||w.tag===D.filter);
+    items=allWorks.filter(w=>workHasMedia(w)&&(D.filter==='All'||w.tag===D.filter));
     N=items.length;
     rows=items.map(w=>workRows.get(w));
     workRows.forEach(row=>{row.hidden=true});
