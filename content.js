@@ -265,7 +265,7 @@ function discoverFileWorks(){
     let catalog=null;
     if(!local){
       try{
-        const res=await fetch('img/catalog.json?v=78',{cache:'no-store'});
+        const res=await fetch('img/catalog.json?v=79',{cache:'no-store'});
         catalog=new Set(res.ok?await res.json():[]);
       }catch(e){catalog=new Set()}
     }
@@ -658,7 +658,10 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    if(edge-width<34) height=Math.max(0, edge-34)*9/16;
    if(rowTop+height>vh-16) height=Math.max(120, vh-16-rowTop);
    const bottomGap=vh-(rowTop+height);
-   const target=logo.getBoundingClientRect().bottom+bottomGap;
+   const range=document.createRange();
+   range.selectNodeContents(title);
+   const rise=title.getBoundingClientRect().top-range.getBoundingClientRect().top;
+   const target=logo.getBoundingClientRect().bottom+bottomGap+rise;
    pages.forEach(page=>page.style.paddingTop=Math.max(0,target)+'px');
    lockedImageTop=rowTop;
    section.scrollTop=scroll;
