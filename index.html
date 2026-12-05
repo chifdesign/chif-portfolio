@@ -60,6 +60,7 @@ nav.sections .lbl{opacity:.5}
 nav.sections button sup{font-size:8px;margin-left:2px;opacity:.5;letter-spacing:0}
 nav.sections button.on{color:inherit}
 .meta-r{justify-self:end;text-align:right;padding-top:4px}
+.meta-swap,#clock,#viewing,footer .f-right,footer .f-right button{font-size:11px;line-height:1.4}
 #viewing{color:inherit;max-width:32vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color .6s}
 .nav-toggle{display:none}
 .nav-sheet{display:none}
@@ -68,6 +69,15 @@ footer{position:fixed;inset:auto 0 0 0;display:flex;justify-content:space-betwee
 footer>div{display:flex;gap:26px;pointer-events:auto;flex:0 0 auto}
 footer .f-right{margin-left:auto}
 body[data-sec=design] footer{display:none}
+@media(min-width:821px){
+  footer{z-index:34}
+  .meta-swap{position:fixed;right:34px;bottom:20px;z-index:34;text-align:right}
+  footer .f-right{position:fixed;top:28px;right:34px;z-index:35;margin-left:0}
+  body[data-sec=design] footer{display:block;background:transparent;pointer-events:none;padding:0}
+  body[data-sec=design] footer>div:not(.f-right){display:none}
+  body[data-sec=design] footer .f-right{pointer-events:auto}
+  body[data-sec=design] .meta-swap{bottom:68px}
+}
 
 /* ===== sections ===== */
 .sec{position:fixed;inset:0;opacity:0;visibility:hidden;filter:blur(10px);transition:opacity .7s var(--ease),filter .8s var(--ease),visibility 0s .8s}
@@ -598,8 +608,10 @@ body[data-sec=design] .d-wrap{padding-top:0}
   <a class="logo" href="#consulting" id="home"><img id="logo-img" src="" alt=""></a>
   <nav class="sections up" id="sections"><span class="lbl" id="nav-lbl"></span></nav>
   <div class="meta-r up">
-    <div id="clock">00:00:00</div>
-    <div id="viewing">Viewing: —</div>
+    <div class="meta-swap">
+      <div id="clock">00:00:00</div>
+      <div id="viewing">Viewing: —</div>
+    </div>
   </div>
   <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-sheet"><span></span><span></span><span></span></button>
 </header>
