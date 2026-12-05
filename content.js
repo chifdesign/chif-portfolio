@@ -265,7 +265,7 @@ function discoverFileWorks(){
     let catalog=null;
     if(!local){
       try{
-        const res=await fetch('img/catalog.json?v=74',{cache:'no-store'});
+        const res=await fetch('img/catalog.json?v=75',{cache:'no-store'});
         catalog=new Set(res.ok?await res.json():[]);
       }catch(e){catalog=new Set()}
     }
@@ -646,8 +646,19 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
      width=Math.max(0, edge-left);
      height=width*9/16;
    }
-   let top=vh*0.1392;
-   if(top+height>vh-16) top=Math.max(72, vh-16-height);
+   const first=document.querySelector('#s-cases .c-case');
+   let top=first?first.getBoundingClientRect().top:vh*0.1392;
+   const bottomLimit=vh-16;
+   if(top+height>bottomLimit){
+     height=Math.max(120, bottomLimit-top);
+     width=height*16/9;
+     left=edge-width;
+     if(left<34){
+       left=34;
+       width=Math.max(0, edge-left);
+       height=width*9/16;
+     }
+   }
    if(width<220||height<120){stage.classList.remove('on');return false}
    stage.style.top=top+'px';
    stage.style.left=left+'px';
