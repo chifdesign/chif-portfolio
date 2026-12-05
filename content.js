@@ -17,7 +17,7 @@ window.SITE = {
     name:  'CHIF',            // 인트로·세로 띠 등에 쓰이는 브랜드명
     person:'CHIF STUDIO',           // About 창 제목에 쓰이는 이름
     logo:  'img/logo.png',        // 검정 로고 PNG(투명 배경). 어두운 화면에서는 자동으로 흰색 반전
-    title: 'CHIF — Portfolio',// 브라우저 탭 제목
+    title: 'CHIF (치프) — Brand & Design Studio',// 브라우저 탭 제목
     copyright: '© 2026 Chif design'
   },
 
@@ -68,7 +68,7 @@ window.SITE = {
   consulting: {
     title: 'Who we are.',
     lead: 'CHIF is a brand and design studio. Our work begins with chance encounters that grow into relationships, and the ideas from those connections take shape as something new.',
-    leadSub: 'CHIF는 우연한 만남으로 인연을 맺고, 그 안에서 시작된 상상들이 모여 새로운 형태를 만들어가는 브랜드 디자인 스튜디오입니다.',
+    leadSub: '치프(CHIF)는 우연한 만남으로 인연을 맺고, 그 안에서 시작된 상상들이 모여 새로운 형태를 만들어가는 브랜드 디자인 스튜디오입니다.',
     howTitle: 'How To Works.',
     canTitle: 'We Can Do.',
     partnersTitle: 'Partners that\nbelieve in us.',
@@ -265,7 +265,7 @@ function discoverFileWorks(){
     let catalog=null;
     if(!local){
       try{
-        const res=await fetch('img/catalog.json?v=72',{cache:'no-store'});
+        const res=await fetch('img/catalog.json?v=73',{cache:'no-store'});
         catalog=new Set(res.ok?await res.json():[]);
       }catch(e){catalog=new Set()}
     }
@@ -426,7 +426,23 @@ async function renderProject() {
     ? [...inFeatured().filter(item => featuredGroup(item) === group), ...files.filter(item => featuredGroup(item) === group)]
     : tag && tag === w.tag ? works.filter(item => item.tag === tag) : works;
   const index = list.indexOf(w);
-  document.title = w.title + ' — ' + C.brand.name;
+  const plainTitle = String(w.title).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  document.title = plainTitle + ' — CHIF (치프)';
+  const rawDesc = w.desc && w.desc[0] ? String(w.desc[0]).replace(/<[^>]*>/g, '').trim() : '';
+  const desc = rawDesc && rawDesc !== '짧은 설명.' ? rawDesc : [plainTitle, w.sub && w.sub !== '—' ? w.sub : ''].filter(Boolean).join(' — ');
+  const pageUrl = 'https://chiftoform.com/project.html?id=' + encodeURIComponent(w.id);
+  const meta = (attr, key, value) => {
+    let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+    if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
+    el.setAttribute('content', value);
+  };
+  meta('name', 'description', desc);
+  meta('property', 'og:title', document.title);
+  meta('property', 'og:description', desc);
+  meta('property', 'og:url', pageUrl);
+  let canonical = document.head.querySelector('link[rel="canonical"]');
+  if (!canonical) { canonical = document.createElement('link'); canonical.rel = 'canonical'; document.head.appendChild(canonical); }
+  canonical.href = pageUrl;
   const homeHref = params.get('from') === 'selected' ? 'index.html#selected' : 'index.html#design';
   const home = document.querySelector('a.logo');
   const logo = document.querySelector('#logo-img');
