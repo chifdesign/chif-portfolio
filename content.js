@@ -265,7 +265,7 @@ function discoverFileWorks(){
     let catalog=null;
     if(!local){
       try{
-        const res=await fetch('img/catalog.json?v=75',{cache:'no-store'});
+        const res=await fetch('img/catalog.json?v=76',{cache:'no-store'});
         catalog=new Set(res.ok?await res.json():[]);
       }catch(e){catalog=new Set()}
     }
@@ -633,6 +633,30 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    }
    row.append(box);
  };
+ let lockedImageTop=null;
+ const alignFeaturedBlock=()=>{
+   const pages=[...document.querySelectorAll('#s-selected .about-page')];
+   if(innerWidth<=820){
+     pages.forEach(page=>page.style.paddingTop='');
+     lockedImageTop=null;
+     return;
+   }
+   const title=document.querySelector('#s-casest');
+   const row=document.querySelector('#s-cases .c-case');
+   const logo=document.querySelector('header .logo');
+   const section=document.querySelector('#s-selected');
+   if(!title||!row||!logo||!section) return;
+   const scroll=section.scrollTop;
+   pages.forEach(page=>page.style.paddingTop='');
+   section.scrollTop=0;
+   const rowTop=row.getBoundingClientRect().top;
+   const vh=innerHeight;
+   const imageBottom=rowTop+vh*0.7251*0.85;
+   const target=logo.getBoundingClientRect().bottom+(vh-imageBottom);
+   pages.forEach(page=>page.style.paddingTop=Math.max(0,target)+'px');
+   lockedImageTop=rowTop;
+   section.scrollTop=scroll;
+ };
  const placeFeatStage=list=>{
    const vh=window.innerHeight, vw=window.innerWidth;
    const clock=document.querySelector('#clock');
@@ -647,7 +671,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
      height=width*9/16;
    }
    const first=document.querySelector('#s-cases .c-case');
-   let top=first?first.getBoundingClientRect().top:vh*0.1392;
+   let top=lockedImageTop!=null?lockedImageTop:(first?first.getBoundingClientRect().top:vh*0.1392);
    const bottomLimit=vh-16;
    if(top+height>bottomLimit){
      height=Math.max(120, bottomLimit-top);
@@ -691,7 +715,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  };
  window.__closeFeatStage=closeFeatStage;
  $('#s-selected').addEventListener('scroll',()=>{if(hoverId){const row=document.querySelector('#s-selected .c-case.picked');const list=row&&row.parentElement;if(list)placeFeatStage(list)}},{passive:true});
- addEventListener('resize',()=>{if(hoverId){const row=document.querySelector('#s-selected .c-case.picked');const list=row&&row.parentElement;if(list)placeFeatStage(list)}});
+ addEventListener('resize',()=>{alignFeaturedBlock();if(hoverId){const row=document.querySelector('#s-selected .c-case.picked');const list=row&&row.parentElement;if(list)placeFeatStage(list)}});
  const appendCases=(listId,works)=>{
    const list=$(listId);
    works.forEach(w=>{
@@ -744,6 +768,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  addCasePage('#s-fnbt','#s-fnb','F&B',inFeatured().filter(w=>featuredGroup(w)==='F&B'));
  addCasePage('#s-entt','#s-ent','Ent.',inFeatured().filter(w=>featuredGroup(w)==='Ent.'));
  addCasePage('#s-lifet','#s-life','LifeStyle',inFeatured().filter(w=>featuredGroup(w)==='LifeStyle'));
+ alignFeaturedBlock();
  const showFeatBg=id=>{
    Object.entries(sImgs).forEach(([key,el])=>{
      const on=key===id;
@@ -760,6 +785,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    addCasePage('#s-fnbt','#s-fnb','F&B',inFeatured().filter(w=>featuredGroup(w)==='F&B'&&workHasMedia(w)));
    addCasePage('#s-entt','#s-ent','Ent.',inFeatured().filter(w=>featuredGroup(w)==='Ent.'&&workHasMedia(w)));
    addCasePage('#s-lifet','#s-life','LifeStyle',inFeatured().filter(w=>featuredGroup(w)==='LifeStyle'&&workHasMedia(w)));
+   alignFeaturedBlock();
  };
  discoverFileWorks().then(files=>{
    refillFeatured();
