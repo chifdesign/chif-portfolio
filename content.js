@@ -265,7 +265,7 @@ function discoverFileWorks(){
     let catalog=null;
     if(!local){
       try{
-        const res=await fetch('img/catalog.json?v=70',{cache:'no-store'});
+        const res=await fetch('img/catalog.json?v=71',{cache:'no-store'});
         catalog=new Set(res.ok?await res.json():[]);
       }catch(e){catalog=new Set()}
     }
@@ -617,23 +617,28 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    }
    row.append(box);
  };
+ const textRightEdge=list=>{
+   if(!list) return 34;
+   const probe=list.cloneNode(true);
+   probe.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;width:max-content;';
+   probe.querySelectorAll('.c-case').forEach(el=>{el.style.transition='none'});
+   list.parentElement.appendChild(probe);
+   const width=probe.getBoundingClientRect().width;
+   probe.remove();
+   return list.getBoundingClientRect().left+width;
+ };
  const placeFeatStage=list=>{
    const vh=window.innerHeight, vw=window.innerWidth;
    const right=Math.max(20, vw*0.01);
-   const gap=40;
-   const minLeft=list?list.getBoundingClientRect().right+gap:34;
-   let height=vh*0.7251;
+   const fit=0.85;
+   let height=vh*0.7251*fit;
    let width=height*16/9;
-   let left=vw-right-width;
-  if(left<minLeft){
-    width=Math.max(0, vw-right-minLeft);
-    height=width*9/16;
-    left=minLeft;
-  }
-  const fit=0.7;
-  width*=fit;
-  height*=fit;
-  let top=vh*0.1392;
+   let left=textRightEdge(list);
+   if(left+width>vw-right){
+     width=Math.max(0, vw-right-left);
+     height=width*9/16;
+   }
+   let top=vh*0.1392;
    if(top+height>vh-16) top=Math.max(72, vh-16-height);
    if(width<220||height<120){stage.classList.remove('on');return false}
    stage.style.top=top+'px';
