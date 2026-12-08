@@ -17,7 +17,7 @@ window.SITE = {
     name:  'CHIF',            // 인트로·세로 띠 등에 쓰이는 브랜드명
     person:'CHIF STUDIO',           // About 창 제목에 쓰이는 이름
     logo:  'img/logo.png',        // 검정 로고 PNG(투명 배경). 어두운 화면에서는 자동으로 흰색 반전
-    title: '치프 디자인 · 치프 브랜딩 — CHIF',// 브라우저 탭 제목
+    title: '치프 디자인 — CHIF',// 브라우저 탭 제목
     copyright: '© 2026 Chif design'
   },
 
@@ -68,7 +68,7 @@ window.SITE = {
   consulting: {
     title: 'Who we are.',
     lead: 'CHIF is a brand and design studio. Our work begins with chance encounters that grow into relationships, and the ideas from those connections take shape as something new.',
-    leadSub: '치프(CHIF)는 치프 디자인과 치프 브랜딩으로 우연한 만남에서 인연을 맺고, 그 안에서 시작된 상상들이 모여 새로운 형태를 만들어가는 브랜드 디자인 스튜디오입니다.',
+    leadSub: '치프(CHIF)는 치프 디자인으로 우연한 만남에서 인연을 맺고, 그 안에서 시작된 상상들이 모여 새로운 형태를 만들어가는 브랜드 디자인 스튜디오입니다.',
     howTitle: 'How To Works.',
     canTitle: 'We Can Do.',
     partnersTitle: 'Partners that\nbelieve in us.',
@@ -265,7 +265,7 @@ function discoverFileWorks(){
     let catalog=null;
     if(!local){
       try{
-        const res=await fetch('img/catalog.json?v=80',{cache:'no-store'});
+        const res=await fetch('img/catalog.json?v=81',{cache:'no-store'});
         catalog=new Set(res.ok?await res.json():[]);
       }catch(e){catalog=new Set()}
     }
