@@ -39,7 +39,7 @@ window.SITE = {
        consulting → 흰 배경 About. 왼쪽 제목, 오른쪽 영문·한글
        strategy   → 가로 카드 슬라이더 + 정보 창
        design     → 스크롤 리스트 / 썸네일 그리드                      */
-  navLabel: 'CHIF —',
+  navLabel: 'CHIF',
   sections: {
     consulting: { label: 'About', color: '#ff5a1f' },
     selected:   { label: 'Featured', color: '#ff5a1f' },
@@ -49,7 +49,7 @@ window.SITE = {
   /* ---------- 3. 인트로(플래시) 페이지 ---------- */
   intro: {
     enabled: true,                       // false면 인트로 없이 바로 시작
-    topCenter: 'Portfolio 2026',
+    topCenter: '',
     hint: '',
     // 슬래시(/) 양옆에 번갈아 나오는 단어 쌍. 왼쪽 단어가 섹션 label과 같으면 왼쪽 아래 섹션 표시가 켜집니다.
     pairs: [
@@ -265,7 +265,7 @@ function discoverFileWorks(){
     let catalog=null;
     if(!local){
       try{
-        const res=await fetch('img/catalog.json?v=81',{cache:'no-store'});
+        const res=await fetch('img/catalog.json?v=82',{cache:'no-store'});
         catalog=new Set(res.ok?await res.json():[]);
       }catch(e){catalog=new Set()}
     }
@@ -1352,7 +1352,7 @@ function playIntro(){
   let ended=false,ang=24,tAng=24,lastMove=0,hold=false,holdT=0,mx=innerWidth/2,my=innerHeight/2,lx=mx,ly=my;
   const end=()=>{if(ended)return;ended=true;sl.style.transform=`translate(-50%,-50%) rotate(${ang}deg) scaleY(1)`;void sl.offsetWidth;sl.style.transform='';el.classList.add('out','zoom');sl.classList.add('tick');clearInterval(flip);
     setTimeout(()=>{el.classList.add('done');document.body.classList.remove('intro-on');if(typeof show==='function')window.__showSec('consulting')},1050);setTimeout(()=>{el.classList.add('gone');backgroundFilm?.pause()},1700)};
-  const pairs=(C.intro.pairs&&C.intro.pairs.length)?C.intro.pairs:[[C.brand.name,'Portfolio']];
+  const pairs=(C.intro.pairs&&C.intro.pairs.length)?C.intro.pairs:[[C.brand.name,'']];
   const secI={};Object.values(SECTIONS).forEach((v,i)=>secI[v.label]=i);let k=0,done100=false;
   const setPair=i=>{if(done100)return;k=(i+pairs.length)%pairs.length;const [l,r]=pairs[k];$('#i-wl i').textContent=l;$('#i-wr i').textContent=r;
     $$('#i-secs span').forEach((x,j)=>x.classList.toggle('on',j===secI[l]))};
