@@ -265,7 +265,7 @@ function discoverFileWorks(){
     let catalog=null;
     if(!local){
       try{
-        const res=await fetch('img/catalog.json?v=83',{cache:'no-store'});
+        const res=await fetch('img/catalog.json?v=84',{cache:'no-store'});
         catalog=new Set(res.ok?await res.json():[]);
       }catch(e){catalog=new Set()}
     }
@@ -634,6 +634,19 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    row.append(box);
  };
  let lockedImageTop=null;
+ const featFrame=()=>{
+   const vh=innerHeight, vw=innerWidth;
+   const clock=document.querySelector('#clock');
+   const edge=clock?clock.getBoundingClientRect().right:vw-34;
+   const span=Math.min(vw, vh*16/9);
+   let width=span*0.7251*0.8;
+   let height=width*9/16;
+   if(edge-width<34){
+     width=Math.max(0, edge-34);
+     height=width*9/16;
+   }
+   return {vh,vw,edge,width,height};
+ };
  const alignFeaturedBlock=()=>{
    const pages=[...document.querySelectorAll('#s-selected .about-page')];
    if(innerWidth<=820){
@@ -650,17 +663,12 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    pages.forEach(page=>page.style.paddingTop='');
    section.scrollTop=0;
    const rowTop=row.getBoundingClientRect().top;
-   const vh=innerHeight, vw=innerWidth;
-   const clock=document.querySelector('#clock');
-   const edge=clock?clock.getBoundingClientRect().right:vw-34;
-   let height=vh*0.7251*0.8;
-   let width=height*16/9;
-   if(edge-width<34) height=Math.max(0, edge-34)*9/16;
-   if(rowTop+height>vh-16) height=Math.max(120, vh-16-rowTop);
+   const {vh,height}=featFrame();
    const imageBottom=rowTop+height;
    const range=document.createRange();
    range.selectNodeContents(title);
    const rise=title.getBoundingClientRect().top-range.getBoundingClientRect().top;
+   const clock=document.querySelector('#clock');
    let clockTop=vh;
    if(clock){
      const clockRange=document.createRange();
@@ -674,18 +682,9 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    section.scrollTop=scroll;
  };
  const placeFeatStage=list=>{
-   const vh=window.innerHeight, vw=window.innerWidth;
-   const clock=document.querySelector('#clock');
-   const edge=clock?clock.getBoundingClientRect().right:vw-34;
-   const fit=0.8;
-   let height=vh*0.7251*fit;
-   let width=height*16/9;
+   const {vh,edge,width:frameWidth,height:frameHeight}=featFrame();
+   let width=frameWidth, height=frameHeight;
    let left=edge-width;
-   if(left<34){
-     left=34;
-     width=Math.max(0, edge-left);
-     height=width*9/16;
-   }
    const first=document.querySelector('#s-cases .c-case');
    let top=lockedImageTop!=null?lockedImageTop:(first?first.getBoundingClientRect().top:vh*0.1392);
    const bottomLimit=vh-16;
