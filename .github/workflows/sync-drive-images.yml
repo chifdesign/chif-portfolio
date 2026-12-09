@@ -1,0 +1,63 @@
+name: Sync Drive images
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Asia/Seoul morning-ish; GitHub cron is UTC.
+    - cron: "0 0 * * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-drive-images
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # Needed so the bot commit can push back to the default branch.
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Drive sync deps
+        run: pip install -r scripts/requirements-drive-sync.txt
+
+      - name: Require service account secret
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::Add repository secret GOOGLE_SERVICE_ACCOUNT_JSON (service account key JSON)."
+            echo "Share Drive folder 1mv1KxNlBE6I7Pgg8vUpI5Uqb82LWniRT with the service account email as Viewer."
+            echo "See docs/drive-image-sync.md"
+            exit 1
+          fi
+
+      - name: Sync from Google Drive
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID }}
+        run: |
+          export DRIVE_FOLDER_ID="${DRIVE_FOLDER_ID:-1mv1KxNlBE6I7Pgg8vUpI5Uqb82LWniRT}"
+          python scripts/sync_drive_images.py --prune --bump-cache
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img content.js
+          if git diff --staged --quiet; then
+            echo "No image/catalog changes."
+            exit 0
+          fi
+          git commit -m "Sync portfolio images from Google Drive"
+          git push
