@@ -646,6 +646,10 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    }
    return {vh,vw,edge,width,height};
  };
+ const firstCaseRuleTop=()=>{
+   const row=document.querySelector('#s-cases .c-case');
+   return row?row.getBoundingClientRect().top:null;
+ };
  const alignFeaturedBlock=()=>{
    const page=document.querySelector('#s-selected .about-page');
    if(innerWidth<=820){
@@ -677,15 +681,16 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    const gap=clockTop-imageBottom;
    const target=logo.getBoundingClientRect().bottom+gap+rise;
    page.style.paddingTop=Math.max(0,target)+'px';
-   lockedImageTop=rowTop;
+   // Preview top aligns with the rule above 01 — measure after padding settles.
+   lockedImageTop=firstCaseRuleTop();
    section.scrollTop=scroll;
  };
  const placeFeatStage=list=>{
    const {vh,edge,width:frameWidth,height:frameHeight}=featFrame();
    let width=frameWidth, height=frameHeight;
    let left=edge-width;
-   const first=document.querySelector('#s-cases .c-case');
-   let top=lockedImageTop!=null?lockedImageTop:(first?first.getBoundingClientRect().top:vh*0.1392);
+   const ruleTop=firstCaseRuleTop();
+   let top=lockedImageTop!=null?lockedImageTop:(ruleTop!=null?ruleTop:vh*0.1392);
    const bottomLimit=vh-16;
    if(top+height>bottomLimit){
      height=Math.max(120, bottomLimit-top);
@@ -774,7 +779,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
      list.appendChild(row);
    });
  };
- const featuredListTitle=()=>SECTIONS.selected.label||'Featured';
+ const featuredListTitle=()=>'Featured Work';
  const featuredOrdered=(files=[],requireMedia=true)=>{
    const base=requireMedia?inFeatured().filter(workHasMedia):inFeatured();
    return [...base,...files];
