@@ -2,7 +2,7 @@ name: Reorganize Drive Featured projects + sync
 
 # Create Featured/NN_ProjectName folders, move media from genre folders, sync.
 # Path push triggers this when agents cannot workflow_dispatch.
-# Retry nudge: hide slot 18 + discover 18_* by prefix (2026-12-11).
+# Slot 20 = hidden staging; public Featured folders 01–19 (2026-12-11 reorder).
 on:
   workflow_dispatch:
   push:

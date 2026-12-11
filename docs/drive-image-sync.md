@@ -17,28 +17,28 @@ Portfolio Work / Featured media under `img/Featured/NN_ProjectName/` (preferred)
 
 ### Preferred Drive layout — `Featured/NN_ProjectName/`
 
-One parent folder **`Featured`**, with one subfolder per project (slot 18 optional holding folder; hidden on site):
+One parent folder **`Featured`**, with one subfolder per project (slot 20 optional holding folder; hidden on site):
 
 ```
 Featured/
   01_COSMAX/
-  02_SKIN1004_Concert_poster/
-  03_NO力_STUDIO_Brand_Film/
+  02_MO_RE/
+  03_Belfry_Whiskey/
+  04_NO力_STUDIO_Brand_Film/
   …
-  17_Yune/
-  18_…          ← optional holding folder (any name starting 18_)
-  19_Belfry_Whiskey/
-  20_MO_RE/
+  18_Yune/
+  19_SKIN1004_Concert_poster/
+  20_…          ← optional holding folder (any name starting 20_; staging)
 ```
 
 Media filenames keep the `F_NN_` prefix (and Work-slot basename), e.g. `Featured/01_COSMAX/F_01_01-thumb.jpg`.
 
-**Slot 18:** Images may live in `Featured/18_*` and sync into `img/catalog.json`, but `content.js` keeps `design-eighteen` empty (`featured:''`, no title) and **never** shows slot 18 in Featured Work or the Work grid. Put files there to stage assets only; opt in later by filling the work row.
+**Slot 20:** Images may live in `Featured/20_*` and sync into `img/catalog.json`, but `content.js` keeps `design-twenty` empty (`featured:''`, no title) and **never** shows slot 20 in Featured Work or the Work grid (`HIDDEN_DESIGN_SLOTS = {20}`). Put files there to stage assets only (“추가하면 뒤에서부터”); opt in later by filling the work row. Public Featured list is slots **01–19**.
 
 Reorganize script (Editor required for moves): `scripts/reorganize_drive_featured_projects.py`  
 Workflow: `.github/workflows/reorganize-drive-featured-projects.yml`
 
-**Note:** A service account often cannot *create* new folders inside a shared personal My Drive (`insufficientParentPermissions`) even with **편집자**. Create `Featured` + the `NN_…` project folders once in the Drive UI (names above), then re-run the workflow — the script will only move existing media. The reorg script also accepts user-named folders that start with `NN_` (e.g. a custom `18_…`).
+**Note:** A service account often cannot *create* new folders inside a shared personal My Drive (`insufficientParentPermissions`) even with **편집자**. Create `Featured` + the `NN_…` project folders once in the Drive UI (names above), then re-run the workflow — the script will only move existing media. The reorg script also accepts user-named folders that start with `NN_` (e.g. a custom `20_…` staging folder).
 
 ### Featured order (`F_NN`) — Drive에서 이름만 바꿔 순서 변경
 
@@ -120,6 +120,11 @@ python3 scripts/sync_drive_images.py --prune --bump-cache
 # Reorganize Drive into Featured/NN_ProjectName (needs Editor)
 python3 scripts/reorganize_drive_featured_projects.py --dry-run
 python3 scripts/reorganize_drive_featured_projects.py
+
+# Two-phase reorder of Featured slots / F_NN_ names (needs Editor)
+python3 scripts/reorder_featured_slots.py --local --dry-run
+python3 scripts/reorder_featured_slots.py --drive --dry-run
+python3 scripts/reorder_featured_slots.py --drive
 ```
 
 ## After secrets are added

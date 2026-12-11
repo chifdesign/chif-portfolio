@@ -9,8 +9,8 @@ Environment:
   DRIVE_FOLDER_ID              Drive folder id (default: configured below)
 
 Maps Category/NN-* → Category/F_NN_NN-* for slots that appear in Featured
-(01 COSMAX … 20 MO:RE). Slot 18 is empty and skipped. Files that already start
-with F_NN_ are left alone.
+(01 COSMAX … 19 SKIN1004 Concert). Slot 20 is empty/hidden and skipped. Files
+that already start with F_NN_ are left alone.
 """
 
 from __future__ import annotations
@@ -35,27 +35,27 @@ from sync_drive_images import (  # noqa: E402
 # Write scope required for files().update name changes.
 RENAME_SCOPES = ["https://www.googleapis.com/auth/drive"]
 
-# Featured titles for logging (slot → title). Slot 18 intentionally empty.
+# Featured titles for logging (slot → title). Slot 20 intentionally empty / hidden.
 FEATURED_TITLES = {
     1: "COSMAX",
-    2: "SKIN1004 Concert",
-    3: "NO力 STUDIO Brand Film",
-    4: "COMMONLABS",
-    5: "SKIN1004 Magazine",
-    6: "SM ENT RIIZE",
-    7: "NO力 STUDIO Branding",
-    8: "The Nostalgia Hotel",
-    9: "alotof",
-    10: "aiedo",
-    11: "Sometimes FUNNYTURE",
-    12: "Saahrang",
-    13: "Bar IN YEON",
-    14: "Round and Round Vol.01",
-    15: "Dauspice",
-    16: "Cookie Run Pop-up",
-    17: "Yune",
-    19: "Belfry Whiskey",
-    20: "MO:RE",
+    2: "MO:RE",
+    3: "Belfry Whiskey",
+    4: "NO力 STUDIO Brand Film",
+    5: "COMMONLABS",
+    6: "SKIN1004 Magazine",
+    7: "SM ENT RIIZE",
+    8: "NO力 STUDIO Branding",
+    9: "The Nostalgia Hotel",
+    10: "alotof",
+    11: "aiedo",
+    12: "Sometimes FUNNYTURE",
+    13: "Saahrang",
+    14: "Bar IN YEON",
+    15: "Round and Round Vol.01",
+    16: "Dauspice",
+    17: "Cookie Run Pop-up",
+    18: "Yune",
+    19: "SKIN1004 Concert",
 }
 
 SLOT_BASENAME = re.compile(

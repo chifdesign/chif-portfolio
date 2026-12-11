@@ -1,0 +1,82 @@
+name: Reorder Featured slots + sync
+
+# Two-phase rename of Featured/NN_* folders and F_NN_ files on Drive, then sync.
+# Path push triggers this when agents cannot workflow_dispatch.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/reorder-featured-slots.yml"
+      - "scripts/reorder_featured_slots.py"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-drive-images
+  cancel-in-progress: false
+
+jobs:
+  reorder-and-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Drive sync deps
+        run: pip install -r scripts/requirements-drive-sync.txt
+
+      - name: Require service account secret
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$GOOGLE_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::Add repository secret GOOGLE_SERVICE_ACCOUNT_JSON."
+            exit 1
+          fi
+
+      - name: Reorder Drive Featured slots (two-phase)
+        id: reorder
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID }}
+        run: |
+          export DRIVE_FOLDER_ID="${DRIVE_FOLDER_ID:-1mv1KxNlBE6I7Pgg8vUpI5Uqb82LWniRT}"
+          python scripts/reorder_featured_slots.py --drive --dry-run
+          set +e
+          python scripts/reorder_featured_slots.py --drive
+          code=$?
+          set -e
+          if [ "$code" = "4" ]; then
+            echo "::error::Service account is Viewer-only. Raise folder share to 편집자 (Editor)."
+            exit 4
+          fi
+          exit "$code"
+
+      - name: Sync from Google Drive
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID }}
+        run: |
+          export DRIVE_FOLDER_ID="${DRIVE_FOLDER_ID:-1mv1KxNlBE6I7Pgg8vUpI5Uqb82LWniRT}"
+          python scripts/sync_drive_images.py --prune --bump-cache
+
+      - name: Commit and push if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add img content.js
+          if git diff --staged --quiet; then
+            echo "No image/catalog changes."
+            exit 0
+          fi
+          git commit -m "Sync portfolio images from Google Drive"
+          git push
