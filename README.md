@@ -2,13 +2,13 @@
 
 Static portfolio site (GitHub Pages). Edit copy and project metadata in `content.js`; Work / Featured media live under `img/` and are indexed by `img/catalog.json`.
 
-## Featured order (`F_NN`)
+## Featured media layout + order (`F_NN`)
 
-In category folders, prefix media with `F_NN` / `F_NN_` / `F_NN-` / `F_NN.` to set **Featured Work** list order (e.g. `Beauty/F_01_06-thumb.jpg` = Featured #01, Work slot 06). Files without `F_` keep Work-slot order. Details: **[docs/drive-image-sync.md](docs/drive-image-sync.md)** (Featured order section).
+Preferred Drive/`img` tree: **`Featured/NN_ProjectName/`** (e.g. `Featured/01_COSMAX/F_01_01-thumb.jpg`). Prefix media with `F_NN` / `F_NN_` / `F_NN-` / `F_NN.` for **Featured Work** list order. Genre labels stay in `content.js` (`works[].featured`). Legacy `Beauty` / `F&B` / `Ent` / `LifeStyle` folders are still discovered during transition. Details: **[docs/drive-image-sync.md](docs/drive-image-sync.md)**.
 
 ## Google Drive image sync
 
-Portfolio category images can be mirrored from a shared Drive folder via GitHub Actions.
+Portfolio Featured/project images can be mirrored from a shared Drive folder via GitHub Actions.
 
 Setup (service account secret names, folder sharing, local commands): **[docs/drive-image-sync.md](docs/drive-image-sync.md)**
 
