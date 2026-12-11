@@ -811,13 +811,44 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    }
    row.append(box);
  };
+ const FEAT_LIST_GAP=40;
+ let featListRight=34;
+ const lockFeatListColumn=()=>{
+   const list=document.querySelector('#s-cases');
+   if(!list){featListRight=34;return}
+   if(innerWidth<=820){
+     list.style.width='';
+     featListRight=34;
+     return;
+   }
+   const cases=[...list.querySelectorAll('.c-case')];
+   const picked=cases.filter(row=>row.classList.contains('picked'));
+   cases.forEach(row=>row.style.setProperty('transition','none'));
+   picked.forEach(row=>row.classList.remove('picked'));
+   list.style.width='max-content';
+   void list.offsetWidth;
+   const natural=list.getBoundingClientRect().width;
+   // Cap the list column so one long title doesn't leave a huge dead gap;
+   // long titles ellipsis inside the column (see #s-selected .c-case .t).
+   const cap=Math.min(natural, Math.max(360, innerWidth*0.30));
+   list.style.width=cap+'px';
+   featListRight=list.getBoundingClientRect().right;
+   picked.forEach(row=>row.classList.add('picked'));
+   cases.forEach(row=>row.style.removeProperty('transition'));
+ };
  const featFrame=()=>{
    const vh=innerHeight, vw=innerWidth;
    const clock=document.querySelector('#clock');
    const edge=clock?clock.getBoundingClientRect().right:vw-34;
    const span=Math.min(vw, vh*16/9);
-   let width=span*0.7251*0.8;
+   // Prefer a large 16:9 preview; clamp so a clear gutter stays beside the list.
+   let width=span*0.7251;
    let height=width*9/16;
+   const maxWidth=Math.max(0, edge-featListRight-FEAT_LIST_GAP);
+   if(width>maxWidth){
+     width=maxWidth;
+     height=width*9/16;
+   }
    if(edge-width<34){
      width=Math.max(0, edge-34);
      height=width*9/16;
@@ -828,6 +859,12 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    const {vh,edge,width:frameWidth,height:frameHeight}=featFrame();
    let width=frameWidth, height=frameHeight;
    let left=edge-width;
+   const minLeft=featListRight+FEAT_LIST_GAP;
+   if(left<minLeft){
+     left=minLeft;
+     width=Math.max(0, edge-left);
+     height=width*9/16;
+   }
    let top=(vh-height)/2;
    const topLimit=16, bottomLimit=vh-16;
    if(top<topLimit) top=topLimit;
@@ -835,8 +872,8 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
      height=Math.max(120, bottomLimit-top);
      width=height*16/9;
      left=edge-width;
-     if(left<34){
-       left=34;
+     if(left<minLeft){
+       left=minLeft;
        width=Math.max(0, edge-left);
        height=width*9/16;
      }
@@ -875,7 +912,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  };
  window.__closeFeatStage=closeFeatStage;
  $('#s-selected').addEventListener('scroll',()=>{if(hoverId) placeFeatStage()},{passive:true});
- addEventListener('resize',()=>{if(hoverId) placeFeatStage()});
+ addEventListener('resize',()=>{lockFeatListColumn();if(hoverId) placeFeatStage()});
  const appendCases=(listId,works)=>{
    const list=$(listId);
    works.forEach(w=>{
@@ -924,7 +961,9 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    const list=$('#s-cases');
    if(!list) return;
    list.replaceChildren();
+   list.style.width='';
    appendCases('#s-cases',featuredOrdered(files,requireMedia));
+   lockFeatListColumn();
  };
  fillFeaturedList([],false);
  const showFeatBg=id=>{

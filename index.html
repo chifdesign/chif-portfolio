@@ -170,9 +170,10 @@ body[data-sec=design] footer{display:none}
 .c-case .y{opacity:.55}
 #s-selected .about-page{display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;min-height:100%;padding:calc(var(--hh,88px) + 24px) 34px calc(var(--fh,72px) + 24px)}
 #s-selected .c-cases{width:max-content;max-width:100%;margin-bottom:0}
-#s-selected .c-case{grid-template-columns:max-content max-content auto;gap:8px;padding:6px 0;font-size:12px;white-space:nowrap;transition:padding .35s var(--ease),color .25s,font-size .45s var(--ease)}
+#s-selected .c-case{grid-template-columns:max-content minmax(0,1fr) max-content;gap:8px;padding:6px 0;font-size:12px;white-space:nowrap;transition:padding .35s var(--ease),color .25s,font-size .45s var(--ease)}
 #s-selected .c-case.picked{color:#ebebe9;font-size:18px}
 #s-selected .c-case b,#s-selected .c-case .n{font-weight:600}
+#s-selected .c-case .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #s-selected .c-case .sub::before{content:" — "}
 #s-selected .c-bg::after{content:"";position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.08);pointer-events:none}
 #feat-stage{position:fixed;z-index:2;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .45s var(--ease)}
@@ -752,6 +753,6 @@ body[data-sec=design] .d-wrap{padding-top:0}
   <table class="tbl" id="ct-rows"></table>
 </section>
 
-<script src="content.js?v=90"></script>
+<script src="content.js?v=91"></script>
 </body>
 </html>
