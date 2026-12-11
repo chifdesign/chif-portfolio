@@ -17,7 +17,7 @@ window.SITE = {
     name:  'CHIF',            // 인트로·세로 띠 등에 쓰이는 브랜드명
     person:'CHIF STUDIO',           // About 창 제목에 쓰이는 이름
     logo:  'img/logo.png',        // 검정 로고 PNG(투명 배경). 어두운 화면에서는 자동으로 흰색 반전
-    title: '치프 디자인 — CHIF',// 브라우저 탭 제목
+    title: 'CHIF(치프)',// 브라우저 탭 제목
     copyright: '© 2026 Chif design'
   },
 
@@ -426,7 +426,7 @@ async function renderProject() {
     : tag && tag === w.tag ? works.filter(item => item.tag === tag) : works;
   const index = list.indexOf(w);
   const plainTitle = String(w.title).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-  document.title = plainTitle + ' — CHIF (치프)';
+  document.title = plainTitle + ' — CHIF(치프)';
   const rawDesc = w.desc && w.desc[0] ? String(w.desc[0]).replace(/<[^>]*>/g, '').trim() : '';
   const desc = rawDesc && rawDesc !== '짧은 설명.' ? rawDesc : [plainTitle, w.sub && w.sub !== '—' ? w.sub : ''].filter(Boolean).join(' — ');
   const pageUrl = 'https://chiftoform.com/project.html?id=' + encodeURIComponent(w.id);
