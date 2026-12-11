@@ -17,7 +17,7 @@ Portfolio Work / Featured media under `img/Featured/NN_ProjectName/` (preferred)
 
 ### Preferred Drive layout — `Featured/NN_ProjectName/`
 
-One parent folder **`Featured`**, with one subfolder per project (slot 18 omitted — empty):
+One parent folder **`Featured`**, with one subfolder per project (slot 18 optional holding folder; hidden on site):
 
 ```
 Featured/
