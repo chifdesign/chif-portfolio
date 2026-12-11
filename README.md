@@ -11,3 +11,5 @@ Setup (service account secret names, folder sharing, local commands): **[docs/dr
 Required Actions secret (value provided by you, never committed):
 
 - `GOOGLE_SERVICE_ACCOUNT_JSON`
+
+한국어 빠른 체크리스트는 `docs/drive-image-sync.md` 상단 **빠른 설정 체크리스트**를 보세요.

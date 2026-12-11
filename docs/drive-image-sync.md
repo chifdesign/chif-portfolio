@@ -16,6 +16,20 @@ Portfolio Work / Featured media under `img/Beauty`, `img/F&B`, `img/Ent`, and `i
 
 Expected Drive layout: mirror the site folders (e.g. `Beauty/01-thumb.jpg` at the Drive folder root, or nested the same way). Relative paths are preserved under `img/`.
 
+## 빠른 설정 체크리스트 (한국어)
+
+키 값·JSON 내용은 채팅에 붙여 넣지 마세요. GitHub Secret에만 넣습니다.
+
+1. **Google Cloud**에서 프로젝트 선택/생성 → **Google Drive API** 사용 설정(Enable).
+2. **서비스 계정** 만들기 (IAM → 서비스 계정) → JSON 키 발급·다운로드.
+3. JSON 안의 `client_email` 확인 (`…@….iam.gserviceaccount.com`).
+4. [Drive 폴더](https://drive.google.com/drive/folders/1mv1KxNlBE6I7Pgg8vUpI5Uqb82LWniRT) → **공유** → 위 이메일을 **뷰어(Viewer)** 로 추가.
+5. GitHub 저장소 **Settings → Secrets and variables → Actions** → Secret 이름 **`GOOGLE_SERVICE_ACCOUNT_JSON`** 에 JSON **전체** 붙여넣기.
+6. (선택) Variable **`DRIVE_FOLDER_ID`** — 기본 폴더를 바꿀 때만.
+7. PR 머지 후 **Actions → Sync Drive images → Run workflow** 한 번 실행해 확인.
+
+OAuth 앱은 필요 없습니다. 폴더만 서비스 계정에 공유하면 됩니다.
+
 ## One-time Google setup (service account)
 
 Do **not** paste key values into chat or commit them. Create the key in Google Cloud, then add it only as a GitHub secret.
