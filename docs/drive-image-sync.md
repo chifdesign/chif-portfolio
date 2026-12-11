@@ -58,8 +58,9 @@ No OAuth client is required for this path. A service account is enough once the 
 
 Workflow: [`.github/workflows/sync-drive-images.yml`](../.github/workflows/sync-drive-images.yml)
 
-- **Manual:** Actions → “Sync Drive images” → Run workflow  
+- **Manual:** Actions → “Sync Drive images” → Run workflow (`workflow_dispatch`)  
 - **Schedule:** daily at 00:00 UTC  
+- **Also:** push to `main` that changes the workflow or `scripts/*sync*` files (used when API dispatch is unavailable)  
 - Behavior: download/update files from Drive → prune category-folder files missing remotely → rebuild `img/catalog.json` → bump `content.js` catalog `?v=` → commit & push if anything changed  
 
 Protected from prune: root chrome such as `logo.png`, `about.jpg`, `chif-intro.*`, and other root-level `img/` files not under the four category folders.

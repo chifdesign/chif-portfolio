@@ -5,6 +5,15 @@ on:
   schedule:
     # Asia/Seoul morning-ish; GitHub cron is UTC.
     - cron: "0 0 * * *"
+  # Path-filtered push: agents cannot always call workflow_dispatch (token 403).
+  # Sync bot commits only touch img/ + content.js, so this does not loop.
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/sync-drive-images.yml"
+      - "scripts/sync_drive_images.py"
+      - "scripts/rebuild_catalog.py"
+      - "scripts/requirements-drive-sync.txt"
 
 permissions:
   contents: write
