@@ -11,6 +11,10 @@ Environment:
 This script mirrors files under the Drive folder into img/, preserving relative
 paths (Beauty/…, F&B/…, Ent/…, LifeStyle/…, and any root-level media that
 matches the site layout). It then rebuilds img/catalog.json.
+
+Featured list order can be set on Drive by renaming files with an F_NN prefix
+(e.g. Beauty/F_01_06-thumb.jpg). Sync keeps those names; content.js reads order
+from catalog paths after rebuild. See docs/drive-image-sync.md.
 """
 
 from __future__ import annotations

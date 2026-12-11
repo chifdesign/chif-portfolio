@@ -11,10 +11,23 @@ Portfolio Work / Featured media under `img/Beauty`, `img/F&B`, `img/Ent`, and `i
 | --- | --- |
 | `img/{Beauty\|F&B\|Ent\|LifeStyle}/…` | Project media. Naming like `01-thumb.jpg`, `01-01.jpg`…`01-10`, `01-03-main.mp4` (see comments in `content.js`). |
 | `img/catalog.json` | Sorted list of those relative paths. Production loads this once instead of probing missing files. |
-| `content.js` `discoverFileWorks()` | Maps folder files onto design works / Featured lists. |
+| `content.js` `discoverFileWorks()` | Maps folder files onto design works / Featured lists. Reads optional `F_NN` for Featured order. |
 | Root `img/*` (logo, about, intro, `c*`, `s*`) | Hand-referenced site chrome / About & Featured category cards — not listed in `catalog.json`. |
 
 Expected Drive layout: mirror the site folders (e.g. `Beauty/01-thumb.jpg` at the Drive folder root, or nested the same way). Relative paths are preserved under `img/`.
+
+### Featured order (`F_NN`) — Drive에서 이름만 바꿔 순서 변경
+
+장르 폴더(`Beauty` / `F&B` / `Ent` / `LifeStyle`)는 그대로 두고, **파일명 앞**에 `F_NN`을 붙이면 Featured Work 리스트 순서가 `NN` 기준이 됩니다. Work 슬롯(프로젝트 번호 `01`…)과 카테고리 스냅 UI는 바꾸지 않습니다.
+
+| Drive / `img/` 파일명 | 의미 |
+| --- | --- |
+| `Beauty/01-thumb.jpg` | F_ 없음 → Featured 순서는 Work 슬롯 `01` (기존과 동일) |
+| `Beauty/F_01_06-thumb.jpg` | Featured **01**번, Work 슬롯 **06**, 장르 Beauty |
+| `F&B/F_03-09-01.jpg` | Featured **03**, 슬롯 **09** (`F_03-` / `F_03_` / `F_03.` 모두 OK) |
+| `LifeStyle/F_02.11-main.mp4` | Featured **02**, 슬롯 **11** 메인 영상 |
+
+**순서 바꾸기:** 같은 프로젝트 파일들의 `F_03` → `F_01`처럼 숫자만 바꾼 뒤 Drive sync(또는 `scripts/rebuild_catalog.py`)로 `catalog.json`을 갱신하면 Featured 목록이 다시 정렬됩니다. `F_`가 없는 파일은 예전 동작 그대로입니다.
 
 ## 빠른 설정 체크리스트 (한국어)
 

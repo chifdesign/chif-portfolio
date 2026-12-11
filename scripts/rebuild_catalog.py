@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Rebuild img/catalog.json from category media folders.
 
-The live site (non-localhost) loads this list in content.js discoverFileWorks()
-instead of probing files one-by-one. Keep the JSON as a sorted array of paths
-relative to img/ (e.g. "Beauty/01-thumb.jpg").
+The live site loads this list in content.js discoverFileWorks() instead of
+probing files one-by-one. Keep the JSON as a sorted array of paths relative to
+img/ (e.g. "Beauty/01-thumb.jpg" or "Beauty/F_01_06-thumb.jpg").
+
+Optional Featured order prefix F_NN / F_NN_ / F_NN- / F_NN. is preserved as-is
+in the path; content.js sorts the Featured list from that number. Catalog rebuild
+does not rewrite filenames — rename on Drive (or locally), then rebuild/sync.
 """
 
 from __future__ import annotations
