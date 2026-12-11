@@ -16,9 +16,10 @@ Layout after run:
     01_COSMAX/
       F_01_01-01.mp4 …
     …
-    20_MO_RE/
+    19_SKIN1004_Concert_poster/
+    20_SKIN1004/   (optional staging; hidden on site)
 
-(or the same under a leading img/ on Drive). Slot 18 omitted. Idempotent.
+(or the same under a leading img/ on Drive). Slot 20 optional. Idempotent.
 """
 
 from __future__ import annotations
@@ -41,32 +42,33 @@ from sync_drive_images import (  # noqa: E402
 
 RENAME_SCOPES = ["https://www.googleapis.com/auth/drive"]
 
-# Slot → Drive-safe project folder basename (NN_Title). Slot 18 omitted.
+# Slot → Drive-safe project folder basename (NN_Title). Slot 20 staging omitted.
 FEATURED_PROJECT_FOLDERS: dict[int, str] = {
     1: "01_COSMAX",
-    2: "02_SKIN1004_Concert_poster",
-    3: "03_NO力_STUDIO_Brand_Film",
-    4: "04_COMMONLABS",
-    5: "05_SKIN1004_Magazine",
-    6: "06_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP",
-    7: "07_NO力_STUDIO_Branding",
-    8: "08_The_Nostalgia_Hotel",
-    9: "09_alotof",
-    10: "10_aiedo",
-    11: "11_Sometimes_FUNNYTURE",
-    12: "12_Saahrang",
-    13: "13_Bar_IN_YEON",
-    14: "14_Round_and_Round_Vol.01",
-    15: "15_Dauspice",
-    16: "16_Cookie_Run_Pop-up",
-    17: "17_Yune",
-    19: "19_Belfry_Whiskey",
-    20: "20_MO_RE",
+    2: "02_MO_RE",
+    3: "03_Belfry_Whiskey",
+    4: "04_NO力_STUDIO_Brand_Film",
+    5: "05_COMMONLABS",
+    6: "06_SKIN1004_Magazine",
+    7: "07_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP",
+    8: "08_NO力_STUDIO_Branding",
+    9: "09_The_Nostalgia_Hotel",
+    10: "10_alotof",
+    11: "11_aiedo",
+    12: "12_Sometimes_FUNNYTURE",
+    13: "13_Saahrang",
+    14: "14_Bar_IN_YEON",
+    15: "15_Round_and_Round_Vol.01",
+    16: "16_Dauspice",
+    17: "17_Cookie_Run_Pop-up",
+    18: "18_Yune",
+    19: "19_SKIN1004_Concert_poster",
 }
 
 LEGACY_TOPS = {"Beauty", "F&B", "Ent", "LifeStyle"}
-# Slots that must exist for moves (18 is optional — assets-only / hidden on site).
+# Slots that must exist for moves (20 is optional — assets-only / hidden on site).
 REQUIRED_MOVE_SLOTS = tuple(sorted(FEATURED_PROJECT_FOLDERS))
+HIDDEN_STAGING_SLOT = 20
 ALREADY_F = re.compile(r"^F_(\d+)(?:_|-|\.)?", re.IGNORECASE)
 SLOT_BASENAME = re.compile(
     r"^(?P<slot>\d{1,2})(?=$|[-_. ]|thumb|main)",
@@ -154,7 +156,7 @@ def print_manual_folder_steps(*, under_img: bool) -> None:
     for slot in sorted(FEATURED_PROJECT_FOLDERS):
         print(f"   - {FEATURED_PROJECT_FOLDERS[slot]}", file=sys.stderr)
     print(
-        "4. Slot 18 is intentionally skipped (no folder).\n"
+        "4. Slot 20 is optional staging (any 20_* folder; hidden on site).\n"
         "5. Leave Beauty / F&B / Ent / LifeStyle in place for now; the script moves "
         "files into Featured/NN_* after folders exist.\n"
         "6. Tell the agent to retry (or re-run Actions workflow "
@@ -292,10 +294,16 @@ def reorganize(*, folder_id: str, credentials_info: dict, dry_run: bool) -> int:
         else:
             missing_projects.append(name)
 
-    if 18 in discovered_names:
-        print(f"slot 18 folder present: Featured/{discovered_names[18]} (assets only; hidden on site)")
+    if HIDDEN_STAGING_SLOT in discovered_names:
+        print(
+            f"slot {HIDDEN_STAGING_SLOT:02d} folder present: "
+            f"Featured/{discovered_names[HIDDEN_STAGING_SLOT]} (assets only; hidden on site)"
+        )
     else:
-        print("slot 18 folder: not found under Featured/ (optional; look for 18_*)")
+        print(
+            f"slot {HIDDEN_STAGING_SLOT:02d} folder: not found under Featured/ "
+            f"(optional; look for {HIDDEN_STAGING_SLOT:02d}_*)"
+        )
 
     for slot in sorted(discovered_names):
         expected = FEATURED_PROJECT_FOLDERS.get(slot)

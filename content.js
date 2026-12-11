@@ -199,30 +199,30 @@ window.SITE = {
     // 두 번째~여섯 번째 작업: d2-1.mp4, d3-1.mp4, d4-1.mp4, d5-1.mp4, d6-1.mp4.
     // 영상 자동 선택은 함께 제공한 index.html에서 실행됩니다.
     { id:'design-one',   sec:'design', featured:'Beauty', tag:'3D motion', title:'COSMAX', sub:'Mineral Sunscreen Visualization', client:'COSMAX', year:'2026.09', imgs:['d1-1','d1-2'], desc:['코스맥스의 수분 기반 미네랄 선크림이 피부 본연의 톤을 살리는 과정을 3D 모션으로 표현했습니다. 성분 입자의 구조에서 시작해 한 방울의 크림이 피부 위에 퍼지는 장면으로 이어지며, 기존 미네랄 선크림의 백탁을 개선한 포뮬러의 투명한 마무리감을 보여줍니다.'], meta:{ Format:'3D Animation, Formulation Visualization' } },
-    { id:'design-two',   sec:'design', featured:'Beauty', tag:'Branding',   title:'SKIN1004', sub:'Concert poster', client:'Client B', year:'2025', imgs:['d2-1','d2-2'], desc:['짧은 설명.'], meta:{ Format:'Poster' } },
-    { id:'design-three', sec:'design', featured:'LifeStyle', tag:'3D motion', title:'NO力 STUDIO', sub:'NO力 Studio Brand Film', client:'NO力 Studio', year:'2025.04', imgs:['d3-1','d3-2','d3-3','d3-4','d3-5'], desc:['소리와 스타일을 담은 청각 보조 기기 브랜드 ‘노력 스튜디오’의 필름 영상.'], meta:{ Format:'Brand Identity · Motion Design · Brand Film' } },
-    { id:'design-four',  sec:'design', featured:'Beauty', tag:'Web Design', title:'COMMONLABS',  sub:'Key Visual & Web Design',            client:'commonlabs', year:'2024.02', imgs:['d4-1','d4-2','d4-3','d4-4','d4-5'],        desc:['커먼랩스 브랜드 비주얼과 웹사이트 디자인.'], meta:{ Format:'Brand Identity · Key Visual · Web Design' } },
-    { id:'design-five',  sec:'design', featured:'Beauty', tag:'Editorial',title:'SKIN1004',  sub:'Magazine',             client:'Client D', year:'2023', imgs:['d5-1','d5-2','d5-3','d5-4','d5-5','d5-6','d5-7'],        desc:['짧은 설명.'], meta:{ Format:'Editorial' } },
-    { id:'design-six',   sec:'design', featured:'Ent.', tag:'Branding', title:'SM ENT RIIZE <br>GET A GUITAR POP-UP',   sub:'Album Package & Goods Design',              client:'SM Entertainment', year:'2023.05', imgs:['d6-1','d6-2','d6-3','d6-4','d6-5'],        desc:['공연 아이덴티티, 포스터, 아티스트 SNS 그래픽과 상세 페이지.'], meta:{ Format:'poster, social' } },
+    { id:'design-two',   sec:'design', featured:'F&B', tag:'Uncategorized', title:'MO:RE', sub:'—', client:'—', year:'—', imgs:['d2-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-three', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Belfry Whiskey', sub:'—', client:'—', year:'—', imgs:['d3-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-four',  sec:'design', featured:'LifeStyle', tag:'3D motion', title:'NO力 STUDIO', sub:'NO力 Studio Brand Film', client:'NO力 Studio', year:'2025.04', imgs:['d4-1','d4-2','d4-3','d4-4','d4-5'], desc:['소리와 스타일을 담은 청각 보조 기기 브랜드 ‘노력 스튜디오’의 필름 영상.'], meta:{ Format:'Brand Identity · Motion Design · Brand Film' } },
+    { id:'design-five',  sec:'design', featured:'Beauty', tag:'Web Design', title:'COMMONLABS',  sub:'Key Visual & Web Design', client:'commonlabs', year:'2024.02', imgs:['d5-1','d5-2','d5-3','d5-4','d5-5'], desc:['커먼랩스 브랜드 비주얼과 웹사이트 디자인.'], meta:{ Format:'Brand Identity · Key Visual · Web Design' } },
+    { id:'design-six',   sec:'design', featured:'Beauty', tag:'Editorial', title:'SKIN1004', sub:'Magazine', client:'Client D', year:'2023', imgs:['d6-1','d6-2','d6-3','d6-4','d6-5','d6-6','d6-7'], desc:['짧은 설명.'], meta:{ Format:'Editorial' } },
     // Work 07–20. '—'는 실제 부제·클라이언트·연도·형식으로 교체하세요.
     // 대표 미디어는 img/d번호-1.jpg 또는 같은 이름의 MP4를 사용합니다.
-    { id:'design-seven', sec:'design', featured:'LifeStyle', tag:'Branding', title:'NO力 STUDIO', sub:'NO力 Studio Branding', client:'NO力 STUDIO', year:'2026.01', imgs:['d7-1','d7-2','d7-3','d7-4','d7-5'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-eight', sec:'design', featured:'LifeStyle', tag:'Branding', title:'The Nostalgia Hotel', sub:'Hotel Brand Identity', client:'The Nostalgia Hotel', year:'2024.09', imgs:['d8-1','d8-2','d8-3'], desc:['타향에서 고향을 그리워하는 이들을 위한 호텔. 향수(鄕愁)를 공간 경험으로 풀어 로고, 어메니티, 객실, 다이닝까지 브랜드 세계관을 설계했습니다.'], meta:{ Format:'Brand Identity · Amenity · Space Experience' } },
-    { id:'design-nine', sec:'design', featured:'F&B', tag:'Branding', title:'alotof', sub:'Dumpling Restaurant Brand Identity', client:'alotof', year:'2023.04', imgs:['d9-1','d9-2','d9-3','d9-4'], desc:['"다다익선"을 콘셉트로 한 아메리칸 차이니즈 덤플링 레스토랑 브랜드. 로고, 패키지, 웹사이트, 인쇄물까지 아이덴티티를 설계했습니다..'], meta:{ Format:'Brand Identity · Logo · Packaging · Web' } },
-    { id:'design-ten', sec:'design', featured:'Beauty', tag:'Campaign', title:'aiedo', sub:'Product Visual & Campaign', client:'aiedo', year:'2025.04', imgs:['d10-1','d10-2','d10-3','d10-4','d10-5'], desc:['핸드크림·필로우 미스트·탈취제 라인의 제품 비주얼과 캠페인 컷.'], meta:{ Format:'Product Visual · Campaign' } },
-    { id:'design-eleven', sec:'design', featured:'LifeStyle', tag:'Branding', title:'Sometimes FUNNYTURE', sub:'Furniture Select Shop Brand Identity', client:'Sometimes Funnyture', year:'2022.02', imgs:['d11-1','d11-2','d11-3'], desc:['"질서 속의 자유"를 그리드로 시각화한 가구 셀렉트숍 브랜드. 로고, 모바일·웹, 패키지, 옥외 적용까지 아이덴티티를 설계했습니다.'], meta:{ Format:'Brand Identity · Logo · Web · Package' } },
-    { id:'design-twelve', sec:'design', featured:'F&B', tag:'Branding', title:'Saahrang', sub:'Cafe Brand Identity', client:'—', year:'—', imgs:['d12-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-thirteen', sec:'design', featured:'F&B', tag:'Branding', title:'Bar IN YEON', sub:'—', client:'—', year:'—', imgs:['d13-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-fourteen', sec:'design', featured:'Ent.', tag:'Uncategorized', title:'Round and Round Vol.01', sub:'—', client:'—', year:'—', imgs:['d14-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-fifteen', sec:'design', featured:'LifeStyle', tag:'Branding', title:'Dauspice', sub:'Apparel Brand Identity & Graphic', client:'Dauspice', year:'2023.03', imgs:['d15-1','d15-2','d15-3','d15-4','d15-5'], desc:['블랙레터 로고타입과 동전 엠블럼으로 브랜드 아이덴티티를 만들고, 티셔츠 그래픽과 룩북 비주얼까지 확장했습니다.'], meta:{ Format:'Logotype · Typeface · Emblem · Apparel Graphic · Lookbook' } },
-    { id:'design-sixteen', sec:'design', featured:'F&B', tag:'Uncategorized', title:'Cookie Run Pop-up', sub:'Crepe Crash Pop-up store', client:'—', year:'—', imgs:['d16-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-seventeen', sec:'design', featured:'LifeStyle', tag:'Uncategorized', title:'Yune', sub:'Symbol · BI · Season graphic', client:'—', year:'—', imgs:['d17-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    // Slot 18 reserved / hidden: keep array index so 19–20 stay mapped.
-    // Drive may have Featured/18_* and sync assets into img/, but this row stays empty
+    { id:'design-seven', sec:'design', featured:'Ent.', tag:'Branding', title:'SM ENT RIIZE <br>GET A GUITAR POP-UP', sub:'Album Package & Goods Design', client:'SM Entertainment', year:'2023.05', imgs:['d7-1','d7-2','d7-3','d7-4','d7-5'], desc:['공연 아이덴티티, 포스터, 아티스트 SNS 그래픽과 상세 페이지.'], meta:{ Format:'poster, social' } },
+    { id:'design-eight', sec:'design', featured:'LifeStyle', tag:'Branding', title:'NO力 STUDIO', sub:'NO力 Studio Branding', client:'NO力 STUDIO', year:'2026.01', imgs:['d8-1','d8-2','d8-3','d8-4','d8-5'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-nine', sec:'design', featured:'LifeStyle', tag:'Branding', title:'The Nostalgia Hotel', sub:'Hotel Brand Identity', client:'The Nostalgia Hotel', year:'2024.09', imgs:['d9-1','d9-2','d9-3'], desc:['타향에서 고향을 그리워하는 이들을 위한 호텔. 향수(鄕愁)를 공간 경험으로 풀어 로고, 어메니티, 객실, 다이닝까지 브랜드 세계관을 설계했습니다.'], meta:{ Format:'Brand Identity · Amenity · Space Experience' } },
+    { id:'design-ten', sec:'design', featured:'F&B', tag:'Branding', title:'alotof', sub:'Dumpling Restaurant Brand Identity', client:'alotof', year:'2023.04', imgs:['d10-1','d10-2','d10-3','d10-4'], desc:['"다다익선"을 콘셉트로 한 아메리칸 차이니즈 덤플링 레스토랑 브랜드. 로고, 패키지, 웹사이트, 인쇄물까지 아이덴티티를 설계했습니다..'], meta:{ Format:'Brand Identity · Logo · Packaging · Web' } },
+    { id:'design-eleven', sec:'design', featured:'Beauty', tag:'Campaign', title:'aiedo', sub:'Product Visual & Campaign', client:'aiedo', year:'2025.04', imgs:['d11-1','d11-2','d11-3','d11-4','d11-5'], desc:['핸드크림·필로우 미스트·탈취제 라인의 제품 비주얼과 캠페인 컷.'], meta:{ Format:'Product Visual · Campaign' } },
+    { id:'design-twelve', sec:'design', featured:'LifeStyle', tag:'Branding', title:'Sometimes FUNNYTURE', sub:'Furniture Select Shop Brand Identity', client:'Sometimes Funnyture', year:'2022.02', imgs:['d12-1','d12-2','d12-3'], desc:['"질서 속의 자유"를 그리드로 시각화한 가구 셀렉트숍 브랜드. 로고, 모바일·웹, 패키지, 옥외 적용까지 아이덴티티를 설계했습니다.'], meta:{ Format:'Brand Identity · Logo · Web · Package' } },
+    { id:'design-thirteen', sec:'design', featured:'F&B', tag:'Branding', title:'Saahrang', sub:'Cafe Brand Identity', client:'—', year:'—', imgs:['d13-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-fourteen', sec:'design', featured:'F&B', tag:'Branding', title:'Bar IN YEON', sub:'—', client:'—', year:'—', imgs:['d14-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-fifteen', sec:'design', featured:'Ent.', tag:'Uncategorized', title:'Round and Round Vol.01', sub:'—', client:'—', year:'—', imgs:['d15-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-sixteen', sec:'design', featured:'LifeStyle', tag:'Branding', title:'Dauspice', sub:'Apparel Brand Identity & Graphic', client:'Dauspice', year:'2023.03', imgs:['d16-1','d16-2','d16-3','d16-4','d16-5'], desc:['블랙레터 로고타입과 동전 엠블럼으로 브랜드 아이덴티티를 만들고, 티셔츠 그래픽과 룩북 비주얼까지 확장했습니다.'], meta:{ Format:'Logotype · Typeface · Emblem · Apparel Graphic · Lookbook' } },
+    { id:'design-seventeen', sec:'design', featured:'F&B', tag:'Uncategorized', title:'Cookie Run Pop-up', sub:'Crepe Crash Pop-up store', client:'—', year:'—', imgs:['d17-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-eighteen', sec:'design', featured:'LifeStyle', tag:'Uncategorized', title:'Yune', sub:'Symbol · BI · Season graphic', client:'—', year:'—', imgs:['d18-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-nineteen', sec:'design', featured:'Beauty', tag:'Branding', title:'SKIN1004', sub:'Concert poster', client:'Client B', year:'2025', imgs:['d19-1','d19-2'], desc:['짧은 설명.'], meta:{ Format:'Poster' } },
+    // Slot 20 reserved / hidden staging (“추가하면 뒤에서부터”).
+    // Drive may have Featured/20_* and sync assets into img/, but this row stays empty
     // (featured:'', no title) so nothing appears in Featured Work or Work until opted in.
-    { id:'design-eighteen', sec:'design', featured:'', tag:'Uncategorized', title:'', sub:'', client:'', year:'', imgs:[], desc:[], meta:{} },
-    { id:'design-nineteen', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Belfry Whiskey', sub:'—', client:'—', year:'—', imgs:['d19-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-twenty', sec:'design', featured:'F&B', tag:'Uncategorized', title:'MO:RE', sub:'—', client:'—', year:'—', imgs:['d20-1'], desc:['짧은 설명.'], meta:{ Format:'—' } }
+    { id:'design-twenty', sec:'design', featured:'', tag:'Uncategorized', title:'', sub:'', client:'', year:'', imgs:[], desc:[], meta:{} }
   ]
 };
 
@@ -235,30 +235,30 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const mobile=()=>innerWidth<=820, pad=n=>String(n).padStart(2,'0');
 const bySec=k=>WORKS.filter(w=>w.sec===k);
 const FILE_CATS=[['Beauty','Beauty'],['F&B','F&B'],['Ent','Ent.'],['LifeStyle','LifeStyle']];
-/** Drive/img project folders under Featured/ (slot → folder name). */
+/** Drive/img project folders under Featured/ (slot → folder name). Slot 20 staging omitted. */
 const FEATURED_PROJECT_FOLDERS={
   1:'01_COSMAX',
-  2:'02_SKIN1004_Concert_poster',
-  3:'03_NO力_STUDIO_Brand_Film',
-  4:'04_COMMONLABS',
-  5:'05_SKIN1004_Magazine',
-  6:'06_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP',
-  7:'07_NO力_STUDIO_Branding',
-  8:'08_The_Nostalgia_Hotel',
-  9:'09_alotof',
-  10:'10_aiedo',
-  11:'11_Sometimes_FUNNYTURE',
-  12:'12_Saahrang',
-  13:'13_Bar_IN_YEON',
-  14:'14_Round_and_Round_Vol.01',
-  15:'15_Dauspice',
-  16:'16_Cookie_Run_Pop-up',
-  17:'17_Yune',
-  19:'19_Belfry_Whiskey',
-  20:'20_MO_RE'
+  2:'02_MO_RE',
+  3:'03_Belfry_Whiskey',
+  4:'04_NO力_STUDIO_Brand_Film',
+  5:'05_COMMONLABS',
+  6:'06_SKIN1004_Magazine',
+  7:'07_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP',
+  8:'08_NO力_STUDIO_Branding',
+  9:'09_The_Nostalgia_Hotel',
+  10:'10_alotof',
+  11:'11_aiedo',
+  12:'12_Sometimes_FUNNYTURE',
+  13:'13_Saahrang',
+  14:'14_Bar_IN_YEON',
+  15:'15_Round_and_Round_Vol.01',
+  16:'16_Dauspice',
+  17:'17_Cookie_Run_Pop-up',
+  18:'18_Yune',
+  19:'19_SKIN1004_Concert_poster'
 };
-/** Slot 18 may sync from Drive (Featured/18_*) but must not show in Featured/Work UI. */
-const HIDDEN_DESIGN_SLOTS=new Set([18]);
+/** Slot 20 may sync from Drive (Featured/20_*) but must not show in Featured/Work UI. */
+const HIDDEN_DESIGN_SLOTS=new Set([20]);
 function isHiddenDesignSlot(n){return HIDDEN_DESIGN_SLOTS.has(Number(n));}
 function categoryFromImage(name){
   const parts=String(name||'').replace(/\\/g,'/').split('/').filter(Boolean);
@@ -299,7 +299,7 @@ function designWorkNum(w){
 }
 function isPublicDesignWork(w){
   if(!w) return false;
-  if(w.id==='design-eighteen') return false;
+  if(w.id==='design-twenty') return false;
   if(isHiddenDesignSlot(designWorkNum(w))) return false;
   return true;
 }
@@ -462,7 +462,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=92',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=94',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];
@@ -488,7 +488,7 @@ function discoverFileWorks(){
       const seen=new Set();
       for(let n=1;n<=80;n++){
         if(isHiddenDesignSlot(n)){
-          // Keep catalog assets for slot 18, but never attach to UI hosts / orphans.
+          // Keep catalog assets for hidden staging slots, but never attach to UI hosts / orphans.
           const hidden=pickForSlot(n);
           if(hidden) seen.add(`${hidden.bucket.prefix}::${n}`);
           continue;
