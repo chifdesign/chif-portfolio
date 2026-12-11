@@ -99,21 +99,21 @@ def target_name(basename: str) -> str | None:
     return f"F_{pad}_{stem}{suffix}"
 
 
-def check_can_edit(meta: dict, client_email: str) -> bool:
+def log_folder_capabilities(meta: dict) -> None:
     caps = meta.get("capabilities") or {}
-    # capabilities.canEdit / canRename when present
-    if caps.get("canEdit") is False and caps.get("canRename") is False:
-        return False
-    if caps.get("canRename") is True or caps.get("canEdit") is True:
-        return True
-    # Ambiguous: try rename and catch later.
-    return True
+    print(
+        "folder capabilities:"
+        f" canEdit={caps.get('canEdit')!r}"
+        f" canRename={caps.get('canRename')!r}"
+        f" canAddChildren={caps.get('canAddChildren')!r}"
+        f" canShare={caps.get('canShare')!r}"
+    )
 
 
 def print_viewer_blocker(client_email: str) -> None:
     print(
         "PERMISSION BLOCKER: service account can list/read but cannot rename "
-        "(Viewer-only or missing canEdit).\n"
+        "(Viewer-only or files.update 403).\n"
         f"Raise share role to 편집자 for {client_email}.\n"
         "Exact Korean Drive UI steps:\n"
         "1. Open folder https://drive.google.com/drive/folders/1mv1KxNlBE6I7Pgg8vUpI5Uqb82LWniRT\n"
@@ -134,9 +134,9 @@ def rename_featured(*, folder_id: str, credentials_info: dict, dry_run: bool) ->
     client_email = str(credentials_info.get("client_email") or "")
     service = build_drive_service_write(credentials_info)
     meta = probe_folder(service, folder_id, client_email)
-    if not check_can_edit(meta, client_email):
-        print_viewer_blocker(client_email)
-        return 4
+    # Do not early-exit on capabilities alone — shared My Drive folders can report
+    # canEdit=false for SAs even when 편집자 works. Prove with files.update.
+    log_folder_capabilities(meta)
 
     stats: dict = {"listed": 0, "folders": 0, "skipped_native": 0, "samples": []}
     entries = walk_drive(service, folder_id, stats=stats)
