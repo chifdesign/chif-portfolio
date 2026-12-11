@@ -208,14 +208,14 @@ window.SITE = {
     { id:'design-nine', sec:'design', featured:'F&B', tag:'Branding', title:'alotof', sub:'Dumpling Restaurant Brand Identity', client:'alotof', year:'2023.04', imgs:['d9-1','d9-2','d9-3','d9-4'], desc:['"다다익선"을 콘셉트로 한 아메리칸 차이니즈 덤플링 레스토랑 브랜드. 로고, 패키지, 웹사이트, 인쇄물까지 아이덴티티를 설계했습니다..'], meta:{ Format:'Brand Identity · Logo · Packaging · Web' } },
     { id:'design-ten', sec:'design', featured:'Beauty', tag:'Campaign', title:'aiedo', sub:'Product Visual & Campaign', client:'aiedo', year:'2025.04', imgs:['d10-1','d10-2','d10-3','d10-4','d10-5'], desc:['핸드크림·필로우 미스트·탈취제 라인의 제품 비주얼과 캠페인 컷.'], meta:{ Format:'Product Visual · Campaign' } },
     { id:'design-eleven', sec:'design', featured:'LifeStyle', tag:'Branding', title:'Sometimes FUNNYTURE', sub:'Furniture Select Shop Brand Identity', client:'Sometimes Funnyture', year:'2022.02', imgs:['d11-1','d11-2','d11-3'], desc:['"질서 속의 자유"를 그리드로 시각화한 가구 셀렉트숍 브랜드. 로고, 모바일·웹, 패키지, 옥외 적용까지 아이덴티티를 설계했습니다.'], meta:{ Format:'Brand Identity · Logo · Web · Package' } },
-    { id:'design-twelve', sec:'design', featured:'F&B', tag:'Branding', title:'Saahrang', sub:'—', client:'—', year:'—', imgs:['d12-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-twelve', sec:'design', featured:'F&B', tag:'Branding', title:'Saahrang', sub:'Cafe Brand Identity', client:'—', year:'—', imgs:['d12-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
     { id:'design-thirteen', sec:'design', featured:'F&B', tag:'Branding', title:'Bar IN YEON', sub:'—', client:'—', year:'—', imgs:['d13-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
     { id:'design-fourteen', sec:'design', featured:'Ent.', tag:'Uncategorized', title:'Round and Round Vol.01', sub:'—', client:'—', year:'—', imgs:['d14-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
     { id:'design-fifteen', sec:'design', featured:'LifeStyle', tag:'Branding', title:'Dauspice', sub:'Apparel Brand Identity & Graphic', client:'Dauspice', year:'2023.03', imgs:['d15-1','d15-2','d15-3','d15-4','d15-5'], desc:['블랙레터 로고타입과 동전 엠블럼으로 브랜드 아이덴티티를 만들고, 티셔츠 그래픽과 룩북 비주얼까지 확장했습니다.'], meta:{ Format:'Logotype · Typeface · Emblem · Apparel Graphic · Lookbook' } },
-    { id:'design-sixteen', sec:'design', featured:'F&B', tag:'Uncategorized', title:'Design Sixteen', sub:'—', client:'—', year:'—', imgs:['d16-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-seventeen', sec:'design', featured:'LifeStyle', tag:'Uncategorized', title:'Design Seventeen', sub:'—', client:'—', year:'—', imgs:['d17-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-eighteen', sec:'design', featured:'', tag:'Uncategorized', title:'Design Eighteen', sub:'—', client:'—', year:'—', imgs:['d18-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-nineteen', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Design Nineteen', sub:'—', client:'—', year:'—', imgs:['d19-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-sixteen', sec:'design', featured:'F&B', tag:'Uncategorized', title:'Cookie Run Pop-up', sub:'Crepe Crash Pop-up store', client:'—', year:'—', imgs:['d16-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-seventeen', sec:'design', featured:'LifeStyle', tag:'Uncategorized', title:'Yune', sub:'Symbol · BI · Season graphic', client:'—', year:'—', imgs:['d17-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-eighteen', sec:'design', featured:'', tag:'Uncategorized', title:'MO:RE', sub:'—', client:'—', year:'—', imgs:['d18-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-nineteen', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Belfry Whiskey', sub:'—', client:'—', year:'—', imgs:['d19-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
     { id:'design-twenty', sec:'design', featured:'F&B', tag:'Uncategorized', title:'Design Twenty', sub:'—', client:'—', year:'—', imgs:['d20-1'], desc:['짧은 설명.'], meta:{ Format:'—' } }
   ]
 };
