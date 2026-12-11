@@ -2,7 +2,7 @@ name: Reorder Featured slots + sync
 
 # Two-phase rename of Featured/NN_* folders and F_NN_ files on Drive, then sync.
 # Path push triggers this when agents cannot workflow_dispatch.
-# Retry: pass GOOGLE_SERVICE_ACCOUNT_JSON raw into load_service_account_info (2026-12-11).
+# Retry: pass GOOGLE_SERVICE_ACCOUNT_JSON raw + probe_folder client_email (2026-12-11).
 on:
   workflow_dispatch:
   push:
