@@ -24,9 +24,10 @@ Featured/
   01_COSMAX/
   02_MO_RE/
   03_Belfry_Whiskey/
-  04_SKIN1004_Concert_poster/
+  04_SKIN1004_Magazine/
   05_NO力_STUDIO_Brand_Film/
   06_COMMONLABS/
+  07_SKIN1004_Concert_poster/
   …
   18_Cookie_Run_Pop-up/
   19_Yune/
