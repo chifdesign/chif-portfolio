@@ -16,7 +16,7 @@ Layout after run:
     01_COSMAX/
       F_01_01-01.mp4 …
     …
-    19_SKIN1004_Concert_poster/
+    19_Yune/
     20_SKIN1004/   (optional staging; hidden on site)
 
 (or the same under a leading img/ on Drive). Slot 20 optional. Idempotent.
@@ -47,22 +47,22 @@ FEATURED_PROJECT_FOLDERS: dict[int, str] = {
     1: "01_COSMAX",
     2: "02_MO_RE",
     3: "03_Belfry_Whiskey",
-    4: "04_NO力_STUDIO_Brand_Film",
-    5: "05_COMMONLABS",
-    6: "06_SKIN1004_Magazine",
-    7: "07_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP",
-    8: "08_NO力_STUDIO_Branding",
-    9: "09_The_Nostalgia_Hotel",
-    10: "10_alotof",
-    11: "11_aiedo",
-    12: "12_Sometimes_FUNNYTURE",
-    13: "13_Saahrang",
-    14: "14_Bar_IN_YEON",
-    15: "15_Round_and_Round_Vol.01",
-    16: "16_Dauspice",
-    17: "17_Cookie_Run_Pop-up",
-    18: "18_Yune",
-    19: "19_SKIN1004_Concert_poster",
+    4: "04_SKIN1004_Concert_poster",
+    5: "05_NO力_STUDIO_Brand_Film",
+    6: "06_COMMONLABS",
+    7: "07_SKIN1004_Magazine",
+    8: "08_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP",
+    9: "09_NO力_STUDIO_Branding",
+    10: "10_The_Nostalgia_Hotel",
+    11: "11_alotof",
+    12: "12_aiedo",
+    13: "13_Sometimes_FUNNYTURE",
+    14: "14_Saahrang",
+    15: "15_Bar_IN_YEON",
+    16: "16_Round_and_Round_Vol.01",
+    17: "17_Dauspice",
+    18: "18_Cookie_Run_Pop-up",
+    19: "19_Yune",
 }
 
 LEGACY_TOPS = {"Beauty", "F&B", "Ent", "LifeStyle"}

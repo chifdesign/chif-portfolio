@@ -24,10 +24,12 @@ Featured/
   01_COSMAX/
   02_MO_RE/
   03_Belfry_Whiskey/
-  04_NO力_STUDIO_Brand_Film/
+  04_SKIN1004_Concert_poster/
+  05_NO力_STUDIO_Brand_Film/
+  06_COMMONLABS/
   …
-  18_Yune/
-  19_SKIN1004_Concert_poster/
+  18_Cookie_Run_Pop-up/
+  19_Yune/
   20_…          ← optional holding folder (any name starting 20_; staging)
 ```
 
