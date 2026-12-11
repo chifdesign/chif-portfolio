@@ -19,6 +19,7 @@ import argparse
 import io
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -44,6 +45,19 @@ SHORTCUT_MIME = "application/vnd.google-apps.shortcut"
 GOOGLE_APP_PREFIX = "application/vnd.google-apps."
 
 MEDIA_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".webm", ".mov"}
+
+
+def normalize_repo_rel(rel: str) -> str:
+    """Map Drive-relative paths onto repo img/ layout.
+
+    Drive folder 'Web' often contains an 'img/' tree matching the site. Strip a
+    single leading img/ so files land at img/Beauty/... not img/img/Beauty/...
+    Does not reorganize category folders on Drive.
+    """
+    parts = [p for p in rel.replace("\\", "/").split("/") if p and p != "."]
+    if parts and parts[0].lower() == "img":
+        parts = parts[1:]
+    return "/".join(parts)
 
 
 def load_service_account_info(raw: str) -> dict:
@@ -171,13 +185,13 @@ def walk_drive(
         if not name or name.startswith("."):
             continue
         mime = item.get("mimeType") or ""
-        rel = f"{prefix}/{name}" if prefix else name
+        drive_rel = f"{prefix}/{name}" if prefix else name
         if len(stats["samples"]) < 20:
-            stats["samples"].append(f"{rel} ({mime})")
+            stats["samples"].append(f"{drive_rel} ({mime})")
 
         if mime == FOLDER_MIME:
             stats["folders"] += 1
-            found.extend(walk_drive(service, item["id"], rel, stats=stats))
+            found.extend(walk_drive(service, item["id"], drive_rel, stats=stats))
             continue
 
         if mime == SHORTCUT_MIME:
@@ -188,11 +202,11 @@ def walk_drive(
                 continue
             if target_mime == FOLDER_MIME:
                 stats["folders"] += 1
-                found.extend(walk_drive(service, target_id, rel, stats=stats))
+                found.extend(walk_drive(service, target_id, drive_rel, stats=stats))
                 continue
             if target_mime.startswith(GOOGLE_APP_PREFIX):
                 stats["skipped_native"] += 1
-                print(f"skip google-native shortcut: {rel}", file=sys.stderr)
+                print(f"skip google-native shortcut: {drive_rel}", file=sys.stderr)
                 continue
             meta = (
                 service.files()
@@ -203,15 +217,21 @@ def walk_drive(
                 )
                 .execute()
             )
-            found.append((rel, meta))
+            repo_rel = normalize_repo_rel(drive_rel)
+            if not repo_rel:
+                continue
+            found.append((repo_rel, meta))
             continue
 
         if mime.startswith(GOOGLE_APP_PREFIX):
             stats["skipped_native"] += 1
-            print(f"skip google-native file: {rel}", file=sys.stderr)
+            print(f"skip google-native file: {drive_rel}", file=sys.stderr)
             continue
 
-        found.append((rel, item))
+        repo_rel = normalize_repo_rel(drive_rel)
+        if not repo_rel:
+            continue
+        found.append((repo_rel, item))
     return found
 
 
@@ -322,6 +342,15 @@ def sync(
     pruned: list[str] = []
     if prune:
         pruned = prune_missing(img_dir, remote_paths, dry_run=dry_run)
+
+    # Remove mistaken nested img/img from earlier syncs that kept Drive's img/ prefix.
+    nested_img = img_dir / "img"
+    if nested_img.is_dir():
+        if dry_run:
+            print(f"would remove nested {nested_img.relative_to(img_dir.parent)}")
+        else:
+            shutil.rmtree(nested_img)
+            print(f"removed nested {nested_img.relative_to(img_dir.parent)}")
 
     # Always rebuild catalog from local category folders after a real sync.
     sys.path.insert(0, str(Path(__file__).resolve().parent))
