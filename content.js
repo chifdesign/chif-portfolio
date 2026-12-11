@@ -152,9 +152,10 @@ window.SITE = {
      sec    : 'consulting' | 'strategy' | 'design'  (어느 섹션에 보일지)
      tag    : design 섹션 필터 이름 (예: 'Branding', 'Poster')
      featured : Work에만. 'Beauty', 'F&B', 'Ent.', 'LifeStyle' 중 하나. 적으면 Featured 목록에 들어갑니다. 비우면 Featured에는 나오지 않습니다.
-                폴더로도 넣을 수 있습니다. img/Ent/06 은 6번 작업(Work 슬롯)을 Ent. 라벨로 붙입니다. 한 프로젝트는 01-01부터 01-10까지 10장입니다. 01.jpg, 01-1.jpg 도 첫 장으로 읽습니다. 없는 번호는 건너뛰고 페이지에 빈 칸을 만들지 않습니다.
-                Featured 표시 순서: 파일명 앞에 F_NN 을 붙이면 NN 순으로 정렬됩니다. 예) Beauty/F_01_06-thumb.jpg · F_01-06-01.jpg · F_03.06-main.mp4
-                F_ 가 없으면 예전처럼 Work(design) 슬롯 번호 순입니다. 장르 폴더(Beauty/F&B/Ent/LifeStyle)는 그대로 보관·라벨용입니다.
+                Drive/img 미디어는 Featured/NN_ProjectName/ 아래(권장). 예) Featured/01_COSMAX/F_01_01-thumb.jpg. 예전 장르 폴더(Beauty/F&B/Ent/LifeStyle)도 아직 읽습니다.
+                한 프로젝트는 01-01부터 01-10까지 10장입니다. 01.jpg, 01-1.jpg 도 첫 장으로 읽습니다. 없는 번호는 건너뛰고 페이지에 빈 칸을 만들지 않습니다.
+                Featured 표시 순서: 파일명 앞에 F_NN 을 붙이면 NN 순으로 정렬됩니다. 예) Featured/01_COSMAX/F_01_01-thumb.jpg · F_01-06-01.jpg
+                F_ 가 없으면 프로젝트 폴더 번호(NN_) 또는 Work 슬롯 번호 순입니다. 장르 라벨은 works[].featured 필드입니다.
                 Work 썸네일은 01-thumb.jpg 입니다. 프로젝트 페이지에는 들어가지 않습니다. 썸네일과 -main 이 같이 있으면 Work 목록은 썸네일을 보여주고, 마우스를 올리면 -main 을 재생합니다.
                 메인 영상은 파일명에 -main 이 들어갑니다. 01-03-main.mp4 는 프로젝트 페이지의 3번이자, Work 호버와 Featured에서 재생되는 영상입니다. Featured는 썸네일을 쓰지 않고 -main 을 재생합니다. 01-main.mp4 만 있으면 호버 영상이고 페이지에는 나오지 않습니다.
                 프로젝트 페이지에는 01-01부터 01-10만 나옵니다. 예전 이미지 목록은 폴더 파일이 있으면 섞이지 않습니다. 공개 사이트는 img/catalog.json 목록만 읽고, 없는 파일을 하나씩 확인하지 않습니다.
@@ -232,8 +233,32 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const mobile=()=>innerWidth<=820, pad=n=>String(n).padStart(2,'0');
 const bySec=k=>WORKS.filter(w=>w.sec===k);
 const FILE_CATS=[['Beauty','Beauty'],['F&B','F&B'],['Ent','Ent.'],['LifeStyle','LifeStyle']];
+/** Drive/img project folders under Featured/ (slot → folder name). Slot 18 empty — omitted. */
+const FEATURED_PROJECT_FOLDERS={
+  1:'01_COSMAX',
+  2:'02_SKIN1004_Concert_poster',
+  3:'03_NO力_STUDIO_Brand_Film',
+  4:'04_COMMONLABS',
+  5:'05_SKIN1004_Magazine',
+  6:'06_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP',
+  7:'07_NO力_STUDIO_Branding',
+  8:'08_The_Nostalgia_Hotel',
+  9:'09_alotof',
+  10:'10_aiedo',
+  11:'11_Sometimes_FUNNYTURE',
+  12:'12_Saahrang',
+  13:'13_Bar_IN_YEON',
+  14:'14_Round_and_Round_Vol.01',
+  15:'15_Dauspice',
+  16:'16_Cookie_Run_Pop-up',
+  17:'17_Yune',
+  19:'19_Belfry_Whiskey',
+  20:'20_MO_RE'
+};
 function categoryFromImage(name){
-  const folder=String(name||'').replace(/\\/g,'/').split('/')[0].toLowerCase();
+  const parts=String(name||'').replace(/\\/g,'/').split('/').filter(Boolean);
+  const folder=(parts[0]||'').toLowerCase();
+  if(folder==='featured')return '';
   if(folder==='beauty')return 'Beauty';
   if(folder==='f&b'||folder==='fnb')return 'F&B';
   if(folder==='ent'||folder==='ent.')return 'Ent.';
@@ -248,6 +273,10 @@ function featuredGroup(w){
   if(v==='f&b'||v==='fnb')return 'F&B';
   if(v==='ent'||v==='entertainment')return 'Ent.';
   if(v==='lifestyle')return 'LifeStyle';
+  if(v==='featured')return 'Featured';
+  if(w&&w.featuredOrder!=null)return String(w.featured||'Featured')||'Featured';
+  const img0=String(w&&w.imgs&&w.imgs[0]||w&&w.thumb||'');
+  if(/^featured\//i.test(img0.replace(/^img\//i,'')))return String(w.featured||'Featured')||'Featured';
   return '';
 }
 function workHasMedia(w){
@@ -309,6 +338,10 @@ function classifyMediaBody(body){
 }
 const MEDIA_FILE_EXTS=new Set(['jpg','jpeg','png','webp','gif','mp4','webm','mov']);
 const IMAGE_FILE_EXTS=new Set(['jpg','jpeg','png','webp','gif']);
+function slotFromProjectFolder(folderName){
+  const m=String(folderName||'').match(/^(\d{1,2})(?:_|-|$)/);
+  return m?Number(m[1]):null;
+}
 function indexCatalogBySlot(catalogList){
   const folderMap=new Map(FILE_CATS.map(([prefix])=>[prefix.toLowerCase(),prefix]));
   const buckets=new Map();
@@ -317,36 +350,38 @@ function indexCatalogBySlot(catalogList){
     if(!buckets.has(key)) buckets.set(key,{prefix,slot,featuredOrder:null,thumbStem:'',mainStem:'',frames:new Map()});
     return buckets.get(key);
   };
-  for(const rel of catalogList){
-    const norm=String(rel||'').replace(/^img\//i,'').replace(/\\/g,'/');
-    const slash=norm.indexOf('/');
-    if(slash<0) continue;
-    const prefix=folderMap.get(norm.slice(0,slash).toLowerCase());
-    if(!prefix) continue;
-    const file=norm.slice(slash+1);
+  const ingest=(prefix, dirPrefix, file)=>{
     const dot=file.lastIndexOf('.');
-    if(dot<0) continue;
+    if(dot<0) return;
     const ext=file.slice(dot+1).toLowerCase();
-    if(!MEDIA_FILE_EXTS.has(ext)) continue;
+    if(!MEDIA_FILE_EXTS.has(ext)) return;
     const name=file.slice(0,dot);
     const {order,rest}=stripFeaturedOrderPrefix(name);
-    const slot=slotFromMediaRest(rest, order);
-    if(!slot) continue;
+    let slot=slotFromMediaRest(rest, order);
+    if(!slot&&dirPrefix){
+      const parts=String(dirPrefix).split('/').filter(Boolean);
+      for(const part of parts){
+        const fromFolder=slotFromProjectFolder(part);
+        if(fromFolder){slot=fromFolder;break;}
+      }
+    }
+    if(!slot) return;
     const body=normalizeMediaBody(rest, slot);
     const kind=classifyMediaBody(body);
-    if(!kind) continue;
+    if(!kind) return;
     const bucket=ensure(prefix,slot);
     if(order!=null) bucket.featuredOrder=order;
-    const stem=`${prefix}/${name}`;
+    else if(bucket.featuredOrder==null) bucket.featuredOrder=slot;
+    const stem=dirPrefix?`${dirPrefix}/${name}`:`${prefix}/${name}`;
     const isImage=IMAGE_FILE_EXTS.has(ext);
     const isVideo=!isImage;
     if(kind.kind==='thumb'){
       if(isImage) bucket.thumbStem=stem;
-      continue;
+      return;
     }
     if(kind.kind==='main'){
       if(isVideo) bucket.mainStem=stem;
-      continue;
+      return;
     }
     const frame=bucket.frames.get(kind.frame)||{stem:'',jpg:false,mp4:false};
     frame.stem=stem;
@@ -354,6 +389,26 @@ function indexCatalogBySlot(catalogList){
     if(isVideo) frame.mp4=true;
     if(kind.main&&isVideo) bucket.mainStem=bucket.mainStem||stem;
     bucket.frames.set(kind.frame, frame);
+  };
+  for(const rel of catalogList){
+    const norm=String(rel||'').replace(/^img\//i,'').replace(/\\/g,'/');
+    const parts=norm.split('/').filter(Boolean);
+    if(parts.length<2) continue;
+    const top=parts[0];
+    const topKey=top.toLowerCase();
+    if(topKey==='featured'){
+      // Featured/NN_Project/file  or Featured/file (flat fallback)
+      const file=parts[parts.length-1];
+      const dirPrefix=parts.slice(0,-1).join('/');
+      ingest('Featured', dirPrefix, file);
+      continue;
+    }
+    const prefix=folderMap.get(topKey);
+    if(!prefix) continue;
+    // Legacy genre folders: Beauty/file (and nested if any)
+    const file=parts[parts.length-1];
+    const dirPrefix=parts.slice(0,-1).join('/');
+    ingest(prefix, dirPrefix, file);
   }
   return buckets;
 }
@@ -370,7 +425,9 @@ function applyBucketToWork(target, bucket, label){
   const firstVideo=items.find(item=>item.type==='video');
   const mainVideo=bucket.mainStem?`${bucket.mainStem}.mp4`:(markedMain?`${markedMain.stem}.mp4`:(firstVideo?firstVideo.src:''));
   if(items.length||thumb||mainVideo){
-    target.featured=label;
+    // Featured/ project tree is storage only — keep genre from works[].featured.
+    if(label&&label!=='Featured') target.featured=label;
+    else if(!String(target.featured||'').trim()) target.featured=label||'Featured';
     target.mediaOrder=items;
     target.imgs=items.filter(item=>item.type==='image').map(item=>item.src);
     target.clips=items.filter(item=>item.type==='video').map(item=>item.src);
@@ -408,40 +465,49 @@ function discoverFileWorks(){
 
     if(catalog&&catalogList.length){
       const buckets=indexCatalogBySlot(catalogList);
-      const seen=new Set();
-      for(const [prefix] of FILE_CATS){
-        for(let n=1;n<=80;n++){
-          const key=`${prefix}::${n}`;
-          const bucket=buckets.get(key);
-          if(!bucket){
-            if(n>=hosts.length) break;
-            continue;
-          }
-          seen.add(key);
-          const label=labelOf(prefix);
-          const num=String(n).padStart(2,'0');
-          const host=hosts[n-1];
-          if(host){
-            applyBucketToWork(host, bucket, label);
-            continue;
-          }
-          const {items, thumb, mainVideo}=applyBucketToWork({featured:label}, bucket, label);
-          if(!items.length||used.has(String(items[0].src||'').replace(/\.mp4$/,''))) continue;
-          const imgs=items.filter(item=>item.type==='image').map(item=>item.src);
-          const videos=items.filter(item=>item.type==='video');
-          found.push({id:`file-${prefix}-${num}`.replace(/&/g,''),sec:'design',featured:label,featuredOrder:bucket.featuredOrder!=null?bucket.featuredOrder:undefined,title:`${label} ${num}`,sub:'',client:'',year:'',imgs,clips:videos.slice(1).map(item=>item.src),video:videos[0]?videos[0].src:'',poster:videos[0]?videos[0].poster:'',thumb,mainVideo,desc:[],meta:{}});
+      const pickForSlot=n=>{
+        const featured=buckets.get(`Featured::${n}`);
+        if(featured) return {bucket:featured,label:'Featured'};
+        for(const [prefix] of FILE_CATS){
+          const legacy=buckets.get(`${prefix}::${n}`);
+          if(legacy) return {bucket:legacy,label:labelOf(prefix)};
         }
+        return null;
+      };
+      const seen=new Set();
+      for(let n=1;n<=80;n++){
+        const hit=pickForSlot(n);
+        if(!hit){
+          if(n>=hosts.length) break;
+          continue;
+        }
+        seen.add(`${hit.bucket.prefix}::${n}`);
+        const {bucket,label}=hit;
+        const num=String(n).padStart(2,'0');
+        const host=hosts[n-1];
+        if(host){
+          applyBucketToWork(host, bucket, label);
+          continue;
+        }
+        const seed={featured:label==='Featured'?'Featured':label};
+        const {items, thumb, mainVideo}=applyBucketToWork(seed, bucket, label);
+        if(!items.length||used.has(String(items[0].src||'').replace(/\.mp4$/,''))) continue;
+        const imgs=items.filter(item=>item.type==='image').map(item=>item.src);
+        const videos=items.filter(item=>item.type==='video');
+        found.push({id:`file-${bucket.prefix}-${num}`.replace(/&/g,''),sec:'design',featured:seed.featured,featuredOrder:bucket.featuredOrder!=null?bucket.featuredOrder:undefined,title:`${label} ${num}`,sub:'',client:'',year:'',imgs,clips:videos.slice(1).map(item=>item.src),video:videos[0]?videos[0].src:'',poster:videos[0]?videos[0].poster:'',thumb,mainVideo,desc:[],meta:{}});
       }
       for(const [key,bucket] of buckets){
         if(seen.has(key)) continue;
-        const label=labelOf(bucket.prefix);
+        if(pickForSlot(bucket.slot)) continue; // already applied preferred source for this slot
+        const label=bucket.prefix==='Featured'?'Featured':labelOf(bucket.prefix);
         const num=String(bucket.slot).padStart(2,'0');
         const host=hosts[bucket.slot-1];
         if(host){
           applyBucketToWork(host, bucket, label);
           continue;
         }
-        const {items, thumb, mainVideo}=applyBucketToWork({featured:label}, bucket, label);
+        const seed={featured:label};
+        const {items, thumb, mainVideo}=applyBucketToWork(seed, bucket, label);
         if(!items.length||used.has(String(items[0].src||'').replace(/\.mp4$/,''))) continue;
         const imgs=items.filter(item=>item.type==='image').map(item=>item.src);
         const videos=items.filter(item=>item.type==='video');
@@ -461,57 +527,86 @@ function discoverFileWorks(){
       }
       return null;
     };
+    const probePrefix=async(prefix,label,n,opts={})=>{
+      const num=String(n).padStart(2,'0');
+      const fPrefix=`F_${num}_`;
+      const stemBases=base=>[
+        `${prefix}/${fPrefix}${base}`,
+        `${prefix}/${base}`
+      ];
+      const thumbCandidates=stemBases(`${num}-thumb`);
+      const mainCandidates=stemBases(`${num}-main`);
+      const [slots,thumbHit,explicitMain]=await Promise.all([
+        Promise.all(Array.from({length:10},(_,i)=>{
+          const k=i+1;
+          const part=String(k).padStart(2,'0');
+          const bases=k===1
+            ?[`${num}`,`${num}-1`,`${num}-01`,`${num}-1-main`,`${num}-01-main`]
+            :[`${num}-${k}`,`${num}-${part}`,`${num}-${k}-main`,`${num}-${part}-main`];
+          const candidates=bases.flatMap(stemBases);
+          return findSlot(candidates);
+        })),
+        (async()=>{
+          for(const stem of thumbCandidates){
+            if(await fileExists(`img/${stem}.jpg`,catalog)) return stem;
+          }
+          return '';
+        })(),
+        (async()=>{
+          for(const stem of mainCandidates){
+            if(await fileExists(`img/${stem}.mp4`,catalog)) return stem;
+          }
+          return '';
+        })()
+      ]);
+      const items=[];
+      slots.forEach(slotHit=>{
+        if(!slotHit)return;
+        if(slotHit.mp4)items.push({type:'video',src:`${slotHit.stem}.mp4`,poster:slotHit.jpg?`${slotHit.stem}.jpg`:''});
+        else items.push({type:'image',src:slotHit.stem});
+      });
+      const thumb=thumbHit?`${thumbHit}.jpg`:'';
+      const markedMain=slots.find(slotHit=>slotHit&&slotHit.mp4&&slotHit.stem.endsWith('-main'));
+      const firstVideo=items.find(item=>item.type==='video');
+      const mainVideo=explicitMain?`${explicitMain}.mp4`:(markedMain?`${markedMain.stem}.mp4`:(firstVideo?firstVideo.src:''));
+      if(!items.length&&!thumb&&!mainVideo) return false;
+      const host=hosts[n-1];
+      if(host){
+        if(items.length||thumb||mainVideo){
+          if(label&&label!=='Featured') host.featured=label;
+          else if(!String(host.featured||'').trim()) host.featured=label||'Featured';
+          host.mediaOrder=items;
+          host.imgs=items.filter(item=>item.type==='image').map(item=>item.src);
+          host.clips=items.filter(item=>item.type==='video').map(item=>item.src);
+          host.video='';
+        }
+        if(thumb) host.thumb=thumb;
+        else delete host.thumb;
+        if(mainVideo) host.mainVideo=mainVideo;
+        else delete host.mainVideo;
+        host.featuredOrder=opts.featuredOrder!=null?opts.featuredOrder:n;
+        return true;
+      }
+      if(!items.length||used.has(items[0].src.replace(/\.mp4$/,''))) return true;
+      const imgs=items.filter(item=>item.type==='image').map(item=>item.src);
+      const videos=items.filter(item=>item.type==='video');
+      found.push({id:`file-${prefix}-${num}`.replace(/&/g,''),sec:'design',featured:label==='Featured'?'Featured':label,featuredOrder:n,title:`${label} ${num}`,sub:'',client:'',year:'',imgs,clips:videos.slice(1).map(item=>item.src),video:videos[0]?videos[0].src:'',poster:videos[0]?videos[0].poster:'',thumb,mainVideo,desc:[],meta:{}});
+      return true;
+    };
+    const filled=new Set();
+    for(const [nRaw,folder] of Object.entries(FEATURED_PROJECT_FOLDERS)){
+      const n=Number(nRaw);
+      if(await probePrefix(`Featured/${folder}`,'Featured',n,{featuredOrder:n})) filled.add(n);
+    }
     for(const [prefix,label] of FILE_CATS){
       for(let n=1;n<=80;n++){
-        const num=String(n).padStart(2,'0');
-        const thumbStem=`${prefix}/${num}-thumb`;
-        const mainStem=`${prefix}/${num}-main`;
-        const [slots,thumbOk,explicitMain]=await Promise.all([
-          Promise.all(Array.from({length:10},(_,i)=>{
-            const k=i+1;
-            const part=String(k).padStart(2,'0');
-            const candidates=k===1
-              ?[`${prefix}/${num}`,`${prefix}/${num}-1`,`${prefix}/${num}-01`,`${prefix}/${num}-1-main`,`${prefix}/${num}-01-main`]
-              :[`${prefix}/${num}-${k}`,`${prefix}/${num}-${part}`,`${prefix}/${num}-${k}-main`,`${prefix}/${num}-${part}-main`];
-            return findSlot(candidates);
-          })),
-          fileExists(`img/${thumbStem}.jpg`,catalog),
-          fileExists(`img/${mainStem}.mp4`,catalog)
-        ]);
-        const items=[];
-        slots.forEach(slotHit=>{
-          if(!slotHit)return;
-          if(slotHit.mp4)items.push({type:'video',src:`${slotHit.stem}.mp4`,poster:slotHit.jpg?`${slotHit.stem}.jpg`:''});
-          else items.push({type:'image',src:slotHit.stem});
-        });
-        const thumb=thumbOk?`${thumbStem}.jpg`:'';
-        const markedMain=slots.find(slotHit=>slotHit&&slotHit.mp4&&slotHit.stem.endsWith('-main'));
-        const firstVideo=items.find(item=>item.type==='video');
-        const mainVideo=explicitMain?`${mainStem}.mp4`:(markedMain?`${markedMain.stem}.mp4`:(firstVideo?firstVideo.src:''));
-        if(!items.length&&!thumb&&!mainVideo){
+        if(filled.has(n)) continue;
+        const ok=await probePrefix(prefix,label,n);
+        if(!ok){
           if(n>=hosts.length)break;
           continue;
         }
-        const host=hosts[n-1];
-        if(host){
-          if(items.length||thumb||mainVideo){
-            host.featured=label;
-            host.mediaOrder=items;
-            host.imgs=items.filter(item=>item.type==='image').map(item=>item.src);
-            host.clips=items.filter(item=>item.type==='video').map(item=>item.src);
-            host.video='';
-          }
-          if(thumb) host.thumb=thumb;
-          else delete host.thumb;
-          if(mainVideo) host.mainVideo=mainVideo;
-          else delete host.mainVideo;
-          delete host.featuredOrder;
-          continue;
-        }
-        if(!items.length||used.has(items[0].src.replace(/\.mp4$/,'')))continue;
-        const imgs=items.filter(item=>item.type==='image').map(item=>item.src);
-        const videos=items.filter(item=>item.type==='video');
-        found.push({id:`file-${prefix}-${num}`.replace(/&/g,''),sec:'design',featured:label,title:`${label} ${num}`,sub:'',client:'',year:'',imgs,clips:videos.slice(1).map(item=>item.src),video:videos[0]?videos[0].src:'',poster:videos[0]?videos[0].poster:'',thumb,mainVideo,desc:[],meta:{}});
+        filled.add(n);
       }
     }
     return found;

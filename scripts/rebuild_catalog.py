@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Rebuild img/catalog.json from category media folders.
+"""Rebuild img/catalog.json from Featured + legacy category media folders.
 
 The live site loads this list in content.js discoverFileWorks() instead of
 probing files one-by-one. Keep the JSON as a sorted array of paths relative to
-img/ (e.g. "Beauty/01-thumb.jpg" or "Beauty/F_01_06-thumb.jpg").
+img/ (e.g. "Featured/01_COSMAX/F_01_01-thumb.jpg" or legacy
+"Beauty/F_01_01-thumb.jpg").
 
-Optional Featured order prefix F_NN / F_NN_ / F_NN- / F_NN. is preserved as-is
-in the path; content.js sorts the Featured list from that number. Catalog rebuild
-does not rewrite filenames — rename on Drive (or locally), then rebuild/sync.
+Preferred Drive layout: Featured/NN_ProjectName/… with optional F_NN_ filename
+prefixes. Legacy Beauty / F&B / Ent / LifeStyle trees are still indexed during
+transition. Catalog rebuild does not rewrite filenames — reorganize/rename on
+Drive (or locally), then rebuild/sync.
 """
 
 from __future__ import annotations
@@ -23,8 +25,8 @@ IMG_DIR = REPO_ROOT / "img"
 CATALOG_PATH = IMG_DIR / "catalog.json"
 CONTENT_JS = REPO_ROOT / "content.js"
 
-# Folders content.js FILE_CATS discovers for Work / Featured media.
-CATEGORY_FOLDERS = ("Beauty", "F&B", "Ent", "LifeStyle")
+# Featured project tree first; legacy genre folders still discovered.
+CATEGORY_FOLDERS = ("Featured", "Beauty", "F&B", "Ent", "LifeStyle")
 MEDIA_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".webm", ".mov"}
 
 

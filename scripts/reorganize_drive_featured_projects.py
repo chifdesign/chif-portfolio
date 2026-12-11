@@ -1,0 +1,333 @@
+#!/usr/bin/env python3
+"""Move Drive media into Featured/NN_ProjectName folders (keep F_NN_ basenames).
+
+Auth: GOOGLE_SERVICE_ACCOUNT_JSON (same secret as sync). Needs 편집자 (Editor)
+on folder 1mv1KxNlBE6I7Pgg8vUpI5Uqb82LWniRT — Viewer cannot create folders or
+move files.
+
+Environment:
+  GOOGLE_SERVICE_ACCOUNT_JSON  Full JSON key string, or path to a .json key file
+  DRIVE_FOLDER_ID              Drive folder id (default: configured below)
+
+Layout after run:
+  Featured/
+    01_COSMAX/
+      F_01_01-01.mp4 …
+    02_SKIN1004_Concert_poster/
+    …
+    20_MO_RE/
+  (legacy Beauty / F&B / Ent / LifeStyle left empty or untouched leftovers)
+
+Slot 18 is empty on Featured — no folder created. Idempotent: files already
+under the correct Featured/NN_* folder are skipped.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from sync_drive_images import (  # noqa: E402
+    DEFAULT_FOLDER_ID,
+    FOLDER_MIME,
+    MEDIA_SUFFIXES,
+    list_children,
+    load_service_account_info,
+    probe_folder,
+)
+
+RENAME_SCOPES = ["https://www.googleapis.com/auth/drive"]
+
+# Slot → Drive-safe project folder basename (NN_Title). Slot 18 omitted.
+FEATURED_PROJECT_FOLDERS: dict[int, str] = {
+    1: "01_COSMAX",
+    2: "02_SKIN1004_Concert_poster",
+    3: "03_NO力_STUDIO_Brand_Film",
+    4: "04_COMMONLABS",
+    5: "05_SKIN1004_Magazine",
+    6: "06_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP",
+    7: "07_NO力_STUDIO_Branding",
+    8: "08_The_Nostalgia_Hotel",
+    9: "09_alotof",
+    10: "10_aiedo",
+    11: "11_Sometimes_FUNNYTURE",
+    12: "12_Saahrang",
+    13: "13_Bar_IN_YEON",
+    14: "14_Round_and_Round_Vol.01",
+    15: "15_Dauspice",
+    16: "16_Cookie_Run_Pop-up",
+    17: "17_Yune",
+    19: "19_Belfry_Whiskey",
+    20: "20_MO_RE",
+}
+
+LEGACY_TOPS = {"Beauty", "F&B", "Ent", "LifeStyle"}
+ALREADY_F = re.compile(r"^F_(\d+)(?:_|-|\.)?", re.IGNORECASE)
+SLOT_BASENAME = re.compile(
+    r"^(?P<slot>\d{1,2})(?=$|[-_. ]|thumb|main)",
+    re.IGNORECASE,
+)
+def build_drive_service_write(credentials_info: dict):
+    try:
+        from google.oauth2 import service_account
+        from googleapiclient.discovery import build
+    except ImportError as exc:  # pragma: no cover
+        raise SystemExit(
+            "Missing Drive API deps. Install with:\n"
+            "  pip install -r scripts/requirements-drive-sync.txt"
+        ) from exc
+
+    creds = service_account.Credentials.from_service_account_info(
+        credentials_info, scopes=RENAME_SCOPES
+    )
+    return build("drive", "v3", credentials=creds, cache_discovery=False)
+
+
+def log_folder_capabilities(meta: dict) -> None:
+    caps = meta.get("capabilities") or {}
+    print(
+        "folder capabilities:"
+        f" canEdit={caps.get('canEdit')!r}"
+        f" canRename={caps.get('canRename')!r}"
+        f" canAddChildren={caps.get('canAddChildren')!r}"
+        f" canShare={caps.get('canShare')!r}"
+    )
+
+
+def print_viewer_blocker(client_email: str) -> None:
+    print(
+        "PERMISSION BLOCKER: service account cannot create folders / move files "
+        "(Viewer-only or 403).\n"
+        f"Raise share role to 편집자 for {client_email}.\n"
+        "Exact Korean Drive UI steps:\n"
+        "1. Open folder https://drive.google.com/drive/folders/1mv1KxNlBE6I7Pgg8vUpI5Uqb82LWniRT\n"
+        "2. Click 공유 (or 액세스 관리).\n"
+        f"3. Find {client_email} (add via 사용자 및 그룹 추가 if missing).\n"
+        "4. Change role from 뷰어 → 편집자.\n"
+        "5. 보내기 / 완료, wait ~1 minute, re-run this workflow.",
+        file=sys.stderr,
+    )
+
+
+def slot_from_basename(basename: str) -> int | None:
+    stem = os.path.splitext(basename)[0]
+    m = ALREADY_F.match(stem)
+    if m:
+        return int(m.group(1))
+    m = SLOT_BASENAME.match(stem)
+    if m:
+        return int(m.group("slot"))
+    return None
+
+
+def walk_tree(service, folder_id: str, prefix: str = "") -> tuple[dict[str, str], list[tuple[str, str, dict]]]:
+    """Return (folder_path→id, [(rel_path, parent_id, file_meta), ...])."""
+    folders: dict[str, str] = {prefix: folder_id} if prefix else {"": folder_id}
+    files: list[tuple[str, str, dict]] = []
+
+    def walk(fid: str, pref: str) -> None:
+        for item in list_children(service, fid):
+            name = item.get("name") or ""
+            if not name or name.startswith("."):
+                continue
+            mime = item.get("mimeType") or ""
+            rel = f"{pref}/{name}" if pref else name
+            if mime == FOLDER_MIME:
+                folders[rel] = item["id"]
+                walk(item["id"], rel)
+                continue
+            suffix = Path(name).suffix.lower()
+            if suffix not in MEDIA_SUFFIXES:
+                continue
+            files.append((rel, fid, item))
+
+    walk(folder_id, prefix)
+    return folders, files
+
+
+def ensure_folder(service, parent_id: str, name: str, *, dry_run: bool) -> str | None:
+    """Return folder id for parent/name, creating if needed."""
+    for item in list_children(service, parent_id):
+        if (item.get("mimeType") == FOLDER_MIME) and item.get("name") == name:
+            return item["id"]
+    if dry_run:
+        print(f"would create folder {name!r} under {parent_id}")
+        return None
+    created = (
+        service.files()
+        .create(
+            body={"name": name, "mimeType": FOLDER_MIME, "parents": [parent_id]},
+            fields="id, name",
+            supportsAllDrives=True,
+        )
+        .execute()
+    )
+    print(f"created folder {name!r} id={created['id']}")
+    return created["id"]
+
+
+def move_file(service, file_id: str, *, add_parent: str, remove_parent: str) -> None:
+    service.files().update(
+        fileId=file_id,
+        addParents=add_parent,
+        removeParents=remove_parent,
+        fields="id, parents",
+        supportsAllDrives=True,
+    ).execute()
+
+
+def reorganize(*, folder_id: str, credentials_info: dict, dry_run: bool) -> int:
+    try:
+        from googleapiclient.errors import HttpError
+    except ImportError:  # pragma: no cover
+        HttpError = Exception  # type: ignore
+
+    client_email = str(credentials_info.get("client_email") or "")
+    service = build_drive_service_write(credentials_info)
+    meta = probe_folder(service, folder_id, client_email)
+    log_folder_capabilities(meta)
+
+    folders, files = walk_tree(service, folder_id)
+    print(f"walk folders={len(folders)} media_files={len(files)}")
+
+    # Resolve / create Featured + project folders.
+    try:
+        featured_id = folders.get("Featured")
+        if not featured_id:
+            featured_id = ensure_folder(service, folder_id, "Featured", dry_run=dry_run)
+            if featured_id:
+                folders["Featured"] = featured_id
+        project_ids: dict[int, str] = {}
+        for slot, name in FEATURED_PROJECT_FOLDERS.items():
+            path = f"Featured/{name}"
+            existing = folders.get(path)
+            if existing:
+                project_ids[slot] = existing
+                continue
+            if not featured_id and dry_run:
+                print(f"would create Featured/{name}")
+                continue
+            if not featured_id:
+                print("ERROR: Featured folder missing and could not be created", file=sys.stderr)
+                return 2
+            pid = ensure_folder(service, featured_id, name, dry_run=dry_run)
+            if pid:
+                folders[path] = pid
+                project_ids[slot] = pid
+    except HttpError as exc:
+        status = getattr(exc, "status_code", None) or getattr(
+            getattr(exc, "resp", None), "status", "?"
+        )
+        print(f"ERROR creating folders: HTTP {status} {exc}", file=sys.stderr)
+        if str(status) in {"403", "401"} or "insufficientPermissions" in str(exc):
+            print_viewer_blocker(client_email)
+            return 4
+        return 2
+
+    planned: list[tuple[str, str, int, dict, str]] = []
+    already = 0
+    skipped = 0
+    for rel, parent_id, item in files:
+        parts = [p for p in rel.split("/") if p]
+        if not parts:
+            continue
+        basename = parts[-1]
+        slot = slot_from_basename(basename)
+        if slot is None:
+            skipped += 1
+            continue
+        if slot not in FEATURED_PROJECT_FOLDERS:
+            skipped += 1
+            continue
+        target_folder = FEATURED_PROJECT_FOLDERS[slot]
+        target_rel = f"Featured/{target_folder}/{basename}"
+        # Already in the right project folder?
+        if len(parts) >= 3 and parts[0] == "Featured" and parts[1] == target_folder:
+            already += 1
+            continue
+        # Only move from legacy genre tops or misplaced Featured children.
+        top = parts[0]
+        if top not in LEGACY_TOPS and top != "Featured":
+            skipped += 1
+            continue
+        planned.append((rel, target_rel, slot, item, parent_id))
+
+    print(
+        f"move candidates={len(planned)} already_placed={already} skipped={skipped} "
+        f"project_folders_ready={len(project_ids)}"
+    )
+    for old_rel, new_rel, _, _, _ in planned:
+        print(f"  {old_rel} → {new_rel}")
+
+    if dry_run:
+        print("dry-run: no Drive moves applied")
+        return 0
+
+    if not planned:
+        print("nothing to move")
+        return 0
+
+    moved = 0
+    permission_fail = False
+    for old_rel, new_rel, slot, item, parent_id in planned:
+        dest_id = project_ids.get(slot)
+        file_id = item.get("id")
+        if not dest_id or not file_id:
+            print(f"skip missing dest/id: {old_rel}", file=sys.stderr)
+            continue
+        if parent_id == dest_id:
+            already += 1
+            continue
+        try:
+            move_file(service, file_id, add_parent=dest_id, remove_parent=parent_id)
+            print(f"moved {old_rel} → {new_rel}")
+            moved += 1
+        except HttpError as exc:
+            status = getattr(exc, "status_code", None) or getattr(
+                getattr(exc, "resp", None), "status", "?"
+            )
+            status_s = str(status)
+            print(f"ERROR move {old_rel}: HTTP {status_s} {exc}", file=sys.stderr)
+            if status_s in {"403", "401"} or "insufficientPermissions" in str(exc):
+                permission_fail = True
+                break
+            return 2
+
+    if permission_fail:
+        print_viewer_blocker(client_email)
+        return 4
+
+    print(f"done moved={moved}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="List planned folder creates / moves without writing",
+    )
+    parser.add_argument(
+        "--folder-id",
+        default=os.environ.get("DRIVE_FOLDER_ID") or DEFAULT_FOLDER_ID,
+        help="Drive folder id (default env DRIVE_FOLDER_ID or built-in)",
+    )
+    args = parser.parse_args(argv)
+    raw = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON") or ""
+    info = load_service_account_info(raw)
+    return reorganize(
+        folder_id=args.folder_id,
+        credentials_info=info,
+        dry_run=args.dry_run,
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+# Trigger: Featured project folder reorganization.

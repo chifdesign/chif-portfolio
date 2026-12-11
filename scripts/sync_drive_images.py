@@ -9,12 +9,12 @@ Environment:
   DRIVE_FOLDER_ID              Drive folder id (default: configured below)
 
 This script mirrors files under the Drive folder into img/, preserving relative
-paths (Beauty/…, F&B/…, Ent/…, LifeStyle/…, and any root-level media that
-matches the site layout). It then rebuilds img/catalog.json.
+paths (Featured/NN_Project/… preferred; legacy Beauty/…, F&B/…, Ent/…,
+LifeStyle/… still mirrored). It then rebuilds img/catalog.json.
 
 Featured list order can be set on Drive by renaming files with an F_NN prefix
-(e.g. Beauty/F_01_06-thumb.jpg). Sync keeps those names; content.js reads order
-from catalog paths after rebuild. See docs/drive-image-sync.md.
+(e.g. Featured/01_COSMAX/F_01_01-thumb.jpg). Sync keeps those names; content.js
+reads order from catalog paths after rebuild. See docs/drive-image-sync.md.
 """
 
 from __future__ import annotations
@@ -42,7 +42,7 @@ PROTECTED_RELATIVE = {
 }
 
 # Folders that Drive is allowed to prune against (missing remote → delete local).
-PRUNE_ROOTS = ("Beauty", "F&B", "Ent", "LifeStyle")
+PRUNE_ROOTS = ("Featured", "Beauty", "F&B", "Ent", "LifeStyle")
 
 FOLDER_MIME = "application/vnd.google-apps.folder"
 SHORTCUT_MIME = "application/vnd.google-apps.shortcut"
@@ -55,8 +55,8 @@ def normalize_repo_rel(rel: str) -> str:
     """Map Drive-relative paths onto repo img/ layout.
 
     Drive folder 'Web' often contains an 'img/' tree matching the site. Strip a
-    single leading img/ so files land at img/Beauty/... not img/img/Beauty/...
-    Does not reorganize category folders on Drive.
+    single leading img/ so files land at img/Featured/... not img/img/Featured/...
+    Does not reorganize Featured/project folders on Drive.
     """
     parts = [p for p in rel.replace("\\", "/").split("/") if p and p != "."]
     if parts and parts[0].lower() == "img":
@@ -313,7 +313,8 @@ def sync(
             "If listed=0: share the folder (not only a parent link) with that email as Viewer,\n"
             "  or confirm images live in this folder id.\n"
             "If listed>0 but downloadable=0: upload real image/video files "
-            "(not Google Docs/Slides-only), matching Beauty/F&B/Ent/LifeStyle paths.",
+            "(not Google Docs/Slides-only), matching Featured/NN_Project or "
+            "legacy Beauty/F&B/Ent/LifeStyle paths.",
             file=sys.stderr,
         )
         return 2
@@ -388,7 +389,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--prune",
         action="store_true",
-        help="Delete local Beauty/F&B/Ent/LifeStyle files missing from Drive",
+        help="Delete local Featured/Beauty/F&B/Ent/LifeStyle files missing from Drive",
     )
     parser.add_argument(
         "--bump-cache",
