@@ -3,13 +3,15 @@
 
 Auth (Drive mode): GOOGLE_SERVICE_ACCOUNT_JSON — needs Editor on the portfolio folder.
 
-Slot map (old → new), 2026-12-11 reorder:
+Canonical insert-shift map (original slot → new), 2026-12-11:
   01→01 COSMAX
   20→02 MO:RE
   19→03 Belfry Whiskey
-  03→04 … 17→18 (each +1)
-  02→19 SKIN1004 Concert poster
+  02→04 … 17→19 (each +2)
   18→20 SKIN1004 staging (HIDDEN on site)
+
+Matching is by project suffix (identity), so the script is idempotent whether
+Drive/local is still original, partially wrong, or already correct.
 
 Phase 1 renames to __tmp_NN_… / F__tmp_NN_… to avoid collisions.
 Phase 2 renames temp → final.
@@ -39,24 +41,25 @@ from sync_drive_images import (  # noqa: E402
 
 RENAME_SCOPES = ["https://www.googleapis.com/auth/drive"]
 
+# Original Work/Featured slot → new slot (documentation + logging).
 SLOT_MAP: dict[int, int] = {
     1: 1,
-    2: 19,
-    3: 4,
-    4: 5,
-    5: 6,
-    6: 7,
-    7: 8,
-    8: 9,
-    9: 10,
-    10: 11,
-    11: 12,
-    12: 13,
-    13: 14,
-    14: 15,
-    15: 16,
-    16: 17,
-    17: 18,
+    2: 4,
+    3: 5,
+    4: 6,
+    5: 7,
+    6: 8,
+    7: 9,
+    8: 10,
+    9: 11,
+    10: 12,
+    11: 13,
+    12: 14,
+    13: 15,
+    14: 16,
+    15: 17,
+    16: 18,
+    17: 19,
     18: 20,
     19: 3,
     20: 2,
@@ -66,23 +69,47 @@ FINAL_FOLDERS: dict[int, str] = {
     1: "01_COSMAX",
     2: "02_MO_RE",
     3: "03_Belfry_Whiskey",
-    4: "04_NO力_STUDIO_Brand_Film",
-    5: "05_COMMONLABS",
-    6: "06_SKIN1004_Magazine",
-    7: "07_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP",
-    8: "08_NO力_STUDIO_Branding",
-    9: "09_The_Nostalgia_Hotel",
-    10: "10_alotof",
-    11: "11_aiedo",
-    12: "12_Sometimes_FUNNYTURE",
-    13: "13_Saahrang",
-    14: "14_Bar_IN_YEON",
-    15: "15_Round_and_Round_Vol.01",
-    16: "16_Dauspice",
-    17: "17_Cookie_Run_Pop-up",
-    18: "18_Yune",
-    19: "19_SKIN1004_Concert_poster",
+    4: "04_SKIN1004_Concert_poster",
+    5: "05_NO力_STUDIO_Brand_Film",
+    6: "06_COMMONLABS",
+    7: "07_SKIN1004_Magazine",
+    8: "08_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP",
+    9: "09_NO力_STUDIO_Branding",
+    10: "10_The_Nostalgia_Hotel",
+    11: "11_alotof",
+    12: "12_aiedo",
+    13: "13_Sometimes_FUNNYTURE",
+    14: "14_Saahrang",
+    15: "15_Bar_IN_YEON",
+    16: "16_Round_and_Round_Vol.01",
+    17: "17_Dauspice",
+    18: "18_Cookie_Run_Pop-up",
+    19: "19_Yune",
     20: "20_SKIN1004",
+}
+
+# Project suffix → target slot (identity; preferred over current NN_ prefix).
+SUFFIX_TO_SLOT: dict[str, int] = {
+    "COSMAX": 1,
+    "MO_RE": 2,
+    "Belfry_Whiskey": 3,
+    "SKIN1004_Concert_poster": 4,
+    "NO力_STUDIO_Brand_Film": 5,
+    "COMMONLABS": 6,
+    "SKIN1004_Magazine": 7,
+    "SM_ENT_RIIZE_GET_A_GUITAR_POP-UP": 8,
+    "NO力_STUDIO_Branding": 9,
+    "The_Nostalgia_Hotel": 10,
+    "alotof": 11,
+    "aiedo": 12,
+    "Sometimes_FUNNYTURE": 13,
+    "Saahrang": 14,
+    "Bar_IN_YEON": 15,
+    "Round_and_Round_Vol.01": 16,
+    "Dauspice": 17,
+    "Cookie_Run_Pop-up": 18,
+    "Yune": 19,
+    "SKIN1004": 20,  # staging only — not Concert/Magazine
 }
 
 PROJECT_FOLDER_PREFIX = re.compile(r"^(\d{1,2})_(.+)$")
@@ -118,14 +145,12 @@ def _rewrite_rest_slot(rest: str, old_slot: int, new_slot: int) -> str:
 
 
 def final_basename(name: str, *, old_slot: int, new_slot: int) -> str:
-    """Map a media basename from old slot numbering to new."""
     stem, suffix = os.path.splitext(name)
     pad_new = f"{new_slot:02d}"
 
     m = F_TMP_PREFIX.match(stem)
     if m:
         rest = _rewrite_rest_slot(m.group(2), old_slot, new_slot)
-        # tmp already carries new_slot in F__tmp_NN_; rest may still have old digits
         rest = _rewrite_rest_slot(rest, int(m.group(1)), new_slot)
         return f"F_{pad_new}_{rest}{suffix}" if rest else f"F_{pad_new}{suffix}"
 
@@ -145,13 +170,9 @@ def final_basename(name: str, *, old_slot: int, new_slot: int) -> str:
 
 def temp_basename(name: str, *, old_slot: int, new_slot: int) -> str | None:
     final = final_basename(name, old_slot=old_slot, new_slot=new_slot)
-    if final == name and not F_PREFIX.match(os.path.splitext(name)[0]):
+    m = F_PREFIX.match(os.path.splitext(name)[0])
+    if final == name and (not m or int(m.group(1)) != old_slot):
         return None
-    if final == name:
-        # F_NN matched but already new? skip
-        m = F_PREFIX.match(os.path.splitext(name)[0])
-        if not m or int(m.group(1)) != old_slot:
-            return None
     stem, suffix = os.path.splitext(final)
     m = F_PREFIX.match(stem)
     if m:
@@ -160,7 +181,8 @@ def temp_basename(name: str, *, old_slot: int, new_slot: int) -> str | None:
     return f"__tmp_{final}"
 
 
-def parse_folder_slot(name: str) -> tuple[int, str] | None:
+def parse_folder(name: str) -> tuple[int | None, str] | None:
+    """Return (current_slot_or_None, suffix)."""
     m = TMP_FOLDER_PREFIX.match(name)
     if m:
         return int(m.group(1)), m.group(2)
@@ -170,8 +192,37 @@ def parse_folder_slot(name: str) -> tuple[int, str] | None:
     return None
 
 
+def target_slot_for_suffix(suffix: str) -> int | None:
+    return SUFFIX_TO_SLOT.get(suffix)
+
+
 def is_media(name: str) -> bool:
     return Path(name).suffix.lower() in MEDIA_SUFFIXES
+
+
+def plan_entries_from_names(names: list[str]) -> list[tuple[str, int, int, str]]:
+    """Return [(name, old_slot, new_slot, suffix), ...] for folders that need work."""
+    planned: list[tuple[str, int, int, str]] = []
+    for name in names:
+        if name.startswith("__tmp_"):
+            continue
+        parsed = parse_folder(name)
+        if not parsed:
+            print(f"skip non-slot folder: {name}")
+            continue
+        old_slot, suffix = parsed
+        new_slot = target_slot_for_suffix(suffix)
+        if new_slot is None:
+            print(f"skip unknown project suffix: {name}")
+            continue
+        if old_slot is None:
+            continue
+        final_name = FINAL_FOLDERS[new_slot]
+        if old_slot == new_slot and name == final_name:
+            print(f"  folder {name} unchanged (identity)")
+            continue
+        planned.append((name, old_slot, new_slot, suffix))
+    return planned
 
 
 def reorder_local(featured_dir: Path, *, dry_run: bool) -> int:
@@ -179,38 +230,21 @@ def reorder_local(featured_dir: Path, *, dry_run: bool) -> int:
         print(f"ERROR: missing {featured_dir}", file=sys.stderr)
         return 2
 
-    # Collect current NN_* folders (not already temp)
-    entries: list[tuple[Path, int, int, str]] = []
-    for path in sorted(featured_dir.iterdir()):
-        if not path.is_dir() or path.name.startswith("."):
-            continue
-        parsed = parse_folder_slot(path.name)
-        if not parsed:
-            print(f"skip non-slot folder: {path.name}")
-            continue
-        slot, suffix = parsed
-        if path.name.startswith("__tmp_"):
-            print(f"note: already temp {path.name}")
-            continue
-        if slot not in SLOT_MAP:
-            print(f"skip unknown slot folder: {path.name}")
-            continue
-        entries.append((path, slot, SLOT_MAP[slot], suffix))
-
+    names = sorted(
+        p.name for p in featured_dir.iterdir() if p.is_dir() and not p.name.startswith(".")
+    )
+    entries = plan_entries_from_names(names)
     print(f"local phase 1: {len(entries)} folders → __tmp_*")
-    for path, old_slot, new_slot, suffix in sorted(entries, key=lambda t: t[1]):
-        final_name = FINAL_FOLDERS.get(new_slot, f"{new_slot:02d}_{suffix}")
-        if old_slot == new_slot and path.name == final_name:
-            print(f"  folder {path.name} unchanged (identity)")
-            continue
+
+    for name, old_slot, new_slot, suffix in sorted(entries, key=lambda t: t[1]):
+        path = featured_dir / name
         tmp_name = f"__tmp_{new_slot:02d}_{suffix}"
         tmp_path = featured_dir / tmp_name
-        print(f"  folder {path.name} → {tmp_name}")
+        print(f"  folder {name} → {tmp_name}")
         if tmp_path.exists() and tmp_path.resolve() != path.resolve():
             print(f"ERROR: temp exists {tmp_path}", file=sys.stderr)
             return 3
 
-        # Rename files first while still in old folder
         for media in sorted(path.iterdir()):
             if not media.is_file() or not is_media(media.name):
                 continue
@@ -231,8 +265,7 @@ def reorder_local(featured_dir: Path, *, dry_run: bool) -> int:
     if dry_run:
         print("local dry-run: phase 2 would finalize")
         for _, _, new_slot, suffix in sorted(entries, key=lambda t: t[2]):
-            final = FINAL_FOLDERS.get(new_slot, f"{new_slot:02d}_{suffix}")
-            print(f"  __tmp_{new_slot:02d}_{suffix} → {final}")
+            print(f"  __tmp_{new_slot:02d}_{suffix} → {FINAL_FOLDERS[new_slot]}")
         return 0
 
     temps = []
@@ -325,31 +358,16 @@ def reorder_drive(*, folder_id: str, credentials_info: dict, dry_run: bool) -> i
         for item in list_children(service, featured_id)
         if item.get("mimeType") == FOLDER_MIME and item.get("name")
     ]
-    entries: list[tuple[dict, int, int, str]] = []
-    for item in children:
-        name = item["name"]
-        parsed = parse_folder_slot(name)
-        if not parsed:
-            print(f"skip non-slot folder: {name}")
-            continue
-        slot, suffix = parsed
-        if name.startswith("__tmp_"):
-            print(f"note: already temp {name}")
-            continue
-        if slot not in SLOT_MAP:
-            print(f"skip unknown slot folder: {name}")
-            continue
-        entries.append((item, slot, SLOT_MAP[slot], suffix))
-
+    names = [item["name"] for item in children]
+    by_name = {item["name"]: item for item in children}
+    entries = plan_entries_from_names(names)
     print(f"drive phase 1: {len(entries)} folders → __tmp_*")
+
     try:
-        for item, old_slot, new_slot, suffix in sorted(entries, key=lambda t: t[1]):
-            final_name = FINAL_FOLDERS.get(new_slot, f"{new_slot:02d}_{suffix}")
-            if old_slot == new_slot and item["name"] == final_name:
-                print(f"  folder {item['name']} unchanged (identity)")
-                continue
+        for name, old_slot, new_slot, suffix in sorted(entries, key=lambda t: t[1]):
+            item = by_name[name]
             tmp_name = f"__tmp_{new_slot:02d}_{suffix}"
-            print(f"  folder {item['name']} → {tmp_name}")
+            print(f"  folder {name} → {tmp_name}")
             for media in list_children(service, item["id"]):
                 if media.get("mimeType") == FOLDER_MIME:
                     continue
