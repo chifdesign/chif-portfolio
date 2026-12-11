@@ -340,9 +340,9 @@ def find_featured(service, folder_id: str) -> tuple[str, str]:
 def reorder_drive(*, folder_id: str, credentials_info: dict, dry_run: bool) -> int:
     from googleapiclient.errors import HttpError
 
+    client_email = str(credentials_info.get("client_email") or "")
     service = build_drive_service_write(credentials_info)
-    meta = probe_folder(service, folder_id)
-    client_email = credentials_info.get("client_email", "?")
+    meta = probe_folder(service, folder_id, client_email)
     caps = (meta or {}).get("capabilities") or {}
     print(
         "folder capabilities:"
