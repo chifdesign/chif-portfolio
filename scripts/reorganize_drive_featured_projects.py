@@ -65,11 +65,14 @@ FEATURED_PROJECT_FOLDERS: dict[int, str] = {
 }
 
 LEGACY_TOPS = {"Beauty", "F&B", "Ent", "LifeStyle"}
+# Slots that must exist for moves (18 is optional — assets-only / hidden on site).
+REQUIRED_MOVE_SLOTS = tuple(sorted(FEATURED_PROJECT_FOLDERS))
 ALREADY_F = re.compile(r"^F_(\d+)(?:_|-|\.)?", re.IGNORECASE)
 SLOT_BASENAME = re.compile(
     r"^(?P<slot>\d{1,2})(?=$|[-_. ]|thumb|main)",
     re.IGNORECASE,
 )
+PROJECT_FOLDER_PREFIX = re.compile(r"^(\d{1,2})_(.+)$")
 
 
 def build_drive_service_write(credentials_info: dict):
@@ -256,16 +259,51 @@ def reorganize(*, folder_id: str, credentials_info: dict, dry_run: bool) -> int:
 
     featured_raw, featured_id = featured_parent_raw(folders, under_img=under_img)
     project_ids: dict[int, str] = {}
+    discovered_names: dict[int, str] = {}
     missing_projects: list[str] = []
 
-    # Collect existing project folders.
+    def ingest_featured_children() -> None:
+        """Map Featured/NN_* children by numeric prefix (allows renamed 18_* etc.)."""
+        prefix = featured_raw + "/"
+        for path, fid in folders.items():
+            if not path.startswith(prefix):
+                continue
+            name = path[len(prefix) :]
+            if not name or "/" in name:
+                continue
+            m = PROJECT_FOLDER_PREFIX.match(name)
+            if not m:
+                print(f"note: Featured child without NN_ prefix: {name!r}")
+                continue
+            slot = int(m.group(1))
+            project_ids[slot] = fid
+            discovered_names[slot] = name
+
+    # Prefer whatever NN_* folders already exist (user-created names included).
+    ingest_featured_children()
     for slot, name in FEATURED_PROJECT_FOLDERS.items():
+        if slot in project_ids:
+            continue
         path = f"{featured_raw}/{name}"
         existing = folders.get(path)
         if existing:
             project_ids[slot] = existing
+            discovered_names[slot] = name
         else:
             missing_projects.append(name)
+
+    if 18 in discovered_names:
+        print(f"slot 18 folder present: Featured/{discovered_names[18]} (assets only; hidden on site)")
+    else:
+        print("slot 18 folder: not found under Featured/ (optional; look for 18_*)")
+
+    for slot in sorted(discovered_names):
+        expected = FEATURED_PROJECT_FOLDERS.get(slot)
+        actual = discovered_names[slot]
+        if expected and actual != expected:
+            print(f"slot {slot:02d} folder name differs: Drive={actual!r} expected={expected!r}")
+        else:
+            print(f"slot {slot:02d} folder ok: {actual}")
 
     create_attempted = False
     if featured_id is None or missing_projects:
@@ -290,8 +328,10 @@ def reorganize(*, folder_id: str, credentials_info: dict, dry_run: bool) -> int:
                     if pid:
                         folders[f"{featured_raw}/{name}"] = pid
                         project_ids[slot] = pid
+                        discovered_names[slot] = name
                         if name in missing_projects:
                             missing_projects.remove(name)
+                # Re-walk not needed; created ids are recorded.
         except HttpError as exc:
             status = getattr(exc, "status_code", None) or getattr(
                 getattr(exc, "resp", None), "status", "?"
@@ -306,16 +346,18 @@ def reorganize(*, folder_id: str, credentials_info: dict, dry_run: bool) -> int:
                 return 4
             return 2
 
-    if dry_run and (featured_id is None or len(project_ids) < len(FEATURED_PROJECT_FOLDERS)):
+    missing_required = [s for s in REQUIRED_MOVE_SLOTS if s not in project_ids]
+    if dry_run and missing_required:
         print(
-            f"dry-run: Featured ready slots={len(project_ids)}/"
-            f"{len(FEATURED_PROJECT_FOLDERS)}; missing={missing_projects}"
+            f"dry-run: Featured ready move-slots="
+            f"{len(REQUIRED_MOVE_SLOTS) - len(missing_required)}/{len(REQUIRED_MOVE_SLOTS)}; "
+            f"missing_required={missing_required}; discovered={sorted(discovered_names)}"
         )
 
-    if not dry_run and len(project_ids) < len(FEATURED_PROJECT_FOLDERS):
+    if not dry_run and missing_required:
         print(
-            f"ERROR: Featured project folders incomplete "
-            f"({len(project_ids)}/{len(FEATURED_PROJECT_FOLDERS)}). missing={missing_projects}",
+            f"ERROR: Featured project folders incomplete for moves "
+            f"(missing slots {missing_required}). discovered={discovered_names}",
             file=sys.stderr,
         )
         print_manual_folder_steps(under_img=under_img)
@@ -334,10 +376,19 @@ def reorganize(*, folder_id: str, credentials_info: dict, dry_run: bool) -> int:
         if slot is None:
             skipped += 1
             continue
-        if slot not in FEATURED_PROJECT_FOLDERS:
+        if slot == 18:
+            # Optional holding folder — do not invent moves into 18 unless dest exists
+            # and file is still under a legacy genre top.
+            if 18 not in project_ids:
+                skipped += 1
+                continue
+        elif slot not in FEATURED_PROJECT_FOLDERS:
             skipped += 1
             continue
-        target_folder = FEATURED_PROJECT_FOLDERS[slot]
+        target_folder = discovered_names.get(slot) or FEATURED_PROJECT_FOLDERS.get(slot)
+        if not target_folder:
+            skipped += 1
+            continue
         target_rel = f"Featured/{target_folder}/{basename}"
         # Already in the right project folder?
         if len(parts) >= 3 and parts[0] == "Featured" and parts[1] == target_folder:
@@ -425,4 +476,4 @@ def main(argv: list[str] | None = None) -> int:
 if __name__ == "__main__":
     raise SystemExit(main())
 
-# Retry: strip img/ paths; exit 5 when Featured folders must be created manually.
+# Retry: discover NN_* incl. optional 18_*; strip img/; exit 5 if required folders missing.

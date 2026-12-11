@@ -217,7 +217,9 @@ window.SITE = {
     { id:'design-fifteen', sec:'design', featured:'LifeStyle', tag:'Branding', title:'Dauspice', sub:'Apparel Brand Identity & Graphic', client:'Dauspice', year:'2023.03', imgs:['d15-1','d15-2','d15-3','d15-4','d15-5'], desc:['블랙레터 로고타입과 동전 엠블럼으로 브랜드 아이덴티티를 만들고, 티셔츠 그래픽과 룩북 비주얼까지 확장했습니다.'], meta:{ Format:'Logotype · Typeface · Emblem · Apparel Graphic · Lookbook' } },
     { id:'design-sixteen', sec:'design', featured:'F&B', tag:'Uncategorized', title:'Cookie Run Pop-up', sub:'Crepe Crash Pop-up store', client:'—', year:'—', imgs:['d16-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
     { id:'design-seventeen', sec:'design', featured:'LifeStyle', tag:'Uncategorized', title:'Yune', sub:'Symbol · BI · Season graphic', client:'—', year:'—', imgs:['d17-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    // Slot 18 cleared — keep the array index so folder numbers (img/*/19, img/*/20) still map to works 19–20.
+    // Slot 18 reserved / hidden: keep array index so 19–20 stay mapped.
+    // Drive may have Featured/18_* and sync assets into img/, but this row stays empty
+    // (featured:'', no title) so nothing appears in Featured Work or Work until opted in.
     { id:'design-eighteen', sec:'design', featured:'', tag:'Uncategorized', title:'', sub:'', client:'', year:'', imgs:[], desc:[], meta:{} },
     { id:'design-nineteen', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Belfry Whiskey', sub:'—', client:'—', year:'—', imgs:['d19-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
     { id:'design-twenty', sec:'design', featured:'F&B', tag:'Uncategorized', title:'MO:RE', sub:'—', client:'—', year:'—', imgs:['d20-1'], desc:['짧은 설명.'], meta:{ Format:'—' } }
@@ -233,7 +235,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const mobile=()=>innerWidth<=820, pad=n=>String(n).padStart(2,'0');
 const bySec=k=>WORKS.filter(w=>w.sec===k);
 const FILE_CATS=[['Beauty','Beauty'],['F&B','F&B'],['Ent','Ent.'],['LifeStyle','LifeStyle']];
-/** Drive/img project folders under Featured/ (slot → folder name). Slot 18 empty — omitted. */
+/** Drive/img project folders under Featured/ (slot → folder name). */
 const FEATURED_PROJECT_FOLDERS={
   1:'01_COSMAX',
   2:'02_SKIN1004_Concert_poster',
@@ -255,6 +257,9 @@ const FEATURED_PROJECT_FOLDERS={
   19:'19_Belfry_Whiskey',
   20:'20_MO_RE'
 };
+/** Slot 18 may sync from Drive (Featured/18_*) but must not show in Featured/Work UI. */
+const HIDDEN_DESIGN_SLOTS=new Set([18]);
+function isHiddenDesignSlot(n){return HIDDEN_DESIGN_SLOTS.has(Number(n));}
 function categoryFromImage(name){
   const parts=String(name||'').replace(/\\/g,'/').split('/').filter(Boolean);
   const folder=(parts[0]||'').toLowerCase();
@@ -292,6 +297,12 @@ function designWorkNum(w){
   const m=String(w&&w.id||'').match(/(\d+)\s*$/);
   return m?Number(m[1]):0;
 }
+function isPublicDesignWork(w){
+  if(!w) return false;
+  if(w.id==='design-eighteen') return false;
+  if(isHiddenDesignSlot(designWorkNum(w))) return false;
+  return true;
+}
 /** Featured list number: F_NN from filenames when set, else design slot. */
 function featuredSortKey(w){
   const o=Number(w&&w.featuredOrder);
@@ -305,7 +316,7 @@ function featuredOrdered(files=[],requireMedia=true){
     return d||designWorkNum(a)-designWorkNum(b);
   });
 }
-const inFeatured=()=>bySec('design').filter(w=>featuredGroup(w));
+const inFeatured=()=>bySec('design').filter(w=>isPublicDesignWork(w)&&featuredGroup(w));
 /** Drive Featured order prefix: F_01_… / F_01-… / F_01.… */
 function stripFeaturedOrderPrefix(nameNoExt){
   const m=String(nameNoExt||'').match(/^F_(\d+)(?:_|-|\.)?(.*)$/i);
@@ -476,6 +487,12 @@ function discoverFileWorks(){
       };
       const seen=new Set();
       for(let n=1;n<=80;n++){
+        if(isHiddenDesignSlot(n)){
+          // Keep catalog assets for slot 18, but never attach to UI hosts / orphans.
+          const hidden=pickForSlot(n);
+          if(hidden) seen.add(`${hidden.bucket.prefix}::${n}`);
+          continue;
+        }
         const hit=pickForSlot(n);
         if(!hit){
           if(n>=hosts.length) break;
@@ -498,6 +515,7 @@ function discoverFileWorks(){
       }
       for(const [key,bucket] of buckets){
         if(seen.has(key)) continue;
+        if(isHiddenDesignSlot(bucket.slot)) continue;
         if(pickForSlot(bucket.slot)) continue; // already applied preferred source for this slot
         const label=bucket.prefix==='Featured'?'Featured':labelOf(bucket.prefix);
         const num=String(bucket.slot).padStart(2,'0');
@@ -513,7 +531,7 @@ function discoverFileWorks(){
         const videos=items.filter(item=>item.type==='video');
         found.push({id:`file-${bucket.prefix}-${num}`.replace(/&/g,''),sec:'design',featured:label,featuredOrder:bucket.featuredOrder!=null?bucket.featuredOrder:undefined,title:`${label} ${num}`,sub:'',client:'',year:'',imgs,clips:videos.slice(1).map(item=>item.src),video:videos[0]?videos[0].src:'',poster:videos[0]?videos[0].poster:'',thumb,mainVideo,desc:[],meta:{}});
       }
-      return found;
+      return found.filter(w=>isPublicDesignWork(w));
     }
 
     const slot=async stem=>{
@@ -596,11 +614,12 @@ function discoverFileWorks(){
     const filled=new Set();
     for(const [nRaw,folder] of Object.entries(FEATURED_PROJECT_FOLDERS)){
       const n=Number(nRaw);
+      if(isHiddenDesignSlot(n)) continue;
       if(await probePrefix(`Featured/${folder}`,'Featured',n,{featuredOrder:n})) filled.add(n);
     }
     for(const [prefix,label] of FILE_CATS){
       for(let n=1;n<=80;n++){
-        if(filled.has(n)) continue;
+        if(isHiddenDesignSlot(n)||filled.has(n)) continue;
         const ok=await probePrefix(prefix,label,n);
         if(!ok){
           if(n>=hosts.length)break;
@@ -609,7 +628,7 @@ function discoverFileWorks(){
         filled.add(n);
       }
     }
-    return found;
+    return found.filter(w=>isPublicDesignWork(w));
   })();
   return fileWorksPromise;
 }
@@ -1432,16 +1451,17 @@ function bindHoverPlay(root){
   });
 }
 bindHoverPlay(workGrid);
-for (const work of bySec('design')) designMedia.set(work, prepareWorkMedia(work));
-const tags=['All',...new Set(bySec('design').map(w=>w.tag).filter(Boolean))];
-tags.forEach(t=>{const b=document.createElement('button');b.textContent=t+(t==='All'?` ${pad(bySec('design').length)}`:'');if(t==='All')b.className='on';
+for (const work of bySec('design').filter(isPublicDesignWork)) designMedia.set(work, prepareWorkMedia(work));
+const publicDesign=()=>bySec('design').filter(isPublicDesignWork);
+const tags=['All',...new Set(publicDesign().map(w=>w.tag).filter(Boolean))];
+tags.forEach(t=>{const b=document.createElement('button');b.textContent=t+(t==='All'?` ${pad(publicDesign().length)}`:'');if(t==='All')b.className='on';
   b.setAttribute('aria-pressed',String(t==='All'));
   b.onclick=()=>{D.filter=t;D.updateReel();$$('#d-filters button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',String(x===b))});
     $$('.d-card').forEach(c=>{const show=t==='All'||c.dataset.tag===t;c.classList.toggle('hide',!show);c.classList.remove('in');if(show)requestAnimationFrame(()=>requestAnimationFrame(()=>c.classList.add('in')))});
     updateWorkViewing(null)};
   $('#d-filters').appendChild(b)});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{root:$('#s-design'),threshold:.08});
-bySec('design').forEach(w=>{
+publicDesign().forEach(w=>{
   const c=document.createElement('article');c.className='d-card';c.dataset.tag=w.tag;c.dataset.work=w.id;
   c.innerHTML=`<a class="sq"><span class="pill up">${w.client}</span></a>
     <div class="d-txt"><b>${w.title}</b>${w.desc[0] ? `<span class="ko"> — ${w.desc[0]}</span>` : ''}<span class="s up">${w.sub}</span></div>`;
@@ -1684,7 +1704,7 @@ if(matchMedia('(pointer:fine)').matches){
 /* ===== DESIGN reel ===== */
 (function(){
   const box=$('#d-reel');
-  const allWorks=bySec('design');
+  const allWorks=publicDesign();
   const workRows=new Map(allWorks.map(w=>{
     const r=document.createElement('div');r.className='r-row';r.dataset.work=w.id;
     r.innerHTML=`<div class="r-title"><small></small>${w.title}</div><span class="lab l">${w.title}</span><span class="lab r">${[w.client,w.year].filter(Boolean).join(' · ')}</span><a class="im"></a>`;
