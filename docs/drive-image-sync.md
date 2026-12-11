@@ -32,8 +32,10 @@ Featured/
 
 Media filenames keep the `F_NN_` prefix (and Work-slot basename), e.g. `Featured/01_COSMAX/F_01_01-thumb.jpg`.
 
-Reorganize script (Editor required): `scripts/reorganize_drive_featured_projects.py`  
+Reorganize script (Editor required for moves): `scripts/reorganize_drive_featured_projects.py`  
 Workflow: `.github/workflows/reorganize-drive-featured-projects.yml`
+
+**Note:** A service account often cannot *create* new folders inside a shared personal My Drive (`insufficientParentPermissions`) even with **편집자**. Create `Featured` + the `NN_…` project folders once in the Drive UI (names above), then re-run the workflow — the script will only move existing media.
 
 ### Featured order (`F_NN`) — Drive에서 이름만 바꿔 순서 변경
 
