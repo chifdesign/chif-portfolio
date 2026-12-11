@@ -462,7 +462,8 @@ def main() -> int:
         if code:
             return code
     if args.drive:
-        info = load_service_account_info()
+        raw = os.environ.get("GOOGLE_SERVICE_ACCOUNT_JSON") or ""
+        info = load_service_account_info(raw)
         folder_id = os.environ.get("DRIVE_FOLDER_ID") or DEFAULT_FOLDER_ID
         code = reorder_drive(
             folder_id=folder_id, credentials_info=info, dry_run=args.dry_run
