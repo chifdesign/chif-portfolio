@@ -813,20 +813,39 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  };
  const featFrame=()=>{
    const vh=innerHeight, vw=innerWidth;
+   const clock=document.querySelector('#clock');
+   const edge=clock?clock.getBoundingClientRect().right:vw-34;
    const span=Math.min(vw, vh*16/9);
    let width=span*0.7251*0.8;
    let height=width*9/16;
-   const maxW=Math.max(0, vw-68);
-   const maxH=Math.max(0, vh-32);
-   if(width>maxW){width=maxW;height=width*9/16}
-   if(height>maxH){height=maxH;width=height*16/9}
-   return {vh,vw,width,height};
+   if(edge-width<34){
+     width=Math.max(0, edge-34);
+     height=width*9/16;
+   }
+   return {vh,vw,edge,width,height};
  };
  const placeFeatStage=()=>{
-   const {vh,vw,width,height}=featFrame();
+   const {vh,edge,width:frameWidth,height:frameHeight}=featFrame();
+   let width=frameWidth, height=frameHeight;
+   let left=edge-width;
+   let top=(vh-height)/2;
+   const topLimit=16, bottomLimit=vh-16;
+   if(top<topLimit) top=topLimit;
+   if(top+height>bottomLimit){
+     height=Math.max(120, bottomLimit-top);
+     width=height*16/9;
+     left=edge-width;
+     if(left<34){
+       left=34;
+       width=Math.max(0, edge-left);
+       height=width*9/16;
+     }
+     top=Math.max(topLimit, (vh-height)/2);
+     if(top+height>bottomLimit) top=Math.max(topLimit, bottomLimit-height);
+   }
    if(width<220||height<120){stage.classList.remove('on');return false}
-   stage.style.top=((vh-height)/2)+'px';
-   stage.style.left=((vw-width)/2)+'px';
+   stage.style.top=top+'px';
+   stage.style.left=left+'px';
    stage.style.width=width+'px';
    stage.style.height=height+'px';
    return true;
