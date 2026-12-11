@@ -214,9 +214,10 @@ window.SITE = {
     { id:'design-fifteen', sec:'design', featured:'LifeStyle', tag:'Branding', title:'Dauspice', sub:'Apparel Brand Identity & Graphic', client:'Dauspice', year:'2023.03', imgs:['d15-1','d15-2','d15-3','d15-4','d15-5'], desc:['블랙레터 로고타입과 동전 엠블럼으로 브랜드 아이덴티티를 만들고, 티셔츠 그래픽과 룩북 비주얼까지 확장했습니다.'], meta:{ Format:'Logotype · Typeface · Emblem · Apparel Graphic · Lookbook' } },
     { id:'design-sixteen', sec:'design', featured:'F&B', tag:'Uncategorized', title:'Cookie Run Pop-up', sub:'Crepe Crash Pop-up store', client:'—', year:'—', imgs:['d16-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
     { id:'design-seventeen', sec:'design', featured:'LifeStyle', tag:'Uncategorized', title:'Yune', sub:'Symbol · BI · Season graphic', client:'—', year:'—', imgs:['d17-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-eighteen', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'MO:RE', sub:'—', client:'—', year:'—', imgs:['d18-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    // Slot 18 cleared — keep the array index so folder numbers (img/*/19, img/*/20) still map to works 19–20.
+    { id:'design-eighteen', sec:'design', featured:'', tag:'Uncategorized', title:'', sub:'', client:'', year:'', imgs:[], desc:[], meta:{} },
     { id:'design-nineteen', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Belfry Whiskey', sub:'—', client:'—', year:'—', imgs:['d19-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-twenty', sec:'design', featured:'F&B', tag:'Uncategorized', title:'Design Twenty', sub:'—', client:'—', year:'—', imgs:['d20-1'], desc:['짧은 설명.'], meta:{ Format:'—' } }
+    { id:'design-twenty', sec:'design', featured:'F&B', tag:'Uncategorized', title:'MO:RE', sub:'—', client:'—', year:'—', imgs:['d20-1'], desc:['짧은 설명.'], meta:{ Format:'—' } }
   ]
 };
 
@@ -252,6 +253,13 @@ function workHasMedia(w){
   if(w.mainVideo||w.thumb||w.video) return true;
   if(w.mediaOrder&&w.mediaOrder.length) return true;
   return (w.imgs||[]).some(src=>String(src).includes('/'));
+}
+/** Featured / Work list number = design slot (01–20). Missing slots are skipped, not shown as blanks. */
+function designWorkNum(w){
+  const i=bySec('design').indexOf(w);
+  if(i>=0) return i+1;
+  const m=String(w&&w.id||'').match(/(\d+)\s*$/);
+  return m?Number(m[1]):0;
 }
 const inFeatured=()=>bySec('design').filter(w=>featuredGroup(w));
 function fileExists(url,catalog){
@@ -415,17 +423,14 @@ async function renderProject() {
   const params = new URLSearchParams(location.search);
   const files = await discoverFileWorks();
   const works = bySec('design').filter(workHasMedia);
-  const id = params.get('id');
-  let w = bySec('design').find(item => item.id === id)
-    || works.find(item => item.id === id)
-    || files.find(item => item.id === id);
+  let w = works.find(item => item.id === params.get('id')) || files.find(item => item.id === params.get('id'));
   if (!w) {
     location.replace('index.html#design');
     return;
   }
   const tag = params.get('tag');
   const list = params.get('from') === 'selected'
-    ? featuredOrdered(files, false)
+    ? [...inFeatured().filter(workHasMedia), ...files]
     : tag && tag === w.tag ? works.filter(item => item.tag === tag) : works;
   const index = list.indexOf(w);
   const plainTitle = String(w.title).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
@@ -741,12 +746,12 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
  const appendCases=(listId,works)=>{
    const list=$(listId);
    works.forEach(w=>{
-     const i=list.querySelectorAll('.c-case').length;
      const row=document.createElement('div');row.className='c-case';
      const lineTitle=String(w.title).replace(/<br\s*\/?>/gi,' ');
      const subText=w.sub&&w.sub!=='—'?w.sub:'';
      const yearText=w.year&&w.year!=='—'?w.year:'';
-     row.innerHTML=`<span class="n">${pad(i+1)}.</span><span class="t"><b>${lineTitle}</b>${subText?`<span class="sub y">${subText}</span>`:''}</span>${yearText?`<span class="y year">${yearText}</span>`:''}`;
+     const num=designWorkNum(w)||(list.querySelectorAll('.c-case').length+1);
+     row.innerHTML=`<span class="n">${pad(num)}.</span><span class="t"><b>${lineTitle}</b>${subText?`<span class="sub y">${subText}</span>`:''}</span>${yearText?`<span class="y year">${yearText}</span>`:''}`;
      if(!sImgs[w.id]&&!w.mainVideo&&w.thumb){
        const el=new Image();
        el.alt='';
@@ -806,8 +811,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    });
  };
  discoverFileWorks().then(files=>{
-   // Keep Featured work-order slots even when assets are not synced yet (e.g. 18 MO:RE).
-   fillFeaturedList(files, false);
+   fillFeaturedList(files);
    bySec('design').forEach(w=>document.querySelectorAll(`[data-work="${CSS.escape(w.id)}"]`).forEach(node=>{
     const slot=node.matches('.sq, .im')?node:node.querySelector('.sq, .im');
     mountWorkPreview(w, slot);
@@ -820,7 +824,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
   const designSup=document.querySelector('#sections button[data-sec=design] sup');
   if(designSup) designSup.textContent=pad(visibleDesign.length);
   const featSup=document.querySelector('#sections button[data-sec=selected] sup');
-  if(featSup) featSup.textContent=pad(featuredOrdered(files, false).length);
+  if(featSup) featSup.textContent=pad(inFeatured().filter(workHasMedia).length+files.length);
   const allBtn=document.querySelector('#d-filters button');
   if(allBtn&&allBtn.classList.contains('on')) allBtn.textContent='All '+pad(visibleDesign.length);
   const designIndex=document.querySelector('#ix-grid .ix-col[data-sec=design] .ix-h span');
@@ -848,14 +852,14 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
      }
      if(el.src!==new URL(src,location.href).href) el.src=src;
    });
-   const total=featuredOrdered(files, false).length;
+   const total=inFeatured().filter(workHasMedia).length+files.length;
    const sup=document.querySelector('#sections button[data-sec=selected] sup');
    if(sup)sup.textContent=pad(total);
    window.__fileWorks=files;
    if(window.__addFileIndex)window.__addFileIndex(files);
    if(hoverId){
      const picked=document.querySelector('#s-selected .c-case.picked');
-     const work=featuredOrdered(files, false).find(item=>item.id===hoverId);
+     const work=featuredOrdered(files).find(item=>item.id===hoverId);
      if(picked&&work) showFeatStage(work,picked.parentElement);
    }
  });
@@ -1278,10 +1282,14 @@ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(C.contact.e
 
 const peek=$('#peek');
 Object.entries(SECTIONS).forEach(([k,v])=>{
-  const col=document.createElement('div');col.className='ix-col';col.dataset.sec=k;const list=k==='selected'?inFeatured():bySec(k);
+  const col=document.createElement('div');col.className='ix-col';col.dataset.sec=k;
+  const raw=k==='selected'?inFeatured():bySec(k);
+  // Skip cleared work slots (e.g. deleted #18) so Index has no blank ghost rows.
+  const list=raw.filter(w=>String(w.title||'').trim());
   col.innerHTML=`<div class="ix-h up"><strong>${v.label}</strong><span>${pad(list.length)}</span></div>`;
   list.forEach(w=>{const r=document.createElement('div');r.className='ix-row';r.dataset.work=w.id;
-    r.innerHTML=`<span class="c">${pad(WORKS.indexOf(w)+1)}</span><span>${w.title}<br><span class="c">${w.client}</span></span><span class="c">${w.year}</span>`;
+    const num=k==='design'||k==='selected'?designWorkNum(w):WORKS.indexOf(w)+1;
+    r.innerHTML=`<span class="c">${pad(num)}</span><span>${w.title}<br><span class="c">${w.client}</span></span><span class="c">${w.year}</span>`;
     r.onmouseenter=()=>{peek.innerHTML='';peek.appendChild(w.sec==='design'?designPreview(w):w.imgs.length?Object.assign(new Image(),{src:`img/${w.imgs[0]}.jpg`}):cover(w));peek.classList.add('on')};
     r.onmouseleave=()=>peek.classList.remove('on');
     r.onclick=()=>{peek.classList.remove('on');toggleIndex(false);show(k,{id:w.id})};
