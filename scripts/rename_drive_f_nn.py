@@ -239,3 +239,5 @@ def main(argv: list[str] | None = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+# Retry nudge after 편집자 grant (2026-12-11).
