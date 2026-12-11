@@ -59,6 +59,10 @@ jobs:
             echo "::error::Service account is Viewer-only. Raise folder share to 편집자 (Editor) for chif-drive-sync@ambient-stone-517405-p1.iam.gserviceaccount.com via 액세스 관리 / 공유."
             exit 4
           fi
+          if [ "$code" = "5" ]; then
+            echo "::error::Create Featured/NN_ProjectName folders in Drive UI (SA cannot create in shared My Drive). Exact names are in the job log. Then re-run this workflow."
+            exit 5
+          fi
           exit "$code"
 
       - name: Sync from Google Drive
