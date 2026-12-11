@@ -214,7 +214,7 @@ window.SITE = {
     { id:'design-fifteen', sec:'design', featured:'LifeStyle', tag:'Branding', title:'Dauspice', sub:'Apparel Brand Identity & Graphic', client:'Dauspice', year:'2023.03', imgs:['d15-1','d15-2','d15-3','d15-4','d15-5'], desc:['블랙레터 로고타입과 동전 엠블럼으로 브랜드 아이덴티티를 만들고, 티셔츠 그래픽과 룩북 비주얼까지 확장했습니다.'], meta:{ Format:'Logotype · Typeface · Emblem · Apparel Graphic · Lookbook' } },
     { id:'design-sixteen', sec:'design', featured:'F&B', tag:'Uncategorized', title:'Cookie Run Pop-up', sub:'Crepe Crash Pop-up store', client:'—', year:'—', imgs:['d16-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
     { id:'design-seventeen', sec:'design', featured:'LifeStyle', tag:'Uncategorized', title:'Yune', sub:'Symbol · BI · Season graphic', client:'—', year:'—', imgs:['d17-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
-    { id:'design-eighteen', sec:'design', featured:'', tag:'Uncategorized', title:'MO:RE', sub:'—', client:'—', year:'—', imgs:['d18-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
+    { id:'design-eighteen', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'MO:RE', sub:'—', client:'—', year:'—', imgs:['d18-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
     { id:'design-nineteen', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Belfry Whiskey', sub:'—', client:'—', year:'—', imgs:['d19-1'], desc:['짧은 설명.'], meta:{ Format:'—' } },
     { id:'design-twenty', sec:'design', featured:'F&B', tag:'Uncategorized', title:'Design Twenty', sub:'—', client:'—', year:'—', imgs:['d20-1'], desc:['짧은 설명.'], meta:{ Format:'—' } }
   ]
@@ -415,14 +415,17 @@ async function renderProject() {
   const params = new URLSearchParams(location.search);
   const files = await discoverFileWorks();
   const works = bySec('design').filter(workHasMedia);
-  let w = works.find(item => item.id === params.get('id')) || files.find(item => item.id === params.get('id'));
+  const id = params.get('id');
+  let w = bySec('design').find(item => item.id === id)
+    || works.find(item => item.id === id)
+    || files.find(item => item.id === id);
   if (!w) {
     location.replace('index.html#design');
     return;
   }
   const tag = params.get('tag');
   const list = params.get('from') === 'selected'
-    ? [...inFeatured().filter(workHasMedia), ...files]
+    ? featuredOrdered(files, false)
     : tag && tag === w.tag ? works.filter(item => item.tag === tag) : works;
   const index = list.indexOf(w);
   const plainTitle = String(w.title).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
@@ -803,7 +806,8 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
    });
  };
  discoverFileWorks().then(files=>{
-   fillFeaturedList(files);
+   // Keep Featured work-order slots even when assets are not synced yet (e.g. 18 MO:RE).
+   fillFeaturedList(files, false);
    bySec('design').forEach(w=>document.querySelectorAll(`[data-work="${CSS.escape(w.id)}"]`).forEach(node=>{
     const slot=node.matches('.sq, .im')?node:node.querySelector('.sq, .im');
     mountWorkPreview(w, slot);
@@ -816,7 +820,7 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
   const designSup=document.querySelector('#sections button[data-sec=design] sup');
   if(designSup) designSup.textContent=pad(visibleDesign.length);
   const featSup=document.querySelector('#sections button[data-sec=selected] sup');
-  if(featSup) featSup.textContent=pad(inFeatured().filter(workHasMedia).length+files.length);
+  if(featSup) featSup.textContent=pad(featuredOrdered(files, false).length);
   const allBtn=document.querySelector('#d-filters button');
   if(allBtn&&allBtn.classList.contains('on')) allBtn.textContent='All '+pad(visibleDesign.length);
   const designIndex=document.querySelector('#ix-grid .ix-col[data-sec=design] .ix-h span');
@@ -844,14 +848,14 @@ $('#nav-lbl').innerHTML=esc(C.navLabel);
      }
      if(el.src!==new URL(src,location.href).href) el.src=src;
    });
-   const total=inFeatured().filter(workHasMedia).length+files.length;
+   const total=featuredOrdered(files, false).length;
    const sup=document.querySelector('#sections button[data-sec=selected] sup');
    if(sup)sup.textContent=pad(total);
    window.__fileWorks=files;
    if(window.__addFileIndex)window.__addFileIndex(files);
    if(hoverId){
      const picked=document.querySelector('#s-selected .c-case.picked');
-     const work=featuredOrdered(files).find(item=>item.id===hoverId);
+     const work=featuredOrdered(files, false).find(item=>item.id===hoverId);
      if(picked&&work) showFeatStage(work,picked.parentElement);
    }
  });
