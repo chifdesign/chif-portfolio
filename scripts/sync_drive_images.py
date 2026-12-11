@@ -47,20 +47,34 @@ MEDIA_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".webm", ".m
 
 
 def load_service_account_info(raw: str) -> dict:
-    raw = raw.strip()
+    raw = raw.strip().lstrip("\ufeff")
     if not raw:
         raise SystemExit(
             "Missing GOOGLE_SERVICE_ACCOUNT_JSON. Paste the service-account key JSON "
             "into the GitHub secret, or set the env var to a path/file contents."
         )
+    # Allow accidental wrapping quotes from some secret UIs.
+    if raw.startswith("'") and raw.endswith("'"):
+        raw = raw[1:-1].strip()
+    elif raw.startswith('"') and raw.endswith('"') and not raw.startswith("{"):
+        raw = raw[1:-1].strip()
     if raw.startswith("{"):
-        return json.loads(raw)
-    path = Path(raw)
-    if path.is_file():
-        return json.loads(path.read_text(encoding="utf-8"))
-    raise SystemExit(
-        "GOOGLE_SERVICE_ACCOUNT_JSON must be the key JSON text or a path to the key file."
-    )
+        info = json.loads(raw)
+    else:
+        path = Path(raw)
+        if path.is_file():
+            info = json.loads(path.read_text(encoding="utf-8"))
+        else:
+            raise SystemExit(
+                "GOOGLE_SERVICE_ACCOUNT_JSON must be the key JSON text or a path to the key file."
+            )
+    # GitHub secrets sometimes store literal \n sequences in private_key.
+    key = info.get("private_key")
+    if isinstance(key, str) and "\\n" in key and "\n" not in key:
+        info["private_key"] = key.replace("\\n", "\n")
+    if not info.get("client_email"):
+        raise SystemExit("Service account JSON is missing client_email.")
+    return info
 
 
 def build_drive_service(credentials_info: dict):
@@ -84,12 +98,12 @@ def list_children(service, folder_id: str) -> list[dict]:
     page_token = None
     query = f"'{folder_id}' in parents and trashed = false"
     while True:
+        # Default params work for folders shared into a service account from My Drive.
         response = (
             service.files()
             .list(
                 q=query,
-                spaces="drive",
-                fields="nextPageToken, files(id, name, mimeType, shortcutDetails, size, md5Checksum)",
+                fields="nextPageToken, files(id, name, mimeType, shortcutDetails, size, md5Checksum, driveId)",
                 pageToken=page_token,
                 pageSize=1000,
                 supportsAllDrives=True,
@@ -104,18 +118,66 @@ def list_children(service, folder_id: str) -> list[dict]:
     return files
 
 
-def walk_drive(service, folder_id: str, prefix: str = "") -> list[tuple[str, dict]]:
+def probe_folder(service, folder_id: str, client_email: str) -> dict:
+    """Confirm the SA can see the folder; print non-secret diagnostics."""
+    try:
+        from googleapiclient.errors import HttpError
+    except ImportError:  # pragma: no cover
+        HttpError = Exception  # type: ignore
+
+    print(f"auth as {client_email}")
+    print(f"folder id {folder_id}")
+    try:
+        meta = (
+            service.files()
+            .get(
+                fileId=folder_id,
+                fields="id, name, mimeType, driveId, owners(emailAddress), shared, capabilities",
+                supportsAllDrives=True,
+            )
+            .execute()
+        )
+    except HttpError as exc:
+        status = getattr(exc, "status_code", None) or getattr(getattr(exc, "resp", None), "status", "?")
+        print(
+            f"ERROR: cannot read folder {folder_id} (HTTP {status}). "
+            f"Share that folder with {client_email} as Viewer, and enable Drive API "
+            "on the same GCP project as this key.",
+            file=sys.stderr,
+        )
+        raise SystemExit(3) from exc
+
+    print(
+        "folder ok:"
+        f" name={meta.get('name')!r}"
+        f" mime={meta.get('mimeType')}"
+        f" driveId={meta.get('driveId') or 'my-drive'}"
+        f" shared={meta.get('shared')}"
+    )
+    return meta
+
+
+def walk_drive(
+    service, folder_id: str, prefix: str = "", stats: dict | None = None
+) -> list[tuple[str, dict]]:
     """Return [(relative_posix_path, file_metadata), ...] for downloadable files."""
+    if stats is None:
+        stats = {"listed": 0, "folders": 0, "skipped_native": 0, "samples": []}
     found: list[tuple[str, dict]] = []
-    for item in list_children(service, folder_id):
+    children = list_children(service, folder_id)
+    stats["listed"] += len(children)
+    for item in children:
         name = item.get("name") or ""
         if not name or name.startswith("."):
             continue
         mime = item.get("mimeType") or ""
         rel = f"{prefix}/{name}" if prefix else name
+        if len(stats["samples"]) < 20:
+            stats["samples"].append(f"{rel} ({mime})")
 
         if mime == FOLDER_MIME:
-            found.extend(walk_drive(service, item["id"], rel))
+            stats["folders"] += 1
+            found.extend(walk_drive(service, item["id"], rel, stats=stats))
             continue
 
         if mime == SHORTCUT_MIME:
@@ -125,9 +187,11 @@ def walk_drive(service, folder_id: str, prefix: str = "") -> list[tuple[str, dic
             if not target_id:
                 continue
             if target_mime == FOLDER_MIME:
-                found.extend(walk_drive(service, target_id, rel))
+                stats["folders"] += 1
+                found.extend(walk_drive(service, target_id, rel, stats=stats))
                 continue
             if target_mime.startswith(GOOGLE_APP_PREFIX):
+                stats["skipped_native"] += 1
                 print(f"skip google-native shortcut: {rel}", file=sys.stderr)
                 continue
             meta = (
@@ -143,6 +207,7 @@ def walk_drive(service, folder_id: str, prefix: str = "") -> list[tuple[str, dic
             continue
 
         if mime.startswith(GOOGLE_APP_PREFIX):
+            stats["skipped_native"] += 1
             print(f"skip google-native file: {rel}", file=sys.stderr)
             continue
 
@@ -202,12 +267,29 @@ def sync(
     prune: bool,
     bump_cache: bool,
 ) -> int:
+    client_email = str(credentials_info.get("client_email") or "")
     service = build_drive_service(credentials_info)
-    remote_files = walk_drive(service, folder_id)
+    probe_folder(service, folder_id, client_email)
+    stats: dict = {"listed": 0, "folders": 0, "skipped_native": 0, "samples": []}
+    remote_files = walk_drive(service, folder_id, stats=stats)
+    print(
+        f"walk summary: listed={stats['listed']} folders={stats['folders']} "
+        f"downloadable={len(remote_files)} skipped_native={stats['skipped_native']}"
+    )
+    if stats["samples"]:
+        print("sample entries:")
+        for sample in stats["samples"]:
+            print(f"  - {sample}")
     if not remote_files:
         print(
-            "No downloadable files found in the Drive folder. "
-            "Confirm the folder is shared with the service account and contains media.",
+            "No downloadable binary files found under this Drive folder.\n"
+            f"- Auth email: {client_email}\n"
+            f"- Folder id: {folder_id}\n"
+            f"- Items listed (all depths scanned via parents): {stats['listed']}\n"
+            "If listed=0: share the folder (not only a parent link) with that email as Viewer,\n"
+            "  or confirm images live in this folder id.\n"
+            "If listed>0 but downloadable=0: upload real image/video files "
+            "(not Google Docs/Slides-only), matching Beauty/F&B/Ent/LifeStyle paths.",
             file=sys.stderr,
         )
         return 2
