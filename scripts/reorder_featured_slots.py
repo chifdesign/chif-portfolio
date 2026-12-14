@@ -3,8 +3,8 @@
 
 Auth (Drive mode): GOOGLE_SERVICE_ACCOUNT_JSON — needs Editor on the portfolio folder.
 
-Target layout (identity → slot). Latest: 04↔07 Magazine↔Concert (2026-12-11).
-  01 COSMAX · 02 MO:RE · 03 Belfry · 04 Magazine · 05 Brand Film
+Target layout (identity → slot). Latest: 02↔04 MO:RE↔Magazine (2026-12-14).
+  01 COSMAX · 02 Magazine · 03 Belfry · 04 MO:RE · 05 Brand Film
   06 COMMONLABS · 07 Concert · 08 RIIZE · 09 Branding · …
 
 Matching is by project suffix (identity), so the script is idempotent whether
@@ -64,9 +64,9 @@ SLOT_MAP: dict[int, int] = {
 
 FINAL_FOLDERS: dict[int, str] = {
     1: "01_COSMAX",
-    2: "02_MO_RE",
+    2: "02_SKIN1004_Magazine",
     3: "03_Belfry_Whiskey",
-    4: "04_SKIN1004_Magazine",
+    4: "04_MO:RE",
     5: "05_NO力_STUDIO_Brand_Film",
     6: "06_COMMONLABS",
     7: "07_SKIN1004_Concert_poster",
@@ -86,12 +86,14 @@ FINAL_FOLDERS: dict[int, str] = {
 }
 
 # Project suffix → target slot (identity; preferred over current NN_ prefix).
-# 2026-12-11: literal swap 04↔07 (Magazine ↔ Concert poster). Branding stays 09.
+# 2026-12-14: literal swap 02↔04 (MO:RE ↔ SKIN1004 Magazine). Slot 20 stays hidden.
+# MO:RE / MO_RE both accepted (Drive/local use the colon form).
 SUFFIX_TO_SLOT: dict[str, int] = {
     "COSMAX": 1,
-    "MO_RE": 2,
+    "SKIN1004_Magazine": 2,
     "Belfry_Whiskey": 3,
-    "SKIN1004_Magazine": 4,
+    "MO:RE": 4,
+    "MO_RE": 4,
     "NO力_STUDIO_Brand_Film": 5,
     "COMMONLABS": 6,
     "SKIN1004_Concert_poster": 7,

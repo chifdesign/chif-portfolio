@@ -199,9 +199,9 @@ window.SITE = {
     // 두 번째~여섯 번째 작업: d2-1.mp4, d3-1.mp4, d4-1.mp4, d5-1.mp4, d6-1.mp4.
     // 영상 자동 선택은 함께 제공한 index.html에서 실행됩니다.
     { id:'design-one',   sec:'design', featured:'Beauty', tag:'3D motion', title:'COSMAX', sub:'Mineral Sunscreen Visualization', client:'COSMAX', year:'2026.09', imgs:['d1-1','d1-2'], desc:['코스맥스의 수분 기반 미네랄 선크림이 피부 본연의 톤을 살리는 과정을 3D 모션으로 표현했습니다. 성분 입자의 구조에서 시작해 한 방울의 크림이 피부 위에 퍼지는 장면으로 이어지며, 기존 미네랄 선크림의 백탁을 개선한 포뮬러의 투명한 마무리감을 보여줍니다.'], meta:{ Format:'3D Animation, Formulation Visualization' } },
-    { id:'design-two',   sec:'design', featured:'F&B', tag:'Uncategorized', title:'MO:RE', sub:'3D Product Film', client:'—', year:'2026.01', imgs:['d2-1'], desc:['3D Product Film'], meta:{ Format:'—' } },
+    { id:'design-two',   sec:'design', featured:'Beauty', tag:'Editorial', title:'SKIN1004', sub:'Magazine', client:'Client D', year:'2023', imgs:['d2-1','d2-2','d2-3','d2-4','d2-5','d2-6','d2-7'], desc:['짧은 설명.'], meta:{ Format:'Editorial' } },
     { id:'design-three', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Belfry Whiskey', sub:'3D Product Film', client:'—', year:'2026.01', imgs:['d3-1'], desc:['3D Product Film'], meta:{ Format:'—' } },
-    { id:'design-four',  sec:'design', featured:'Beauty', tag:'Editorial', title:'SKIN1004', sub:'Magazine', client:'Client D', year:'2023', imgs:['d4-1','d4-2','d4-3','d4-4','d4-5','d4-6','d4-7'], desc:['짧은 설명.'], meta:{ Format:'Editorial' } },
+    { id:'design-four',  sec:'design', featured:'F&B', tag:'Uncategorized', title:'MO:RE', sub:'3D Product Film', client:'—', year:'2026.01', imgs:['d4-1'], desc:['3D Product Film'], meta:{ Format:'—' } },
     { id:'design-five',  sec:'design', featured:'LifeStyle', tag:'3D motion', title:'NO力 STUDIO', sub:'NO力 Studio Brand Film', client:'NO力 Studio', year:'2025.04', imgs:['d5-1','d5-2','d5-3','d5-4','d5-5'], desc:['소리와 스타일을 담은 청각 보조 기기 브랜드 ‘노력 스튜디오’의 필름 영상.'], meta:{ Format:'Brand Identity · Motion Design · Brand Film' } },
     { id:'design-six',   sec:'design', featured:'Beauty', tag:'Web Design', title:'COMMONLABS', sub:'Key Visual & Web Design', client:'commonlabs', year:'2024.02', imgs:['d6-1','d6-2','d6-3','d6-4','d6-5'], desc:['커먼랩스 브랜드 비주얼과 웹사이트 디자인.'], meta:{ Format:'Brand Identity · Key Visual · Web Design' } },
     // Work 07–20. '—'는 실제 부제·클라이언트·연도·형식으로 교체하세요.
@@ -238,9 +238,9 @@ const FILE_CATS=[['Beauty','Beauty'],['F&B','F&B'],['Ent','Ent.'],['LifeStyle','
 /** Drive/img project folders under Featured/ (slot → folder name). Slot 20 staging omitted. */
 const FEATURED_PROJECT_FOLDERS={
   1:'01_COSMAX',
-  2:'02_MO_RE',
+  2:'02_SKIN1004_Magazine',
   3:'03_Belfry_Whiskey',
-  4:'04_SKIN1004_Magazine',
+  4:'04_MO:RE',
   5:'05_NO力_STUDIO_Brand_Film',
   6:'06_COMMONLABS',
   7:'07_SKIN1004_Concert_poster',
@@ -462,7 +462,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=103',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=104',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];

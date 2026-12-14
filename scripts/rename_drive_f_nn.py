@@ -38,12 +38,12 @@ RENAME_SCOPES = ["https://www.googleapis.com/auth/drive"]
 # Featured titles for logging (slot → title). Slot 20 intentionally empty / hidden.
 FEATURED_TITLES = {
     1: "COSMAX",
-    2: "MO:RE",
+    2: "SKIN1004 Magazine",
     3: "Belfry Whiskey",
-    4: "SKIN1004 Concert",
+    4: "MO:RE",
     5: "NO力 STUDIO Brand Film",
     6: "COMMONLABS",
-    7: "SKIN1004 Magazine",
+    7: "SKIN1004 Concert",
     8: "SM ENT RIIZE",
     9: "NO力 STUDIO Branding",
     10: "The Nostalgia Hotel",

@@ -22,9 +22,9 @@ One parent folder **`Featured`**, with one subfolder per project (slot 20 option
 ```
 Featured/
   01_COSMAX/
-  02_MO_RE/
+  02_SKIN1004_Magazine/
   03_Belfry_Whiskey/
-  04_SKIN1004_Magazine/
+  04_MO:RE/
   05_NO力_STUDIO_Brand_Film/
   06_COMMONLABS/
   07_SKIN1004_Concert_poster/
