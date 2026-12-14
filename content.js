@@ -1699,7 +1699,16 @@ function playIntro(){
   }
   let ended=false,ang=24,tAng=24,lastMove=0,hold=false,holdT=0,mx=innerWidth/2,my=innerHeight/2,lx=mx,ly=my;
   const end=()=>{if(ended)return;ended=true;sl.classList.add('tick');el.classList.add('out','zoom');clearInterval(flip);
-    setTimeout(()=>{el.classList.add('done');document.body.classList.remove('intro-on');if(typeof show==='function')window.__showSec('selected');if(window.__flushAfterIntro)window.__flushAfterIntro()},1050);setTimeout(()=>{el.classList.add('gone');backgroundFilm?.pause()},1700)};
+    setTimeout(()=>{
+      el.classList.add('done');
+      document.body.classList.remove('intro-on');
+      const land=window.__POST_INTRO_SEC||'selected';
+      if(typeof window.__showSec==='function') window.__showSec(land);
+      else if(typeof show==='function') show(land);
+      try{if(location.hash.slice(1)!==land) history.replaceState(null,'','#'+land)}catch(e){}
+      if(window.__flushAfterIntro) window.__flushAfterIntro();
+    },1050);
+    setTimeout(()=>{el.classList.add('gone');backgroundFilm?.pause()},1700)};
   const pairs=(C.intro.pairs&&C.intro.pairs.length)?C.intro.pairs:[[C.brand.name,'']];
   const secI={};Object.values(SECTIONS).forEach((v,i)=>secI[v.label]=i);let k=0,done100=false;
   const setPair=i=>{if(done100)return;k=(i+pairs.length)%pairs.length;const [l,r]=pairs[k];$('#i-wl i').textContent=l;$('#i-wr i').textContent=r;
@@ -1867,8 +1876,13 @@ if(matchMedia('(pointer:fine)').matches){
 /* ---------- start ---------- */
 function fromHash(){const h=location.hash.slice(1);
   const openGrid=new URLSearchParams(location.search).get('view')==='grid';
+  // Under the flash, never reveal About — post-intro landing is Featured.
+  if(document.body.classList.contains('intro-on') && h!=='design' && h!=='selected'){
+    show(window.__POST_INTRO_SEC||'selected');
+    return;
+  }
   if(SECTIONS[h]){show(h);if(h==='design'&&openGrid)window.__openWorkGrid();return}
-  const w=WORKS.find(x=>x.id===h);if(w&&SECTIONS[w.sec])return show(w.sec,{id:w.id});show('selected')}
+  const w=WORKS.find(x=>x.id===h);if(w&&SECTIONS[w.sec])return show(w.sec,{id:w.id});show(window.__POST_INTRO_SEC||'selected')}
 fromHash();addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==SEC&&!(SEC==='strategy'&&S.view[S.cur].id===h))fromHash()});
 setTimeout(()=>document.body.classList.add('ready'),120);
 
