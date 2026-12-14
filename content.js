@@ -1624,17 +1624,15 @@ function playIntro(){
   const counter = $('#i-count');
   if(counter) counter.hidden = true;
   const el=$('#intro'),sl=$('#i-slash');el.className='';sl.className='i-slash';sl.style.transform='';void sl.offsetWidth;document.body.classList.add('intro-on');
+  // Solid black by default. Re-add <video class="intro-film" src="img/chif-intro.mp4" …> in index.html to play film again.
   const backgroundFilm = el.querySelector('.intro-film');
-  // 배경은 img/chif-intro.mp4 파일만 교체하면 바뀝니다.
-  if (backgroundFilm && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (backgroundFilm?.getAttribute('src') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     backgroundFilm.muted = true;
     backgroundFilm.defaultMuted = true;
     backgroundFilm.playsInline = true;
     backgroundFilm.setAttribute('muted', '');
     backgroundFilm.setAttribute('playsinline', '');
     backgroundFilm.setAttribute('webkit-playsinline', '');
-    if (!backgroundFilm.getAttribute('src')) backgroundFilm.src = 'img/chif-intro.mp4';
-    if (!backgroundFilm.getAttribute('poster')) backgroundFilm.poster = 'img/chif-intro.jpg';
     if (backgroundFilm.readyState >= 1 && backgroundFilm.currentTime > 0.05) {
       try{backgroundFilm.currentTime=0}catch(e){}
     }
