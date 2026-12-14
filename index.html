@@ -14,8 +14,6 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon/favicon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="img/favicon/favicon-16x16.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<link rel="preload" as="image" href="img/chif-intro.jpg">
-<link rel="preload" as="video" href="img/chif-intro.mp4" type="video/mp4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
@@ -320,7 +318,7 @@ body[data-sec=design] header{background:#ebebe9;padding-bottom:18px}
 
 
 /* ===== intro splash ===== */
-#intro{position:fixed;inset:0;z-index:100;background:#0b0b0b;color:#ebebe9;overflow:hidden;cursor:pointer}
+#intro{position:fixed;inset:0;z-index:100;background:#000;color:#ebebe9;overflow:hidden;cursor:pointer}
 #intro.out{pointer-events:none}
 #intro.gone{display:none}
 #intro .i-top{position:absolute;left:34px;right:34px;top:24px;display:flex;align-items:flex-start;justify-content:space-between;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
@@ -597,8 +595,7 @@ body[data-sec=design] .d-wrap{padding-top:0}
 </head>
 <body data-sec="consulting" class="intro-on reel-on">
 <div id="intro" aria-label="Intro">
-  <video class="intro-film" src="img/chif-intro.mp4" poster="img/chif-intro.jpg" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
-  <div class="intro-veil" aria-hidden="true"></div>
+  <!-- Re-enable film later: <video class="intro-film" src="img/chif-intro.mp4" poster="img/chif-intro.jpg" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true"></video><div class="intro-veil" aria-hidden="true"></div> -->
   <div class="i-top fade"><img id="i-logo" src="" alt=""><span id="i-topc"></span><span id="i-hint"></span></div>
   <div class="i-word l fade" id="i-wl"><i></i></div>
   <div class="i-word r fade" id="i-wr"><i></i></div>
@@ -754,6 +751,6 @@ body[data-sec=design] .d-wrap{padding-top:0}
   <table class="tbl" id="ct-rows"></table>
 </section>
 
-<script src="content.js?v=98"></script>
+<script src="content.js?v=99"></script>
 </body>
 </html>
