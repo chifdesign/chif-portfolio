@@ -45,12 +45,12 @@ RENAME_SCOPES = ["https://www.googleapis.com/auth/drive"]
 # Slot → Drive-safe project folder basename (NN_Title). Slot 20 staging omitted.
 FEATURED_PROJECT_FOLDERS: dict[int, str] = {
     1: "01_COSMAX",
-    2: "02_MO_RE",
+    2: "02_SKIN1004_Magazine",
     3: "03_Belfry_Whiskey",
-    4: "04_SKIN1004_Concert_poster",
+    4: "04_MO:RE",
     5: "05_NO力_STUDIO_Brand_Film",
     6: "06_COMMONLABS",
-    7: "07_SKIN1004_Magazine",
+    7: "07_SKIN1004_Concert_poster",
     8: "08_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP",
     9: "09_NO力_STUDIO_Branding",
     10: "10_The_Nostalgia_Hotel",
