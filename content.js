@@ -1676,11 +1676,12 @@ function playIntro(){
   const progressBar = $('#i-bar');
   const counter = $('#i-count');
   if(counter) counter.hidden = true;
-  const el=$('#intro'),sl=$('#i-slash'),plane=$('#i-plane');
+  const el=$('#intro'),sl=$('#i-slash');
+  // Avoid restarting CSS slashIn on first boot — that hitch is the stutter people feel.
   const replaying=el.classList.contains('gone')||el.classList.contains('done')||el.classList.contains('out')||el.classList.contains('zoom');
-  if(replaying){el.className='';sl.className='i-slash';sl.style.transform='';if(plane)plane.style.transform=''}
+  if(replaying){el.className='';sl.className='i-slash';sl.style.transform=''}
   document.body.classList.add('intro-on');
-  // Rigid black card over light ground (Tom&Nick flash feel). Optional film still supported.
+  // Solid black by default. Re-add <video class="intro-film" src="img/chif-intro.mp4" …> in index.html to play film again.
   const backgroundFilm = el.querySelector('.intro-film');
   if (backgroundFilm?.getAttribute('src') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     backgroundFilm.muted = true;
@@ -1696,8 +1697,7 @@ function playIntro(){
     backgroundFilm.addEventListener('canplay', startFilm, {once:true});
     startFilm();
   }
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let ended=false,lastMove=0,hold=false,holdT=0,mx=innerWidth/2,my=innerHeight/2,lx=mx,ly=my;
+  let ended=false,ang=24,tAng=24,lastMove=0,hold=false,holdT=0,mx=innerWidth/2,my=innerHeight/2,lx=mx,ly=my;
   const end=()=>{if(ended)return;ended=true;sl.classList.add('tick');el.classList.add('out','zoom');clearInterval(flip);
     setTimeout(()=>{
       el.classList.add('done');
@@ -1716,7 +1716,8 @@ function playIntro(){
   setPair(0);
   const flip=setInterval(()=>{if(performance.now()-lastMove>900)setPair(k+1)},260);
   let shown=0;const t0=performance.now();
-  const trail=$('#i-trail');if(trail)trail.innerHTML='';let tx=null,ty=null;
+  /* slash trail */
+  const trail=$('#i-trail');trail.innerHTML='';let tx=null,ty=null;
   const spawn=(x,y,big)=>{return;const g=document.createElement('span');g.textContent='/';const sz=big?90+Math.random()*80:14+Math.random()*34;
     g.style.cssText=`left:${x}px;top:${y}px;font-size:${sz}px;--r:${(Math.random()-.5)*50}deg;--dx:${(Math.random()-.5)*60}px;--dy:${-20-Math.random()*50}px`;
     trail.appendChild(g);setTimeout(()=>g.remove(),1100)};
@@ -1727,22 +1728,11 @@ function playIntro(){
     const n=Math.min(100,Math.round(shown+.4));
     if (progressBar) progressBar.style.width = n + '%';
     el.style.setProperty('--hold',hold?1:0);
-    lx+=(mx-lx)*.1;ly+=(my-ly)*.1;
-    const nx=lx/innerWidth-.5,ny=ly/innerHeight-.5;
-    // Reveal: full-bleed black → viewport-sized card tilted so light corners show (Tom&Nick) — #37
-    const gp=Math.min((now-t0)/(reduce?120:1100),1),reveal=1-Math.pow(1-gp,3);
-    const baseTilt=22*reveal;
-    const wobble=reduce?0:(Math.sin(now/420)*2.8+Math.sin(now/680)*1.8)*reveal;
-    const slipX=nx*200*reveal,slipY=ny*56*reveal;
-    const tilt=baseTilt+wobble+nx*12*reveal+(hold?2:0);
-    // Start oversized to cover fully; settle near 1 so rotate reveals #e4e4e4 corners
-    const scale=1.45-.42*reveal+(hold?.04:0);
-    if(plane) plane.style.transform=`translate(${slipX}px,${slipY}px) rotate(${tilt}deg) scale(${scale})`;
-    const grow=reveal*(1+(hold?.08:0));
-    sl.classList.add('tick');
-    sl.style.transform=`translate(-50%,-50%) scaleY(${grow})`;
-    $('#i-wl').style.transform='translateY(-50%)';
-    $('#i-wr').style.transform='translateY(-50%)';
+    /* slash follows cursor */
+    if(now-lastMove<1200){const dx=mx-innerWidth/2,dy=my-innerHeight/2;tAng=Math.atan2(dx,-dy)*180/Math.PI;if(tAng>90)tAng-=180;if(tAng<-90)tAng+=180}else tAng=24;
+    ang+=(tAng-ang)*.12;const gp=Math.min((now-t0)/900,1),grow=1-Math.pow(1-gp,3);sl.classList.add('tick');sl.style.transform=`translate(-50%,-50%) rotate(${ang}deg) scaleY(${grow*(1+(hold?.12:0))})`;
+    lx+=(mx-lx)*.08;const px=lx/innerWidth-.5;
+    $('#i-wl').style.transform=`translate(${-px*10}px,-50%)`;$('#i-wr').style.transform=`translate(${-px*10}px,-50%)`;
     if(n>=100&&!done100){done100=true;$('#i-wl i').textContent=C.brand.name;$('#i-wr i').textContent=C.intro.finalRight||'Enter';$$('#i-secs span').forEach(x=>x.classList.remove('on'));
       for(let i=0;i<14;i++)setTimeout(()=>spawn(innerWidth*(.15+Math.random()*.7),innerHeight*(.2+Math.random()*.6),true),i*25);setTimeout(end,hold?150:700)}
     requestAnimationFrame(tick)})();
@@ -1898,12 +1888,17 @@ setTimeout(()=>document.body.classList.add('ready'),120);
 
 }
 
-// Intro: type rides the black card; header uses difference over the slip.
+// Intro text compositing over the background film.
 if (!document.getElementById('chif-intro-text-blend')) {
   const style = document.createElement('style');
   style.id = 'chif-intro-text-blend';
-  style.textContent = `#intro > .i-top { mix-blend-mode:difference; color:#ebebe9; }
-#intro .i-plane-stage :is(.i-word,.i-cap,.i-secs) { mix-blend-mode:normal; color:#ebebe9; opacity:1; }
-#intro .i-plane-stage .i-slash { mix-blend-mode:normal; background:#ebebe9; }`;
+  style.textContent = `#intro > .i-top { mix-blend-mode:normal; }
+#intro .i-top span,
+#intro > :is(.i-word,.i-cap,.i-secs) {
+  mix-blend-mode:normal;
+  color:#ebebe9;
+  opacity:1;
+}
+#intro > .i-slash { mix-blend-mode:normal; background:#ebebe9; }`;
   document.head.appendChild(style);
 }
