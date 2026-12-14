@@ -16,11 +16,10 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=optional" rel="stylesheet">
 <style>
-@font-face{font-family:'KoPub Dotum';src:url(fonts/KoPubDotum-Light.woff2) format('woff2');font-weight:300 400;font-display:swap}
-@font-face{font-family:'KoPub Dotum';src:url(fonts/KoPubDotum-Medium.woff2) format('woff2');font-weight:500;font-display:swap}
-@font-face{font-family:'KoPub Dotum';src:url(fonts/KoPubDotum-Bold.woff2) format('woff2');font-weight:600 800;font-display:swap}
+/* Hangul only — Latin uses Inter Tight. optional avoids mid-splash font swap jank.
+   Loaded after first paint via fonts-deferred (see end of head). */
 :root{
   --bg:#f6f5f2; --ink:#111; --mute:#8a8984; --line:#111;
   --accent:#ff5a1f; --glass:rgba(255,255,255,.42);
@@ -29,8 +28,10 @@
   --serif:var(--ui);
 }
 *{box-sizing:border-box;margin:0;padding:0}
+html{background:#000}
 html,body{height:100%;overflow:hidden}
 body{background:var(--bg);color:var(--ink);font:400 11px/1.4 var(--ui);-webkit-font-smoothing:antialiased;transition:background .8s var(--ease),color .6s}
+body.intro-on{background:#000}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit;text-decoration:none}
 .up{text-transform:uppercase;letter-spacing:.06em}
@@ -89,11 +90,15 @@ body[data-sec=design] footer{display:none}
 /* ---------- ABOUT ---------- */
 #s-consulting{overflow-y:auto;scroll-snap-type:y mandatory;background:transparent}
 #s-selected{overflow-y:auto;background:transparent}
-.c-bg{position:fixed;inset:-10%;z-index:0;overflow:hidden;pointer-events:none}
+.c-bg{position:fixed;inset:-10%;z-index:0;overflow:hidden;pointer-events:none;contain:paint}
 .c-bg img,.c-bg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(48px) saturate(1.25) brightness(var(--dim,1));opacity:0;transform:scale(1.15);transition:opacity 1.2s var(--ease),transform 6s linear}
 .c-bg img.on,.c-bg video.on{opacity:.9;transform:scale(1.05)}
 .c-bg i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.45;animation:drift 18s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(8vw,-6vh) scale(1.2)}}
+/* Freeze expensive ambient compositing under the splash */
+body.intro-on .c-bg{visibility:hidden}
+body.intro-on .c-bg i{animation-play-state:paused}
+.sec:not(.on){content-visibility:hidden;contain-intrinsic-size:100vh 100vw}
 .about-page{position:relative;z-index:1;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;box-sizing:border-box;padding:18vh 34px 14vh;background:transparent;color:#ebebe9}
 .about-sheet,.can-layout,.partner-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6vw}
 .about-title{font:600 clamp(42px,4.8vw,76px)/.92 var(--ui);letter-spacing:-.045em;max-width:7em}
@@ -334,7 +339,7 @@ body[data-sec=design] header{background:#ebebe9;padding-bottom:18px}
 #intro.holding{cursor:grabbing}
 #intro{--intro-bottom:max(28px,env(safe-area-inset-bottom));--slash-height:min(17.5vh,150px);--slash-center:50%;--lower-center:calc(100% - var(--intro-bottom) - min(15.5vh,130px) / 2);isolation:isolate}
 #intro .i-slash{position:absolute;left:50%;top:var(--slash-center);width:0.5px;height:var(--slash-height);background:#ebebe9;transform:translate(-50%,-50%) rotate(24deg) scaleY(0);transform-origin:50% 50%;
-  animation:slashIn .9s .15s cubic-bezier(.77,0,.18,1) forwards;transition:width 1s cubic-bezier(.77,0,.18,1),height 1s cubic-bezier(.77,0,.18,1)}
+  animation:slashIn .9s .15s cubic-bezier(.77,0,.18,1) forwards;transition:width 1s cubic-bezier(.77,0,.18,1),height 1s cubic-bezier(.77,0,.18,1);will-change:transform,width,height;backface-visibility:hidden}
 @keyframes slashIn{to{transform:translate(-50%,-50%) rotate(24deg) scaleY(1)}}
 #intro .i-slash.tick{animation:none;transform:translate(-50%,-50%) rotate(24deg) scaleY(1)}
 #intro .i-word{position:absolute;top:var(--slash-center);transform:translateY(-50%);font:500 clamp(12px,2.35vw,38px)/1 var(--ui);letter-spacing:-.045em;white-space:nowrap;opacity:1}
@@ -360,9 +365,13 @@ body[data-sec=design] header{background:#ebebe9;padding-bottom:18px}
   #intro .i-word.l{right:calc(50% + clamp(22px, 6.5vw, 34px))}
   #intro .i-word.r{left:calc(50% + clamp(22px, 6.5vw, 34px))}
 }
-#intro.done{opacity:0;transition:opacity .6s}
-body.intro-on header,body.intro-on footer{opacity:0}
+#intro.done{opacity:0;transition:opacity .6s;pointer-events:none}
+body.intro-on header,body.intro-on footer{opacity:0;pointer-events:none}
 header,footer{transition:opacity .8s .3s}
+@media (prefers-reduced-motion:reduce){
+  .c-bg i{animation:none}
+  #intro .i-slash{animation-duration:.01ms}
+}
 
 #intro .intro-film {
   position:absolute; inset:0; z-index:0;
@@ -592,6 +601,20 @@ body[data-sec=design] .d-wrap{padding-top:0}
   body[data-sec=design] .d-txt .s{display:none}
 }
 </style>
+<script>
+/* Hangul faces after first paint so splash is not competing with ~3.4MB font I/O */
+requestAnimationFrame(function(){
+  requestAnimationFrame(function(){
+    if(document.getElementById('kopub-faces')) return;
+    var s=document.createElement('style');
+    s.id='kopub-faces';
+    s.textContent="@font-face{font-family:'KoPub Dotum';src:url(fonts/KoPubDotum-Light.woff2) format('woff2');font-weight:300 400;font-display:optional;unicode-range:U+AC00-D7A3,U+1100-11FF,U+3130-318F,U+A960-A97F,U+D7B0-D7FF}"
+      +"@font-face{font-family:'KoPub Dotum';src:url(fonts/KoPubDotum-Medium.woff2) format('woff2');font-weight:500;font-display:optional;unicode-range:U+AC00-D7A3,U+1100-11FF,U+3130-318F,U+A960-A97F,U+D7B0-D7FF}"
+      +"@font-face{font-family:'KoPub Dotum';src:url(fonts/KoPubDotum-Bold.woff2) format('woff2');font-weight:600 800;font-display:optional;unicode-range:U+AC00-D7A3,U+1100-11FF,U+3130-318F,U+A960-A97F,U+D7B0-D7FF}";
+    document.head.appendChild(s);
+  });
+});
+</script>
 </head>
 <body data-sec="consulting" class="intro-on reel-on">
 <div id="intro" aria-label="Intro">
@@ -751,6 +774,6 @@ body[data-sec=design] .d-wrap{padding-top:0}
   <table class="tbl" id="ct-rows"></table>
 </section>
 
-<script src="content.js?v=99"></script>
+<script src="content.js?v=100" defer></script>
 </body>
 </html>
