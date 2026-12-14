@@ -39,11 +39,11 @@ window.SITE = {
        consulting → 흰 배경 About. 왼쪽 제목, 오른쪽 영문·한글
        strategy   → 가로 카드 슬라이더 + 정보 창
        design     → 스크롤 리스트 / 썸네일 그리드                      */
-  navLabel: 'CHIF',
+  navLabel: '',
   sections: {
-    consulting: { label: 'About', color: '#ff5a1f' },
     selected:   { label: 'Featured', color: '#ff5a1f' },
-    design:     { label: 'Work',     color: '#e3337f' }
+    design:     { label: 'Work',     color: '#e3337f' },
+    consulting: { label: 'About', color: '#ff5a1f' }
   },
 
   /* ---------- 3. 인트로(플래시) 페이지 ---------- */
@@ -633,7 +633,7 @@ function discoverFileWorks(){
   return fileWorksPromise;
 }
 const accentOf=w=>w.accent||(SECTIONS[w.sec]&&SECTIONS[w.sec].color)||'#111';
-let SEC='consulting';
+let SEC='selected';
 
 function metaHTML(w){const m=Object.entries(w.meta||{}).map(([k,v])=>`<div class="m"><span>${k}:</span> ${v}</div>`).join('');return w.desc.map(p=>`<p>${p}</p>`).join('')+(m?`<p style="margin-top:9px">${m}</p>`:'')}
 function cover(w){
@@ -853,7 +853,7 @@ function shadeBrightCover(im){
 const esc=t=>String(t==null?'':t);
 document.title=C.brand.title||C.brand.name;
 [$('#logo-img'),$('#i-logo')].forEach(i=>{i.src=C.brand.logo;i.alt=C.brand.name});$('#home').setAttribute('aria-label',C.brand.name);
-$('#nav-lbl').innerHTML=esc(C.navLabel);
+{const nl=$('#nav-lbl');if(nl){if(C.navLabel)nl.innerHTML=esc(C.navLabel);else nl.remove()}}
 {const ig=$('#f-ig');if(C.contact.instagram)ig.href=C.contact.instagram;else ig.remove();$('#f-mail').textContent=C.contact.email}
 {const cc=C.consulting;
  $('#c-whot').textContent=cc.title||'Who we are.';
@@ -1244,8 +1244,8 @@ $$('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));window.__showSec=k=
 $('#home').onclick=e=>{
   e.preventDefault();
   toggleIndex(false);
-  if(document.body.dataset.sec==='consulting'){setNavOpen(false);playIntro();return}
-  show('consulting');
+  if(document.body.dataset.sec==='selected'){setNavOpen(false);playIntro();return}
+  show('selected');
 };
 
 /* ---------- clock ---------- */
@@ -1699,7 +1699,7 @@ function playIntro(){
   }
   let ended=false,ang=24,tAng=24,lastMove=0,hold=false,holdT=0,mx=innerWidth/2,my=innerHeight/2,lx=mx,ly=my;
   const end=()=>{if(ended)return;ended=true;sl.classList.add('tick');el.classList.add('out','zoom');clearInterval(flip);
-    setTimeout(()=>{el.classList.add('done');document.body.classList.remove('intro-on');if(typeof show==='function')window.__showSec('consulting');if(window.__flushAfterIntro)window.__flushAfterIntro()},1050);setTimeout(()=>{el.classList.add('gone');backgroundFilm?.pause()},1700)};
+    setTimeout(()=>{el.classList.add('done');document.body.classList.remove('intro-on');if(typeof show==='function')window.__showSec('selected');if(window.__flushAfterIntro)window.__flushAfterIntro()},1050);setTimeout(()=>{el.classList.add('gone');backgroundFilm?.pause()},1700)};
   const pairs=(C.intro.pairs&&C.intro.pairs.length)?C.intro.pairs:[[C.brand.name,'']];
   const secI={};Object.values(SECTIONS).forEach((v,i)=>secI[v.label]=i);let k=0,done100=false;
   const setPair=i=>{if(done100)return;k=(i+pairs.length)%pairs.length;const [l,r]=pairs[k];$('#i-wl i').textContent=l;$('#i-wr i').textContent=r;
@@ -1868,7 +1868,7 @@ if(matchMedia('(pointer:fine)').matches){
 function fromHash(){const h=location.hash.slice(1);
   const openGrid=new URLSearchParams(location.search).get('view')==='grid';
   if(SECTIONS[h]){show(h);if(h==='design'&&openGrid)window.__openWorkGrid();return}
-  const w=WORKS.find(x=>x.id===h);if(w&&SECTIONS[w.sec])return show(w.sec,{id:w.id});show('consulting')}
+  const w=WORKS.find(x=>x.id===h);if(w&&SECTIONS[w.sec])return show(w.sec,{id:w.id});show('selected')}
 fromHash();addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==SEC&&!(SEC==='strategy'&&S.view[S.cur].id===h))fromHash()});
 setTimeout(()=>document.body.classList.add('ready'),120);
 
