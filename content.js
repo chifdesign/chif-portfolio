@@ -1727,14 +1727,18 @@ function playIntro(){
     const n=Math.min(100,Math.round(shown+.4));
     if (progressBar) progressBar.style.width = n + '%';
     el.style.setProperty('--hold',hold?1:0);
-    lx+=(mx-lx)*.1;ly+=(my-ly)*.1;
+    // Same smoothed lx as the old TEXT/TEXT slash follow — card translate locks to it
+    lx+=(mx-lx)*.08;ly+=(my-ly)*.08;
+    const mid=innerWidth*.5,midY=innerHeight*.5;
     const nx=lx/innerWidth-.5,ny=ly/innerHeight-.5;
-    // Reveal: full-bleed black → viewport-sized card tilted so light corners show (Tom&Nick)
+    // Reveal: full-bleed black → tilted card (Tom&Nick look) whose X tracks slash/lx
     const gp=Math.min((now-t0)/(reduce?120:1100),1),reveal=1-Math.pow(1-gp,3);
     const baseTilt=22*reveal;
     const wobble=reduce?0:(Math.sin(now/420)*2.8+Math.sin(now/680)*1.8)*reveal;
-    const slipX=nx*200*reveal,slipY=ny*56*reveal;
-    const tilt=baseTilt+wobble+nx*12*reveal+(hold?2:0);
+    // 1:1 with prior slash shift (seam ≈ lx); slash sits at stage center so box + slash move as one
+    const slipX=(lx-mid)*reveal;
+    const slipY=(ly-midY)*.22*reveal;
+    const tilt=baseTilt+wobble+nx*8*reveal+(hold?2:0);
     // Start oversized to cover fully; settle near 1 so rotate reveals #e4e4e4 corners
     const scale=1.45-.42*reveal+(hold?.04:0);
     if(plane) plane.style.transform=`translate(${slipX}px,${slipY}px) rotate(${tilt}deg) scale(${scale})`;
