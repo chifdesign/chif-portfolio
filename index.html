@@ -323,9 +323,10 @@ body[data-sec=design] header{background:#ebebe9;padding-bottom:18px}
 
 
 /* ===== intro splash ===== */
-#intro{position:fixed;inset:0;z-index:100;background:#000;color:#ebebe9;overflow:hidden;cursor:pointer}
+#intro{position:fixed;inset:0;z-index:100;background:#ebebe9;color:#ebebe9;overflow:hidden;cursor:pointer}
 #intro.out{pointer-events:none}
 #intro.gone{display:none}
+#intro .i-panel{position:absolute;inset:0;z-index:0;background:#000;pointer-events:none;will-change:clip-path;clip-path:inset(0);backface-visibility:hidden}
 #intro .i-top{position:absolute;left:34px;right:34px;top:24px;display:flex;align-items:flex-start;justify-content:space-between;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
 #intro .i-top img{width:60px;height:auto;aspect-ratio:243 / 75;flex:none;align-self:flex-start;object-fit:contain;filter:brightness(0) invert(92.16%);opacity:1}
 #intro .i-top span{opacity:1;padding-top:4px}
@@ -352,12 +353,13 @@ body[data-sec=design] header{background:#ebebe9;padding-bottom:18px}
 #intro .i-secs span.on::before{content:"● ";font-size:7px;vertical-align:2px}
 #intro .i-count{position:absolute;right:34px;bottom:22px;font:500 clamp(56px,9vw,140px)/.8 var(--ui);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 #intro .i-count small{font-size:1em;letter-spacing:-.05em;margin-left:.04em;opacity:.5}
-#intro .i-bar{position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(243,241,236,.15)}
-#intro .i-bar b{display:block;height:100%;width:0;background:#f3f1ec}
+#intro .i-bar{position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(17,17,17,.12)}
+#intro .i-bar b{display:block;height:100%;width:0;background:#111}
 #intro .i-tag{position:absolute;left:0;right:0;top:calc(50% + min(31vh,260px) + 22px);text-align:center;font-size:11px;letter-spacing:.04em}
 #intro .i-tag b{font-weight:600;letter-spacing:.08em}
 #intro .fade{transition:opacity .5s}
 #intro.zoom .fade{opacity:0}
+#intro.zoom .i-panel{clip-path:inset(0)!important;transition:clip-path .35s cubic-bezier(.77,0,.18,1)}
 #intro.zoom .i-slash{transition:width 1s cubic-bezier(.77,0,.18,1),height 1s cubic-bezier(.77,0,.18,1),transform 1s cubic-bezier(.77,0,.18,1);width:300vmax;height:300vmax;transform:translate(-50%,-50%) rotate(24deg) scaleY(1)!important}
 @media (max-width:820px){
   #intro{--slash-height:calc(clamp(14px, 4vw, 19px) * 2.4);--lower-center:calc(100% - var(--intro-bottom) - clamp(12px, 3.4vw, 16px) * 1.2)}
@@ -371,6 +373,7 @@ header,footer{transition:opacity .8s .3s}
 @media (prefers-reduced-motion:reduce){
   .c-bg i{animation:none}
   #intro .i-slash{animation-duration:.01ms}
+  #intro .i-panel{transition:none}
 }
 
 #intro .intro-film {
@@ -388,11 +391,11 @@ header,footer{transition:opacity .8s .3s}
 #intro > .i-top{mix-blend-mode:normal}
 #intro .i-top span,
 #intro > :is(.i-word,.i-cap,.i-secs){
-  mix-blend-mode:normal;
+  mix-blend-mode:difference;
   color:#ebebe9;
   opacity:1;
 }
-#intro > .i-slash{mix-blend-mode:normal;background:#ebebe9}
+#intro > .i-slash{mix-blend-mode:difference;background:#ebebe9}
 #intro.zoom .i-slash {mix-blend-mode:normal;background-color:#ebebe9}
 /* ===== custom cursor ===== */
 @media (pointer:fine){
@@ -620,6 +623,7 @@ requestAnimationFrame(function(){
 <script>window.__POST_INTRO_SEC='selected';</script>
 <div id="intro" aria-label="Intro">
   <!-- Re-enable film later: <video class="intro-film" src="img/chif-intro.mp4" poster="img/chif-intro.jpg" autoplay muted loop playsinline webkit-playsinline preload="auto" aria-hidden="true"></video><div class="intro-veil" aria-hidden="true"></div> -->
+  <div class="i-panel" id="i-panel" aria-hidden="true"></div>
   <div class="i-top fade"><img id="i-logo" src="" alt=""><span id="i-topc"></span><span id="i-hint"></span></div>
   <div class="i-word l fade" id="i-wl"><i></i></div>
   <div class="i-word r fade" id="i-wr"><i></i></div>
@@ -775,6 +779,6 @@ requestAnimationFrame(function(){
   <table class="tbl" id="ct-rows"></table>
 </section>
 
-<script src="content.js?v=103" defer></script>
+<script src="content.js?v=104" defer></script>
 </body>
 </html>

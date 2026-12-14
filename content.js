@@ -1676,12 +1676,12 @@ function playIntro(){
   const progressBar = $('#i-bar');
   const counter = $('#i-count');
   if(counter) counter.hidden = true;
-  const el=$('#intro'),sl=$('#i-slash');
+  const el=$('#intro'),sl=$('#i-slash'),panel=$('#i-panel');
   // Avoid restarting CSS slashIn on first boot — that hitch is the stutter people feel.
   const replaying=el.classList.contains('gone')||el.classList.contains('done')||el.classList.contains('out')||el.classList.contains('zoom');
-  if(replaying){el.className='';sl.className='i-slash';sl.style.transform=''}
+  if(replaying){el.className='';sl.className='i-slash';sl.style.transform='';if(panel)panel.style.clipPath='inset(0)'}
   document.body.classList.add('intro-on');
-  // Solid black by default. Re-add <video class="intro-film" src="img/chif-intro.mp4" …> in index.html to play film again.
+  // Black panel over light ground. Re-add <video class="intro-film" src="img/chif-intro.mp4" …> in index.html to play film again.
   const backgroundFilm = el.querySelector('.intro-film');
   if (backgroundFilm?.getAttribute('src') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     backgroundFilm.muted = true;
@@ -1698,7 +1698,7 @@ function playIntro(){
     startFilm();
   }
   let ended=false,ang=24,tAng=24,lastMove=0,hold=false,holdT=0,mx=innerWidth/2,my=innerHeight/2,lx=mx,ly=my;
-  const end=()=>{if(ended)return;ended=true;sl.classList.add('tick');el.classList.add('out','zoom');clearInterval(flip);
+  const end=()=>{if(ended)return;ended=true;sl.classList.add('tick');if(panel)panel.style.clipPath='inset(0)';el.classList.add('out','zoom');clearInterval(flip);
     setTimeout(()=>{
       el.classList.add('done');
       document.body.classList.remove('intro-on');
@@ -1728,11 +1728,23 @@ function playIntro(){
     const n=Math.min(100,Math.round(shown+.4));
     if (progressBar) progressBar.style.width = n + '%';
     el.style.setProperty('--hold',hold?1:0);
-    /* slash follows cursor */
+    /* slash follows cursor — black panel seam stays locked to the same X + angle */
     if(now-lastMove<1200){const dx=mx-innerWidth/2,dy=my-innerHeight/2;tAng=Math.atan2(dx,-dy)*180/Math.PI;if(tAng>90)tAng-=180;if(tAng<-90)tAng+=180}else tAng=24;
-    ang+=(tAng-ang)*.12;const gp=Math.min((now-t0)/900,1),grow=1-Math.pow(1-gp,3);sl.classList.add('tick');sl.style.transform=`translate(-50%,-50%) rotate(${ang}deg) scaleY(${grow*(1+(hold?.12:0))})`;
-    lx+=(mx-lx)*.08;const px=lx/innerWidth-.5;
-    $('#i-wl').style.transform=`translate(${-px*10}px,-50%)`;$('#i-wr').style.transform=`translate(${-px*10}px,-50%)`;
+    ang+=(tAng-ang)*.12;const gp=Math.min((now-t0)/900,1),grow=1-Math.pow(1-gp,3);
+    lx+=(mx-lx)*.08;
+    const mid=innerWidth*.5;
+    const coverX=innerWidth+Math.abs(Math.tan(ang*Math.PI/180))*innerHeight*.55;
+    const seam=coverX+(lx-coverX)*grow;
+    const shift=seam-mid;
+    const scaleY=grow*(1+(hold?.12:0));
+    sl.classList.add('tick');
+    sl.style.transform=`translate(calc(-50% + ${shift}px),-50%) rotate(${ang}deg) scaleY(${scaleY})`;
+    $('#i-wl').style.transform=`translate(${shift}px,-50%)`;
+    $('#i-wr').style.transform=`translate(${shift}px,-50%)`;
+    if(panel){
+      const skew=Math.tan(ang*Math.PI/180)*(innerHeight*.5);
+      panel.style.clipPath=`polygon(-5% -5%, ${seam+skew}px -5%, ${seam-skew}px 105%, -5% 105%)`;
+    }
     if(n>=100&&!done100){done100=true;$('#i-wl i').textContent=C.brand.name;$('#i-wr i').textContent=C.intro.finalRight||'Enter';$$('#i-secs span').forEach(x=>x.classList.remove('on'));
       for(let i=0;i<14;i++)setTimeout(()=>spawn(innerWidth*(.15+Math.random()*.7),innerHeight*(.2+Math.random()*.6),true),i*25);setTimeout(end,hold?150:700)}
     requestAnimationFrame(tick)})();
@@ -1888,17 +1900,17 @@ setTimeout(()=>document.body.classList.add('ready'),120);
 
 }
 
-// Intro text compositing over the background film.
+// Intro text stays readable on black panel and revealed white ground.
 if (!document.getElementById('chif-intro-text-blend')) {
   const style = document.createElement('style');
   style.id = 'chif-intro-text-blend';
   style.textContent = `#intro > .i-top { mix-blend-mode:normal; }
 #intro .i-top span,
 #intro > :is(.i-word,.i-cap,.i-secs) {
-  mix-blend-mode:normal;
+  mix-blend-mode:difference;
   color:#ebebe9;
   opacity:1;
 }
-#intro > .i-slash { mix-blend-mode:normal; background:#ebebe9; }`;
+#intro > .i-slash { mix-blend-mode:difference; background:#ebebe9; }`;
   document.head.appendChild(style);
 }
