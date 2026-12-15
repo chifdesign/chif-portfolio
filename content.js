@@ -33,6 +33,34 @@ window.SITE = {
     instagramHandle: '@chif_design'
   },
 
+  /* ---------- Contact 문의 폼 ----------
+     submit: 'mailto' — 메일 앱으로 문의 내용을 보냅니다.
+     formEndpoint가 있으면 그 URL로 POST(Formspree 등)합니다. */
+  inquiry: {
+    title: '브랜드 디자인 / 협업 문의',
+    services: [
+      '브랜드 전략 · 아이덴티티 · 패키지 · 2D·3D 비주얼 · 캠페인 · 공간·VMD',
+      '브랜딩 · 모션 그래픽'
+    ],
+    submit: 'mailto',
+    formEndpoint: '',
+    privacyTitle: '개인정보 수집·이용 동의',
+    privacyHtml: [
+      '<h3>수집 항목</h3>',
+      '<p>브랜드/프로젝트명, 이메일, 예산, 의뢰 내용.</p>',
+      '<h3>수집 목적</h3>',
+      '<p>프로젝트 문의 응대, 협업 가능 여부 확인, 견적·일정 안내.</p>',
+      '<h3>보유 기간</h3>',
+      '<p>문의 처리 완료 후 1년, 또는 관련 법령이 정한 기간. 동의 철회 시 지체 없이 파기합니다.</p>',
+      '<h3>동의 거부</h3>',
+      '<p>동의를 거부하실 수 있으나, 이 경우 문의 접수가 어렵습니다.</p>'
+    ].join(''),
+    successMailto: '메일 앱이 열리면 내용을 확인한 뒤 전송해 주세요.',
+    successEndpoint: '문의가 접수되었습니다. 빠르게 회신드리겠습니다.',
+    errorIncomplete: '필수 항목을 모두 입력하고 개인정보 수집에 동의해 주세요.',
+    errorEmail: '올바른 이메일 주소를 입력해 주세요.'
+  },
+
   /* ---------- 2. 섹션 이름·포인트 색 ----------
      키(consulting / strategy / design)는 화면 레이아웃 종류라서 바꾸지 말고,
      label만 원하는 이름으로 바꾸세요. (예: 'Work', 'Lab', 'Archive')
@@ -139,7 +167,7 @@ window.SITE = {
     }
   },
 
-  contactHeadline: 'Let’s make something <i>together</i>.',
+  contactHeadline: '브랜드 디자인 / 협업 문의',
 
   /* ---------- 6. (선택) Featured 카드 세로 띠에 넣을 클라이언트 로고 ----------
      client 이름에 키워드가 들어가면 브랜드명 대신 이 로고(세로로 돌린 PNG)가 들어갑니다. */
@@ -1188,9 +1216,105 @@ document.title=C.brand.title||C.brand.name;
  $('#ab-rows').innerHTML=(ab.rows||[]).map(([a,b])=>`<tr><td class="up">${a}</td><td>${b}</td></tr>`).join('');
  if(ab.image){$('#ab-img').src=ab.image;$('#ab-img').alt=C.brand.person}else $('#ab-img').remove();
  if(ab.record){$('#ab-rec-tab').textContent=ab.record.tab||'Record';$('#rec-h').innerHTML=esc(ab.record.headline);$('#rec-foot').innerHTML=esc(ab.record.footnote)}else $('#ab-tabs').remove()}
-$('#ct-rows').innerHTML=`<tr><td class="up">Email</td><td>${esc(C.contact.email)} &nbsp;<button class="hov up" id="copy">Copy</button> <span id="copied" class="up"></span></td></tr>`
-  +(C.contact.instagram?`<tr><td class="up">Instagram</td><td><a class="hov" href="${C.contact.instagram}" target="_blank" rel="noopener">${esc(C.contact.instagramHandle||'Instagram')}</a></td></tr>`:'')
-  +(C.location.basedIn?`<tr><td class="up">Based in</td><td>${esc(C.location.basedIn)}</td></tr>`:'');
+/* ---------- Contact inquiry form ---------- */
+const INQ=C.inquiry||{};
+const openContact=()=>{
+  const w=$('#contact');
+  if(!w)return;
+  w.classList.remove('dragged');
+  w.style.left=w.style.top='';
+  w.classList.add('open');
+  setNavOpen(false);
+  setViewing('Contact / Inquiry');
+  const first=$('#ct-agree')||$('#ct-brand');
+  if(first)setTimeout(()=>first.focus(),60);
+};
+const closeContact=()=>{
+  const w=$('#contact');
+  const wasOpen=w&&w.classList.contains('open');
+  if(w)w.classList.remove('open');
+  closePrivacy();
+  if(wasOpen&&SECTIONS[SEC])setViewing(SECTIONS[SEC].label+' / Overview');
+};
+const openPrivacy=()=>{
+  const p=$('#ct-policy');
+  if(!p)return;
+  p.hidden=false;
+  requestAnimationFrame(()=>p.classList.add('open'));
+};
+const closePrivacy=()=>{
+  const p=$('#ct-policy');
+  if(!p)return;
+  p.classList.remove('open');
+  setTimeout(()=>{if(!p.classList.contains('open'))p.hidden=true},320);
+};
+{const title=INQ.title||C.contactHeadline||'Contact';
+  $('#ct-title').textContent=title.replace(/<[^>]+>/g,'');
+  $('#ct-services').innerHTML=(INQ.services||[]).map(line=>`<p>${esc(line)}</p>`).join('');
+  const metaBits=[`<a class="hov" href="mailto:${esc(C.contact.email)}">${esc(C.contact.email)}</a>`];
+  if(C.location.basedIn)metaBits.push(esc(C.location.basedIn));
+  $('#ct-meta').innerHTML=metaBits.join(' · ');
+  $('#ct-policy-title').textContent=INQ.privacyTitle||'개인정보 수집·이용 동의';
+  $('#ct-policy-body').innerHTML=INQ.privacyHtml||'';
+  $('#ct-policy-open').onclick=e=>{e.preventDefault();openPrivacy()};
+  $('#ct-policy-close').onclick=()=>closePrivacy();
+  $('#ct-policy').addEventListener('click',e=>{if(e.target===$('#ct-policy'))closePrivacy()});
+  const statusEl=$('#ct-status');
+  const setStatus=(msg,kind='')=>{statusEl.textContent=msg||'';statusEl.className='ct-status'+(kind?' '+kind:'')};
+  const validEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v||'').trim());
+  $('#ct-form').addEventListener('input',()=>setStatus(''));
+  $('#ct-form').addEventListener('change',()=>setStatus(''));
+  $('#ct-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const agree=$('#ct-agree').checked;
+    const brand=$('#ct-brand').value.trim();
+    const email=$('#ct-email').value.trim();
+    const budget=$('#ct-budget').value.trim();
+    const message=$('#ct-message').value.trim();
+    if(!agree||!brand||!email||!budget||!message){setStatus(INQ.errorIncomplete||'필수 항목을 확인해 주세요.','err');return}
+    if(!validEmail(email)){setStatus(INQ.errorEmail||'올바른 이메일을 입력해 주세요.','err');return}
+    const payload={
+      brand,
+      email,
+      budget:budget.replace(/\s*원$/,'')+'원',
+      message,
+      agree:'yes',
+      source:location.href
+    };
+    const endpoint=String(INQ.formEndpoint||'').trim();
+    if(endpoint){
+      setStatus('보내는 중…');
+      try{
+        const res=await fetch(endpoint,{
+          method:'POST',
+          headers:{'Content-Type':'application/json','Accept':'application/json'},
+          body:JSON.stringify(payload)
+        });
+        if(!res.ok)throw new Error('bad status');
+        setStatus(INQ.successEndpoint||'문의가 접수되었습니다.','ok');
+        $('#ct-form').reset();
+      }catch(err){
+        setStatus('전송에 실패했습니다. 이메일로 직접 문의해 주세요.','err');
+      }
+      return;
+    }
+    const subject=`[CHIF 문의] ${brand}`;
+    const body=[
+      `브랜드/프로젝트: ${brand}`,
+      `이메일: ${email}`,
+      `예산: ${payload.budget}`,
+      '',
+      '의뢰 내용:',
+      message,
+      '',
+      `개인정보 수집동의: 예`,
+      `페이지: ${location.href}`
+    ].join('\n');
+    const mailto=`mailto:${encodeURIComponent(C.contact.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href=mailto;
+    setStatus(INQ.successMailto||'메일 앱이 열리면 전송해 주세요.','ok');
+  });
+}
 const stripLogo=w=>{const m=Object.entries(C.stripLogos||{}).find(([k])=>String(w.client).includes(k));return m?`<img class="ed-logo" src="${m[1]}" alt="${m[0]}">`:`<span>${esc(C.brand.name)}</span>`};
 
 /* ---------- sections nav / switching ---------- */
@@ -1201,10 +1325,21 @@ Object.entries(SECTIONS).forEach(([k,v])=>{
   b.innerHTML=`${v.label}<sup>${pad((k==='selected'?inFeatured():bySec(k)).length)}</sup>`;b.onclick=()=>show(k);secNav.appendChild(b);
   const m=document.createElement('button');m.dataset.sec=k;m.textContent=v.label;m.onclick=()=>show(k);sheetNav.appendChild(m);
 });
+{const ctNav=document.createElement('button');ctNav.className='hov';ctNav.dataset.open='contact';ctNav.textContent='Contact';
+  ctNav.onclick=e=>{e.preventDefault();if(location.hash!=='#contact')location.hash='contact';else openContact()};
+  secNav.appendChild(ctNav);
+  const ctSheet=document.createElement('button');ctSheet.dataset.open='contact';ctSheet.textContent='Contact';
+  ctSheet.onclick=e=>{e.preventDefault();if(location.hash!=='#contact')location.hash='contact';else openContact()};
+  sheetNav.appendChild(ctSheet);
+}
 const navToggle=$('#nav-toggle');
 const setNavOpen=open=>{document.body.classList.toggle('nav-open',open);navToggle.setAttribute('aria-expanded',open?'true':'false')};
 navToggle.onclick=()=>setNavOpen(!document.body.classList.contains('nav-open'));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')setNavOpen(false)});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if($('#ct-policy')&&$('#ct-policy').classList.contains('open')){closePrivacy();return}
+  setNavOpen(false);
+});
 function setViewing(t){$('#viewing').textContent='Viewing: '+t}
 const workThumbnail = '#d-grid .sq, #d-reel .im';
 function updateWorkViewing(element) {
@@ -1224,6 +1359,7 @@ function setAccent(c){document.documentElement.style.setProperty('--accent',c)}
 function show(k,opts={}){
   $('#s-design').hidden = k !== 'design';
   if ($('#index').classList.contains('open')) toggleIndex(false);
+  closeContact();
   peek.classList.remove('on');
   peek.replaceChildren();
   SEC=k;document.body.dataset.sec=k;
@@ -1592,8 +1728,25 @@ function draggable(win,handle){
   handle.addEventListener('pointerup',()=>on=false);
 }
 draggable($('#panel'),$('#bar'));$$('.win').forEach(w=>draggable(w,w.querySelector('.bar')));
-$$('[data-open]').forEach(b=>b.addEventListener('click',()=>{const w=$('#'+b.dataset.open);w.classList.remove('dragged');w.style.left=w.style.top='';w.classList.add('open')}));
-$$('[data-close]').forEach(b=>b.onclick=()=>{b.closest('.win').classList.remove('open');if(SEC!=='strategy')setAccent(SECTIONS[SEC].color)});
+$$('[data-open]').forEach(b=>b.addEventListener('click',e=>{
+  if(b.dataset.open==='contact'){
+    e.preventDefault();
+    if(location.hash!=='#contact')location.hash='contact';
+    else openContact();
+    return;
+  }
+  const w=$('#'+b.dataset.open);w.classList.remove('dragged');w.style.left=w.style.top='';w.classList.add('open');
+}));
+$$('[data-close]').forEach(b=>b.onclick=()=>{
+  const win=b.closest('.win');
+  if(win&&win.id==='contact'){
+    closeContact();
+    if(location.hash==='#contact')history.replaceState(null,'',location.pathname+location.search+(SEC?('#'+SEC):''));
+  }else{
+    win.classList.remove('open');
+  }
+  if(SEC!=='strategy')setAccent(SECTIONS[SEC].color);
+});
 
 /* About — record tab (content.js → about.record) */
 if(C.about.record){afterIntro(()=>{const R=C.about.record,SK=R.years||[];
@@ -1607,7 +1760,6 @@ if(C.about.record){afterIntro(()=>{const R=C.about.record,SK=R.years||[];
  cats.forEach(c=>{const b=document.createElement('button');b.textContent=c;if(c==='All')b.className='on';b.onclick=()=>{f=c;$$('#sk-filter button').forEach(x=>x.classList.toggle('on',x===b));draw()};$('#sk-filter').appendChild(b)});draw();
  $$('[data-ab]').forEach(b=>b.onclick=()=>{const sk=b.dataset.ab==='sk';$$('[data-ab]').forEach(x=>x.classList.toggle('on',x===b));$('#ab-profile').hidden=sk;$('#ab-sk').hidden=!sk;$('#about').classList.toggle('wide',sk)});
 })}
-$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(C.contact.email);$('#copied').textContent='Copied'}catch(e){$('#copied').textContent='Select & copy'}setTimeout(()=>$('#copied').textContent='',1800)};
 
 const peek=$('#peek');
 afterIntro(()=>{
@@ -1655,11 +1807,23 @@ function toggleIndex(f){const o=$('#index'),open=f===undefined?!o.classList.cont
 $('#f-index').onclick=()=>toggleIndex();$('#p-index').onclick=()=>toggleIndex(true);
 
 addEventListener('keydown',e=>{
+  const tag=(e.target&&e.target.tagName||'').toLowerCase();
+  const typing=tag==='input'||tag==='textarea'||tag==='select'||(e.target&&e.target.isContentEditable);
+  if(typing&&e.key!=='Escape')return;
   const vOpen=$('#viewer').classList.contains('open');
   if(e.key==='ArrowRight'){vOpen?$('#v-next').click():SEC==='strategy'&&S.go(S.cur+1)}
   if(e.key==='ArrowLeft'){vOpen?$('#v-prev').click():SEC==='strategy'&&S.go(S.cur-1)}
   if(e.key==='i'||e.key==='I')toggleIndex();
-  if(e.key==='Escape'){toggleIndex(false);$$('.win.open').forEach(w=>w.classList.remove('open'))}
+  if(e.key==='Escape'){
+    if($('#ct-policy')&&$('#ct-policy').classList.contains('open')){closePrivacy();return}
+    toggleIndex(false);
+    const contactOpen=$('#contact')&&$('#contact').classList.contains('open');
+    if(contactOpen){
+      closeContact();
+      if(location.hash==='#contact')history.replaceState(null,'',location.pathname+location.search+(SEC?('#'+SEC):''));
+    }
+    $$('.win.open').forEach(w=>w.classList.remove('open'));
+  }
   if(/^[1-9]$/.test(e.key)&&!vOpen){const key=Object.keys(SECTIONS)[+e.key-1];if(key)show(key)}
 });
 addEventListener('resize',()=>S.layout());
@@ -1877,13 +2041,20 @@ if(matchMedia('(pointer:fine)').matches){
 function fromHash(){const h=location.hash.slice(1);
   const openGrid=new URLSearchParams(location.search).get('view')==='grid';
   // Under the flash, never reveal About — post-intro landing is Featured.
-  if(document.body.classList.contains('intro-on') && h!=='design' && h!=='selected'){
+  if(document.body.classList.contains('intro-on') && h!=='design' && h!=='selected' && h!=='contact'){
     show(window.__POST_INTRO_SEC||'selected');
     return;
   }
+  if(h==='contact'){
+    if(!SECTIONS[SEC])show(window.__POST_INTRO_SEC||'selected');
+    afterIntro(openContact);
+    if(!document.body.classList.contains('intro-on'))openContact();
+    return;
+  }
+  closeContact();
   if(SECTIONS[h]){show(h);if(h==='design'&&openGrid)window.__openWorkGrid();return}
   const w=WORKS.find(x=>x.id===h);if(w&&SECTIONS[w.sec])return show(w.sec,{id:w.id});show(window.__POST_INTRO_SEC||'selected')}
-fromHash();addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h!==SEC&&!(SEC==='strategy'&&S.view[S.cur].id===h))fromHash()});
+fromHash();addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h==='contact'||h!==SEC&&!(SEC==='strategy'&&S.view[S.cur].id===h))fromHash()});
 setTimeout(()=>document.body.classList.add('ready'),120);
 
 }
