@@ -1739,10 +1739,11 @@ $$('[data-open]').forEach(b=>b.addEventListener('click',e=>{
 }));
 $$('[data-close]').forEach(b=>b.onclick=()=>{
   const win=b.closest('.win');
-  win.classList.remove('open');
   if(win&&win.id==='contact'){
-    closePrivacy();
+    closeContact();
     if(location.hash==='#contact')history.replaceState(null,'',location.pathname+location.search+(SEC?('#'+SEC):''));
+  }else{
+    win.classList.remove('open');
   }
   if(SEC!=='strategy')setAccent(SECTIONS[SEC].color);
 });
@@ -1817,11 +1818,11 @@ addEventListener('keydown',e=>{
     if($('#ct-policy')&&$('#ct-policy').classList.contains('open')){closePrivacy();return}
     toggleIndex(false);
     const contactOpen=$('#contact')&&$('#contact').classList.contains('open');
-    $$('.win.open').forEach(w=>w.classList.remove('open'));
     if(contactOpen){
-      closePrivacy();
+      closeContact();
       if(location.hash==='#contact')history.replaceState(null,'',location.pathname+location.search+(SEC?('#'+SEC):''));
     }
+    $$('.win.open').forEach(w=>w.classList.remove('open'));
   }
   if(/^[1-9]$/.test(e.key)&&!vOpen){const key=Object.keys(SECTIONS)[+e.key-1];if(key)show(key)}
 });
