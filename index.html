@@ -474,7 +474,58 @@ body.reel-dark .r-hint{color:#ebebe9}
 .win.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
 .win .scroll{overflow:auto}
 .win h2{font:500 28px/1.15 var(--ui);padding:16px 12px 14px;letter-spacing:-.01em}
-#contact{background:rgba(255,255,255,.85)}
+#contact{background:#fff;border:1px solid rgba(17,17,17,.12);width:min(560px,94vw);max-height:min(92vh,920px);box-shadow:0 18px 48px rgba(17,17,17,.08)}
+#contact.glass{-webkit-backdrop-filter:none;backdrop-filter:none}
+#contact .bar{border-bottom:1px solid rgba(17,17,17,.1);min-height:40px}
+#contact .bar .grow{font-size:11px;letter-spacing:.08em;opacity:.55}
+#contact .scroll{padding:28px 28px 32px;overflow:auto}
+.ct-title{font:600 clamp(28px,4.2vw,40px)/1.15 var(--ui);letter-spacing:-.035em;color:#111;word-break:keep-all}
+.ct-services{margin-top:14px;display:grid;gap:4px;font:400 13px/1.45 var(--ui);color:rgba(17,17,17,.55);letter-spacing:-.01em;word-break:keep-all}
+#ct-form{margin-top:28px;display:grid;gap:22px}
+.ct-field{display:grid;gap:8px}
+.ct-label{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font:600 13px/1.3 var(--ui);color:#111;letter-spacing:-.01em}
+.ct-req{color:#e10600;font-weight:600}
+.ct-policy-link{font:400 12px/1.3 var(--ui);color:rgba(17,17,17,.4);letter-spacing:0;text-decoration:underline;text-underline-offset:2px}
+.ct-policy-link:hover{color:#111}
+.ct-check{display:flex;align-items:center;gap:10px;font:400 14px/1.35 var(--ui);color:#111;cursor:pointer;user-select:none}
+.ct-check input{width:16px;height:16px;accent-color:#111;flex:0 0 auto}
+.ct-input,.ct-area{width:100%;border:1px solid rgba(17,17,17,.18);border-radius:8px;background:#fff;color:#111;font:400 14px/1.4 var(--ui);padding:12px 14px;outline:none;transition:border-color .25s var(--ease),box-shadow .25s var(--ease)}
+.ct-input::placeholder,.ct-area::placeholder{color:rgba(17,17,17,.35)}
+.ct-input:focus,.ct-area:focus{border-color:rgba(17,17,17,.55);box-shadow:0 0 0 3px rgba(17,17,17,.06)}
+.ct-budget{position:relative}
+.ct-budget .ct-input{padding-right:42px}
+.ct-budget-suffix{position:absolute;right:14px;top:50%;transform:translateY(-50%);font:500 14px/1 var(--ui);color:rgba(17,17,17,.45);pointer-events:none}
+.ct-area{min-height:140px;resize:vertical}
+.ct-actions{display:flex;flex-direction:column;align-items:stretch;gap:12px;margin-top:4px}
+.ct-actions-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.ct-meta{font:400 12px/1.4 var(--ui);color:rgba(17,17,17,.45)}
+.ct-meta a{text-decoration:underline;text-underline-offset:2px}
+.ct-submit{appearance:none;border:0;border-radius:999px;background:#111;color:#ebebe9;font:500 13px/1 var(--ui);letter-spacing:.02em;padding:14px 22px;cursor:pointer;transition:background .25s var(--ease),transform .25s var(--ease)}
+.ct-submit:hover{background:#2a2a2a}
+.ct-submit:active{transform:scale(.98)}
+.ct-status{min-height:1.2em;font:400 12px/1.4 var(--ui);color:rgba(17,17,17,.55)}
+.ct-status.err{color:#e10600}
+.ct-status.ok{color:#1a7a3c}
+#ct-policy{position:fixed;inset:0;z-index:36;display:grid;place-items:center;padding:24px;background:rgba(11,11,11,.42);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s var(--ease),visibility 0s .3s}
+#ct-policy.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s var(--ease),visibility 0s}
+.ct-policy-card{width:min(520px,94vw);max-height:min(80vh,640px);background:#fff;border:1px solid rgba(17,17,17,.12);border-radius:12px;display:flex;flex-direction:column;box-shadow:0 18px 48px rgba(17,17,17,.16);transform:translateY(8px);transition:transform .35s var(--ease)}
+#ct-policy.open .ct-policy-card{transform:none}
+.ct-policy-card .bar{border-bottom:1px solid rgba(17,17,17,.1)}
+.ct-policy-body{padding:20px 22px 26px;overflow:auto;font:400 13px/1.65 var(--ui);color:rgba(17,17,17,.78);word-break:keep-all}
+.ct-policy-body h3{font:600 15px/1.3 var(--ui);color:#111;margin:18px 0 8px}
+.ct-policy-body h3:first-child{margin-top:0}
+.ct-policy-body ul{margin:8px 0 0 1.1em}
+.ct-policy-body li{margin-top:4px}
+nav.sections button[data-open=contact] sup{display:none}
+@media(max-width:820px){
+  #contact{width:min(100vw - 24px,560px);max-height:min(88vh,920px)}
+  #contact .scroll{padding:22px 18px 26px}
+  .ct-title{font-size:clamp(24px,7vw,32px)}
+  .ct-services{font-size:12px}
+  .ct-area{min-height:120px}
+  .ct-actions-row{align-items:stretch;flex-direction:column}
+  .ct-submit{width:100%;justify-content:center;text-align:center}
+}
 .win h2 i{font-style:normal}
 .win .txt{padding:12px;font-size:11.5px;line-height:1.6;word-break:keep-all}
 .tbl{width:100%;border-collapse:collapse}
@@ -770,11 +821,56 @@ requestAnimationFrame(function(){
   </div>
 </section>
 
-<section class="win glass" id="contact" style="width:min(400px,92vw)">
-  <div class="row bar up"><span class="grow">Contact</span><button data-close>✕</button></div>
-  <table class="tbl" id="ct-rows"></table>
+<section class="win glass" id="contact" role="dialog" aria-labelledby="ct-title" aria-modal="true">
+  <div class="row bar up"><span class="grow">Contact</span><button data-close type="button" aria-label="Close">✕</button></div>
+  <div class="scroll">
+    <h2 class="ct-title" id="ct-title"></h2>
+    <div class="ct-services" id="ct-services"></div>
+    <form id="ct-form" novalidate>
+      <div class="ct-field">
+        <div class="ct-label">
+          <span>개인정보 수집동의 <span class="ct-req" aria-hidden="true">*</span></span>
+          <button type="button" class="ct-policy-link" id="ct-policy-open">전문보기</button>
+        </div>
+        <label class="ct-check"><input type="checkbox" id="ct-agree" name="agree" required><span>네 동의합니다.</span></label>
+      </div>
+      <div class="ct-field">
+        <label class="ct-label" for="ct-brand">브랜드/프로젝트 명 <span class="ct-req" aria-hidden="true">*</span></label>
+        <input class="ct-input" id="ct-brand" name="brand" type="text" autocomplete="organization" required placeholder="브랜드 혹은 프로젝트 이름을 입력해주세요.">
+      </div>
+      <div class="ct-field">
+        <label class="ct-label" for="ct-email">이메일 <span class="ct-req" aria-hidden="true">*</span></label>
+        <input class="ct-input" id="ct-email" name="email" type="email" autocomplete="email" required placeholder="담당자님 이메일을 입력해주세요.">
+      </div>
+      <div class="ct-field">
+        <label class="ct-label" for="ct-budget">예산 <span class="ct-req" aria-hidden="true">*</span></label>
+        <div class="ct-budget">
+          <input class="ct-input" id="ct-budget" name="budget" type="text" inputmode="numeric" required placeholder="대략적인 예산 or 미정 시 0원 입력" aria-describedby="ct-budget-suffix">
+          <span class="ct-budget-suffix" id="ct-budget-suffix">원</span>
+        </div>
+      </div>
+      <div class="ct-field">
+        <label class="ct-label" for="ct-message">의뢰 내용 <span class="ct-req" aria-hidden="true">*</span></label>
+        <textarea class="ct-area" id="ct-message" name="message" required placeholder="의뢰 내용을 입력해주세요."></textarea>
+      </div>
+      <div class="ct-actions">
+        <div class="ct-actions-row">
+          <p class="ct-meta" id="ct-meta"></p>
+          <button class="ct-submit" type="submit">문의 보내기</button>
+        </div>
+        <p class="ct-status" id="ct-status" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </div>
 </section>
 
-<script src="content.js?v=108" defer></script>
+<div id="ct-policy" role="dialog" aria-labelledby="ct-policy-title" aria-modal="true" hidden>
+  <div class="ct-policy-card">
+    <div class="row bar up"><span class="grow" id="ct-policy-title">개인정보 수집·이용 동의</span><button type="button" id="ct-policy-close" aria-label="Close">✕</button></div>
+    <div class="ct-policy-body" id="ct-policy-body"></div>
+  </div>
+</div>
+
+<script src="content.js?v=109" defer></script>
 </body>
 </html>
