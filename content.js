@@ -911,7 +911,7 @@ function paintFeatBleed(box, url){
   tip.decoding='async';
   tip.onload=()=>{
     if(!bleed.isConnected) return;
-    const max=192;
+    const max=320;
     const nw=tip.naturalWidth||max, nh=tip.naturalHeight||max;
     const scale=Math.min(1, max/Math.max(nw,nh));
     const cw=Math.max(1, Math.round(nw*scale));
