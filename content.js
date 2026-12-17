@@ -490,7 +490,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=112',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=113',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];
@@ -900,20 +900,38 @@ function clearFeatArm(box){
   clearTimeout(box._featArm);
   box._featArm=0;
 }
+/* Blur only needs ~192px color; painting 4K thumbs through filter:blur is a main-thread tax. */
+function paintFeatBleed(box, url){
+  if(!box||!url) return null;
+  const bleed=document.createElement('canvas');
+  bleed.className='feat-bleed';
+  bleed.setAttribute('aria-hidden','true');
+  box.append(bleed);
+  const tip=new Image();
+  tip.decoding='async';
+  tip.onload=()=>{
+    if(!bleed.isConnected) return;
+    const max=192;
+    const nw=tip.naturalWidth||max, nh=tip.naturalHeight||max;
+    const scale=Math.min(1, max/Math.max(nw,nh));
+    const cw=Math.max(1, Math.round(nw*scale));
+    const ch=Math.max(1, Math.round(nh*scale));
+    bleed.width=cw; bleed.height=ch;
+    try{
+      const ctx=bleed.getContext('2d',{alpha:false});
+      if(ctx) ctx.drawImage(tip,0,0,cw,ch);
+    }catch(e){}
+  };
+  tip.src=url;
+  return bleed;
+}
 function mountFeatBleed(box, {src, isVideo, title, thumb, delayMs=0}){
   if(!box||!src) return;
   clearFeatArm(box);
   const poster=thumb?`img/${thumb}`:'';
   if(isVideo){
     // Permanent still bleed — avoids a second 20–35MB video decode for letterbox color.
-    if(thumb){
-      const bleed=new Image();
-      bleed.className='feat-bleed';
-      bleed.alt='';
-      bleed.decoding='async';
-      bleed.src=poster;
-      box.append(bleed);
-    }
+    if(poster) paintFeatBleed(box, poster);
     const main=makeFeatVideo(poster);
     main.className='feat-main';
     main.setAttribute('aria-label', title||'');
@@ -930,16 +948,13 @@ function mountFeatBleed(box, {src, isVideo, title, thumb, delayMs=0}){
     if(delayMs>0) box._featArm=setTimeout(arm, delayMs);
     else arm();
   }else{
-    const bleed=document.createElement('div');
-    bleed.className='feat-bleed';
-    bleed.setAttribute('aria-hidden','true');
-    bleed.style.backgroundImage=`url("${String(src).replace(/\\/g,'\\\\').replace(/"/g,'\\"')}")`;
+    paintFeatBleed(box, src);
     const main=new Image();
     main.className='feat-main';
     main.alt=title||'';
     main.decoding='async';
     main.src=src;
-    box.append(bleed, main);
+    box.append(main);
   }
 }
 
@@ -1140,7 +1155,7 @@ document.title=C.brand.title||C.brand.name;
    stage.dataset.src=src;
    if(!src){stage.classList.remove('on');return}
    // Delay arming heavy video src so fast sweeps don't decode every title.
-   mountFeatBleed(stage,{src,isVideo:!!w.mainVideo,title:w.title,thumb:w.thumb,delayMs:w.mainVideo?100:0});
+   mountFeatBleed(stage,{src,isVideo:!!w.mainVideo,title:w.title,thumb:w.thumb,delayMs:w.mainVideo?120:40});
    stage.classList.add('on');
  };
  window.__closeFeatStage=closeFeatStage;
