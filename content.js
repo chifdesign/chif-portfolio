@@ -877,6 +877,78 @@ function shadeBrightCover(im){
   else if(im.complete) measure(); else im.addEventListener('load', measure, {once:true});
 }
 
+/* Sample edge tone from image/video for letterbox/pillarbox fill (fallback #000). */
+const LETTERBOX_FALLBACK='#000';
+const letterboxToneCache=new Map();
+function sampleMediaTone(media){
+  const w=media.videoWidth||media.naturalWidth;
+  const h=media.videoHeight||media.naturalHeight;
+  if(!w||!h) return null;
+  const n=32;
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=n;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  let data;
+  try{ctx.drawImage(media,0,0,n,n);data=ctx.getImageData(0,0,n,n).data}catch(e){return null}
+  let r=0,g=0,b=0,count=0;
+  const edge=Math.max(2,Math.floor(n*0.18));
+  const take=(x,y)=>{
+    const i=(y*n+x)*4;
+    if(data[i+3]<28) return;
+    r+=data[i];g+=data[i+1];b+=data[i+2];count++;
+  };
+  for(let y=0;y<n;y++) for(let x=0;x<n;x++){
+    if(x<edge||x>=n-edge||y<edge||y>=n-edge) take(x,y);
+  }
+  if(!count){
+    for(let i=0;i<data.length;i+=4){
+      if(data[i+3]<28) continue;
+      r+=data[i];g+=data[i+1];b+=data[i+2];count++;
+    }
+  }
+  if(!count) return null;
+  // Slightly darken so bars sit behind the media without competing.
+  const k=0.7;
+  return `rgb(${Math.round(r/count*k)},${Math.round(g/count*k)},${Math.round(b/count*k)})`;
+}
+function paintLetterboxTone(box, media, cacheKey){
+  if(!box||!media) return;
+  const key=cacheKey||media.currentSrc||media.src||'';
+  const apply=tone=>{
+    box.dataset.toneReady='1';
+    box.style.backgroundColor=tone||LETTERBOX_FALLBACK;
+  };
+  if(key&&letterboxToneCache.has(key)){apply(letterboxToneCache.get(key));return}
+  const run=()=>{
+    const tone=sampleMediaTone(media)||LETTERBOX_FALLBACK;
+    if(key) letterboxToneCache.set(key,tone);
+    apply(tone);
+  };
+  if(media.tagName==='VIDEO'){
+    if(media.readyState>=2) run();
+    else media.addEventListener('loadeddata',run,{once:true});
+  }else if(media.complete&&media.naturalWidth) run();
+  else media.addEventListener('load',run,{once:true});
+}
+function paintLetterboxFromThumb(box, thumbPath){
+  if(!box||!thumbPath) return;
+  if(box.dataset.toneReady) return;
+  const key='img/'+thumbPath;
+  if(letterboxToneCache.has(key)){
+    if(!box.dataset.toneReady) box.style.backgroundColor=letterboxToneCache.get(key);
+    return;
+  }
+  const tip=new Image();
+  tip.onload=()=>{
+    if(box.dataset.toneReady) return; // video/image already painted a final tone
+    const tone=sampleMediaTone(tip)||LETTERBOX_FALLBACK;
+    letterboxToneCache.set(key,tone);
+    if(!box.dataset.toneReady) box.style.backgroundColor=tone;
+  };
+  tip.onerror=()=>{if(!box.dataset.toneReady) box.style.backgroundColor=LETTERBOX_FALLBACK};
+  tip.src=key;
+}
+
 /* ---------- render content.js ---------- */
 const esc=t=>String(t==null?'':t);
 document.title=C.brand.title||C.brand.name;
@@ -953,6 +1025,9 @@ document.title=C.brand.title||C.brand.name;
    hoverId='';
    stage.classList.remove('on');
    stage.removeAttribute('data-id');
+   stage.removeAttribute('data-src');
+   stage.removeAttribute('data-tone-ready');
+   stage.style.backgroundColor='';
    stage.querySelectorAll('video').forEach(video=>video.pause());
    stage.replaceChildren();
    clearFeatInline();
@@ -964,18 +1039,22 @@ document.title=C.brand.title||C.brand.name;
    if(!src) return;
    const box=document.createElement('div');
    box.className='feat-inline';
+   box.style.backgroundColor=LETTERBOX_FALLBACK;
    if(w.mainVideo){
+     if(w.thumb) paintLetterboxFromThumb(box,w.thumb);
      const video=document.createElement('video');
      video.muted=true;video.defaultMuted=true;video.loop=true;video.autoplay=true;video.playsInline=true;
      video.setAttribute('muted','');
      video.src=src;
      video.play().catch(()=>{});
      box.append(video);
+     paintLetterboxTone(box,video,src);
    }else{
      const image=new Image();
      image.alt=w.title;
      image.src=src;
      box.append(image);
+     paintLetterboxTone(box,image,src);
    }
    row.append(box);
  };
@@ -1062,19 +1141,24 @@ document.title=C.brand.title||C.brand.name;
    stage.replaceChildren();
    stage.dataset.id=w.id;
    stage.dataset.src=src;
+   stage.removeAttribute('data-tone-ready');
+   stage.style.backgroundColor=LETTERBOX_FALLBACK;
    if(!src){stage.classList.remove('on');return}
    if(w.mainVideo){
+     if(w.thumb) paintLetterboxFromThumb(stage,w.thumb);
      const video=document.createElement('video');
      video.muted=true;video.defaultMuted=true;video.loop=true;video.autoplay=true;video.playsInline=true;
      video.setAttribute('muted','');
      video.src=src;
      video.play().catch(()=>{});
      stage.append(video);
+     paintLetterboxTone(stage,video,src);
    }else{
      const image=new Image();
      image.alt=w.title;
      image.src=src;
      stage.append(image);
+     paintLetterboxTone(stage,image,src);
    }
    stage.classList.add('on');
  };
