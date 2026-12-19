@@ -10,6 +10,7 @@ on:
     paths:
       - ".github/workflows/reorder-featured-slots.yml"
       - "scripts/reorder_featured_slots.py"
+      - "scripts/delete_drive_skin1004_ampoule_stills.py"
 
 permissions:
   contents: write
@@ -54,6 +55,24 @@ jobs:
           python scripts/reorder_featured_slots.py --drive --dry-run
           set +e
           python scripts/reorder_featured_slots.py --drive
+          code=$?
+          set -e
+          if [ "$code" = "4" ]; then
+            echo "::error::Service account is Viewer-only. Raise folder share to 편집자 (Editor)."
+            exit 4
+          fi
+          exit "$code"
+
+      - name: Delete SKIN1004 ampoule trio stills on Drive
+        id: delete-ampoules
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          DRIVE_FOLDER_ID: ${{ vars.DRIVE_FOLDER_ID }}
+        run: |
+          export DRIVE_FOLDER_ID="${DRIVE_FOLDER_ID:-1mv1KxNlBE6I7Pgg8vUpI5Uqb82LWniRT}"
+          python scripts/delete_drive_skin1004_ampoule_stills.py --dry-run
+          set +e
+          python scripts/delete_drive_skin1004_ampoule_stills.py
           code=$?
           set -e
           if [ "$code" = "4" ]; then

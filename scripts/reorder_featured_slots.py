@@ -3,9 +3,9 @@
 
 Auth (Drive mode): GOOGLE_SERVICE_ACCOUNT_JSON — needs Editor on the portfolio folder.
 
-Target layout (identity → slot). Latest: 02↔04 MO:RE↔Magazine (2026-12-14).
-  01 COSMAX · 02 Magazine · 03 Belfry · 04 MO:RE · 05 Brand Film
-  06 COMMONLABS · 07 Concert · 08 RIIZE · 09 Branding · …
+Target layout (identity → slot). Latest: Concert → #2 after COSMAX (2026-12-19).
+  01 COSMAX · 02 Concert · 03 Magazine · 04 Belfry · 05 MO:RE
+  06 Brand Film · 07 COMMONLABS · 08 RIIZE · 09 Branding · …
 
 Matching is by project suffix (identity), so the script is idempotent whether
 Drive/local is still original, partially wrong, or already correct.
@@ -38,38 +38,39 @@ from sync_drive_images import (  # noqa: E402
 
 RENAME_SCOPES = ["https://www.googleapis.com/auth/drive"]
 
-# Original Work/Featured slot → new slot (documentation + logging).
+# Prior layout → new slot (documentation + logging). Concert (was 07) → 02;
+# former 02–06 shift +1. Slots 08–20 unchanged.
 SLOT_MAP: dict[int, int] = {
     1: 1,
-    2: 4,
-    3: 5,
-    4: 6,
-    5: 7,
-    6: 8,
-    7: 9,
-    8: 10,
-    9: 11,
-    10: 12,
-    11: 13,
-    12: 14,
-    13: 15,
-    14: 16,
-    15: 17,
-    16: 18,
-    17: 19,
-    18: 20,
-    19: 3,
-    20: 2,
+    7: 2,
+    2: 3,
+    3: 4,
+    4: 5,
+    5: 6,
+    6: 7,
+    8: 8,
+    9: 9,
+    10: 10,
+    11: 11,
+    12: 12,
+    13: 13,
+    14: 14,
+    15: 15,
+    16: 16,
+    17: 17,
+    18: 18,
+    19: 19,
+    20: 20,
 }
 
 FINAL_FOLDERS: dict[int, str] = {
     1: "01_COSMAX",
-    2: "02_SKIN1004_Magazine",
-    3: "03_Belfry_Whiskey",
-    4: "04_MO:RE",
-    5: "05_NO力_STUDIO_Brand_Film",
-    6: "06_COMMONLABS",
-    7: "07_SKIN1004_Concert_poster",
+    2: "02_SKIN1004_Concert_poster",
+    3: "03_SKIN1004_Magazine",
+    4: "04_Belfry_Whiskey",
+    5: "05_MO:RE",
+    6: "06_NO力_STUDIO_Brand_Film",
+    7: "07_COMMONLABS",
     8: "08_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP",
     9: "09_NO力_STUDIO_Branding",
     10: "10_The_Nostalgia_Hotel",
@@ -86,17 +87,17 @@ FINAL_FOLDERS: dict[int, str] = {
 }
 
 # Project suffix → target slot (identity; preferred over current NN_ prefix).
-# 2026-12-14: literal swap 02↔04 (MO:RE ↔ SKIN1004 Magazine). Slot 20 stays hidden.
-# MO:RE / MO_RE both accepted (Drive/local use the colon form).
+# 2026-12-19: SKIN1004 Concert → #2 after COSMAX; Magazine/Belfry/MO:RE/Film/COMMONLABS +1.
+# Slot 20 stays hidden. MO:RE / MO_RE both accepted (Drive/local use the colon form).
 SUFFIX_TO_SLOT: dict[str, int] = {
     "COSMAX": 1,
-    "SKIN1004_Magazine": 2,
-    "Belfry_Whiskey": 3,
-    "MO:RE": 4,
-    "MO_RE": 4,
-    "NO力_STUDIO_Brand_Film": 5,
-    "COMMONLABS": 6,
-    "SKIN1004_Concert_poster": 7,
+    "SKIN1004_Concert_poster": 2,
+    "SKIN1004_Magazine": 3,
+    "Belfry_Whiskey": 4,
+    "MO:RE": 5,
+    "MO_RE": 5,
+    "NO力_STUDIO_Brand_Film": 6,
+    "COMMONLABS": 7,
     "SM_ENT_RIIZE_GET_A_GUITAR_POP-UP": 8,
     "NO力_STUDIO_Branding": 9,
     "The_Nostalgia_Hotel": 10,

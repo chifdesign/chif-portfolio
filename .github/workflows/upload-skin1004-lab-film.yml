@@ -1,6 +1,6 @@
 name: Upload SKIN1004 Lab film + sync
 
-# Uploads img/Featured/07_…/F_07_07-03.mp4 to Drive (bytes unchanged), then syncs.
+# Uploads img/Featured/02_…/F_02_02-03.mp4 to Drive (bytes unchanged), then syncs.
 # Path push triggers this when agents cannot workflow_dispatch.
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ on:
     paths:
       - ".github/workflows/upload-skin1004-lab-film.yml"
       - "scripts/upload_drive_skin1004_lab_film.py"
-      - "img/Featured/07_SKIN1004_Concert_poster/F_07_07-03.mp4"
+      - "img/Featured/02_SKIN1004_Concert_poster/F_02_02-03.mp4"
 
 permissions:
   contents: write
