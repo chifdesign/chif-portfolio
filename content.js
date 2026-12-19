@@ -234,7 +234,9 @@ window.SITE = {
     { id:'design-six',   sec:'design', featured:'Beauty', tag:'Web Design', title:'COMMONLABS', sub:'Key Visual & Web Design', client:'commonlabs', year:'2024.02', imgs:['d6-1','d6-2','d6-3','d6-4','d6-5'], desc:['커먼랩스 브랜드 비주얼과 웹사이트 디자인.'], meta:{ Format:'Brand Identity · Key Visual · Web Design' } },
     // Work 07–20. '—'는 실제 부제·클라이언트·연도·형식으로 교체하세요.
     // 대표 미디어는 img/d번호-1.jpg 또는 같은 이름의 MP4를 사용합니다.
-    { id:'design-seven', sec:'design', featured:'Beauty', tag:'Branding', title:'SKIN1004', sub:'NewYork Campaign', client:'Client B', year:'2025', imgs:['d7-1','d7-2'], desc:['짧은 설명.'], meta:{ Format:'Poster' } },
+    { id:'design-seven', sec:'design', featured:'Beauty', tag:'Branding', title:'SKIN1004', sub:'NewYork Campaign', client:'Client B', year:'2025', imgs:['d7-1','d7-2'], desc:['짧은 설명.'], meta:{ Format:'Poster' },
+      // Frame keys match Featured/07_…/F_07_07-NN.* discovery (see applyMediaTitles).
+      mediaTitles:{ 3:'Lab In Nature Visual film' } },
     { id:'design-eight', sec:'design', featured:'Ent.', tag:'Branding', title:'SM ENT RIIZE <br>GET A GUITAR POP-UP', sub:'Album Package & Goods Design', client:'SM Entertainment', year:'2023.05', imgs:['d8-1','d8-2','d8-3','d8-4','d8-5'], desc:['공연 아이덴티티, 포스터, 아티스트 SNS 그래픽과 상세 페이지.'], meta:{ Format:'poster, social' } },
     { id:'design-nine', sec:'design', featured:'LifeStyle', tag:'Branding', title:'NO力 STUDIO', sub:'NO力 Studio Branding', client:'NO力 STUDIO', year:'2026.01', imgs:['d9-1','d9-2','d9-3','d9-4','d9-5'], desc:['짧은 설명.'], meta:{ Format:'—' } },
     { id:'design-ten', sec:'design', featured:'LifeStyle', tag:'Branding', title:'The Nostalgia Hotel', sub:'Hotel Brand Identity', client:'The Nostalgia Hotel', year:'2024.09', imgs:['d10-1','d10-2','d10-3'], desc:['타향에서 고향을 그리워하는 이들을 위한 호텔. 향수(鄕愁)를 공간 경험으로 풀어 로고, 어메니티, 객실, 다이닝까지 브랜드 세계관을 설계했습니다.'], meta:{ Format:'Brand Identity · Amenity · Space Experience' } },
@@ -451,6 +453,26 @@ function indexCatalogBySlot(catalogList){
   }
   return buckets;
 }
+function frameFromMediaSrc(src){
+  const base=String(src||'').split('/').pop()||'';
+  const stem=base.replace(/\.[^.]+$/,'');
+  const {rest}=stripFeaturedOrderPrefix(stem);
+  const m=String(rest).match(/^(\d{1,2})-(\d{1,2})(?:-main)?$/i);
+  if(m) return Number(m[2]);
+  const single=String(rest).match(/^(\d{1,2})(?:-main)?$/i);
+  return single?1:null;
+}
+/** Stamp works[].mediaTitles (frame → label) onto mediaOrder items for project subsections. */
+function applyMediaTitles(target){
+  const titles=target&&target.mediaTitles;
+  if(!titles||!target.mediaOrder||!target.mediaOrder.length) return;
+  target.mediaOrder.forEach(item=>{
+    const frame=frameFromMediaSrc(item.src);
+    if(frame==null) return;
+    const label=titles[frame]??titles[String(frame)];
+    if(label) item.title=label;
+  });
+}
 function applyBucketToWork(target, bucket, label){
   const items=[];
   for(let frame=1;frame<=10;frame++){
@@ -471,6 +493,7 @@ function applyBucketToWork(target, bucket, label){
     target.imgs=items.filter(item=>item.type==='image').map(item=>item.src);
     target.clips=items.filter(item=>item.type==='video').map(item=>item.src);
     target.video='';
+    applyMediaTitles(target);
   }
   if(thumb) target.thumb=thumb;
   else delete target.thumb;
@@ -490,7 +513,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=116',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=117',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];
@@ -626,6 +649,7 @@ function discoverFileWorks(){
           host.imgs=items.filter(item=>item.type==='image').map(item=>item.src);
           host.clips=items.filter(item=>item.type==='video').map(item=>item.src);
           host.video='';
+          applyMediaTitles(host);
         }
         if(thumb) host.thumb=thumb;
         else delete host.thumb;
@@ -790,8 +814,17 @@ async function renderProject() {
   $('#v-prev').href = prevHref;
   $('#v-next').href = nextHref;
   await prepareWorkMedia(w);
+  applyMediaTitles(w);
   const gallery = $('#v-img');
-  const addVideo=(src,poster)=>{
+  const addMediaTitle=(label)=>{
+    if(!label) return;
+    const heading=document.createElement('h2');
+    heading.className='v-media-title';
+    heading.textContent=label;
+    gallery.append(heading);
+  };
+  const addVideo=(src,poster,label)=>{
+    addMediaTitle(label);
     const video=document.createElement('video');
     video.src='img/'+src;
     video.muted=true;
@@ -806,7 +839,7 @@ async function renderProject() {
     video.setAttribute('loop','');
     video.setAttribute('playsinline','');
     video.setAttribute('webkit-playsinline','');
-    video.setAttribute('aria-label', w.title);
+    video.setAttribute('aria-label', label||w.title);
     if(poster) video.poster='img/'+poster;
     video.onerror=()=>video.remove();
     const start=()=>video.play().catch(()=>{});
@@ -814,7 +847,8 @@ async function renderProject() {
     start();
     gallery.append(video);
   };
-  const addImage=(src,alt)=>{
+  const addImage=(src,alt,label)=>{
+    addMediaTitle(label);
     const image=new Image();
     image.alt=alt||w.title;
     image.hidden=true;
@@ -825,8 +859,8 @@ async function renderProject() {
   };
   if(w.mediaOrder&&w.mediaOrder.length){
     w.mediaOrder.forEach(item=>{
-      if(item.type==='video') addVideo(item.src, item.poster);
-      else addImage(item.src, w.title);
+      if(item.type==='video') addVideo(item.src, item.poster, item.title);
+      else addImage(item.src, w.title, item.title);
     });
     return;
   }
