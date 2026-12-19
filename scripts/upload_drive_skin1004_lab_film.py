@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Upload SKIN1004 Lab In Nature Visual film to Drive Featured/07 folder.
+"""Upload SKIN1004 Lab In Nature Visual film to Drive Featured Concert folder.
 
 Copies bytes as-is (no re-encode) from the repo path:
 
-  img/Featured/07_SKIN1004_Concert_poster/F_07_07-03.mp4
+  img/Featured/02_SKIN1004_Concert_poster/F_02_02-03.mp4
 
 into the matching Drive project folder so later Sync Drive images keeps the
 file. Idempotent: skips when a same-name file with matching md5 already exists;
@@ -38,11 +38,11 @@ from sync_drive_images import (  # noqa: E402
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-LOCAL_REL = Path("img/Featured/07_SKIN1004_Concert_poster/F_07_07-03.mp4")
-DRIVE_REL = "Featured/07_SKIN1004_Concert_poster/F_07_07-03.mp4"
-TARGET_BASENAME = "F_07_07-03.mp4"
+LOCAL_REL = Path("img/Featured/02_SKIN1004_Concert_poster/F_02_02-03.mp4")
+DRIVE_REL = "Featured/02_SKIN1004_Concert_poster/F_02_02-03.mp4"
+TARGET_BASENAME = "F_02_02-03.mp4"
 PROJECT_FOLDER_RE = re.compile(
-    r"(?:^|/)(?:Featured/)?07_SKIN1004_Concert_poster(?:/|$)",
+    r"(?:^|/)(?:Featured/)?\d{1,2}_SKIN1004_Concert_poster(?:/|$)",
     re.IGNORECASE,
 )
 
@@ -162,16 +162,16 @@ def upload_lab_film(*, folder_id: str, credentials_info: dict, dry_run: bool) ->
     folders = walk_folders(service, folder_id)
     parent_id = find_project_folder_id(folders)
     if not parent_id:
-        # Fallback: Featured/07_* by prefix
+        # Fallback: Featured/NN_SKIN1004_Concert_poster by suffix
         for rel, fid in folders:
             base = rel.split("/")[-1]
-            if re.match(r"^07_SKIN1004", base, re.IGNORECASE):
+            if re.match(r"^\d{1,2}_SKIN1004_Concert_poster$", base, re.IGNORECASE):
                 parent_id = fid
                 print(f"using folder {rel}")
                 break
     if not parent_id:
         print(
-            "ERROR: Drive folder Featured/07_SKIN1004_Concert_poster not found. "
+            "ERROR: Drive folder Featured/*_SKIN1004_Concert_poster not found. "
             "Create it in Drive UI (or re-run Featured reorganize), then retry.",
             file=sys.stderr,
         )
