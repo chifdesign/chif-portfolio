@@ -181,12 +181,12 @@ window.SITE = {
      tag    : design 섹션 필터 이름 (예: 'Branding', 'Poster')
      featured : Work에만. 'Beauty', 'F&B', 'Ent.', 'LifeStyle' 중 하나. 적으면 Featured 목록에 들어갑니다. 비우면 Featured에는 나오지 않습니다.
                 Drive/img 미디어는 Featured/NN_ProjectName/ 아래(권장). 예) Featured/01_COSMAX/F_01_01-thumb.jpg. 예전 장르 폴더(Beauty/F&B/Ent/LifeStyle)도 아직 읽습니다.
-                한 프로젝트는 01-01부터 01-10까지 10장입니다. 01.jpg, 01-1.jpg 도 첫 장으로 읽습니다. 없는 번호는 건너뛰고 페이지에 빈 칸을 만들지 않습니다.
+                한 프로젝트는 01-01부터 01-20까지 읽습니다. 01.jpg, 01-1.jpg 도 첫 장으로 읽습니다. 없는 번호는 건너뛰고 페이지에 빈 칸을 만들지 않습니다.
                 Featured 표시 순서: 파일명 앞에 F_NN 을 붙이면 NN 순으로 정렬됩니다. 예) Featured/01_COSMAX/F_01_01-thumb.jpg · F_01-06-01.jpg
                 F_ 가 없으면 프로젝트 폴더 번호(NN_) 또는 Work 슬롯 번호 순입니다. 장르 라벨은 works[].featured 필드입니다.
                 Work 썸네일은 01-thumb.jpg 입니다. 프로젝트 페이지에는 들어가지 않습니다. 썸네일과 -main 이 같이 있으면 Work 목록은 썸네일을 보여주고, 마우스를 올리면 -main 을 재생합니다.
                 메인 영상은 파일명에 -main 이 들어갑니다. 01-03-main.mp4 는 프로젝트 페이지의 3번이자, Work 호버와 Featured에서 재생되는 영상입니다. Featured는 썸네일을 쓰지 않고 -main 을 재생합니다. 01-main.mp4 만 있으면 호버 영상이고 페이지에는 나오지 않습니다.
-                프로젝트 페이지에는 01-01부터 01-10만 나옵니다. 예전 이미지 목록은 폴더 파일이 있으면 섞이지 않습니다. 공개 사이트는 img/catalog.json 목록만 읽고, 없는 파일을 하나씩 확인하지 않습니다.
+                프로젝트 페이지에는 01-01부터 01-20까지 나옵니다. 예전 이미지 목록은 폴더 파일이 있으면 섞이지 않습니다. 공개 사이트는 img/catalog.json 목록만 읽고, 없는 파일을 하나씩 확인하지 않습니다.
      title, sub, client, year : 제목·부제·클라이언트·연도
      imgs   : 이미지 이름 배열. 첫 장이 썸네일. 비우면 글자 커버가 나옵니다.
      video  : (선택) 'd/xxx.mp4' — 카드에서 자동 반복 재생, 뷰어 첫 장
@@ -373,7 +373,7 @@ function classifyMediaBody(body){
   const fm=b.match(/^(\d{1,2})(?:-(\d{1,2}))?(-main)?$/i);
   if(!fm) return null;
   const frame=fm[2]?Number(fm[2]):1;
-  if(frame<1||frame>10) return null;
+  if(frame<1||frame>20) return null;
   return {kind:'frame', frame, main:!!fm[3]};
 }
 const MEDIA_FILE_EXTS=new Set(['jpg','jpeg','png','webp','gif','mp4','webm','mov']);
@@ -474,7 +474,7 @@ function applyMediaTitles(target){
 }
 function applyBucketToWork(target, bucket, label){
   const items=[];
-  for(let frame=1;frame<=10;frame++){
+  for(let frame=1;frame<=20;frame++){
     const slot=bucket.frames.get(frame);
     if(!slot||!slot.stem) continue;
     if(slot.mp4) items.push({type:'video',src:`${slot.stem}.mp4`,poster:slot.jpg?`${slot.stem}.jpg`:''});
@@ -506,13 +506,23 @@ function fileExists(url,catalog){
   if(catalog) return Promise.resolve(catalog.has(url.replace(/^img\//,'')));
   return fetch(url,{method:'HEAD',cache:'no-store'}).then(r=>r.ok).catch(()=>false);
 }
+function mediaImageSrc(stem){
+  const base=String(stem||'').replace(/^img\//,'');
+  const catalog=window.__mediaCatalog;
+  if(catalog){
+    for(const ext of ['jpg','jpeg','png','webp','gif']){
+      if(catalog.has(`${base}.${ext}`)) return `img/${base}.${ext}`;
+    }
+  }
+  return `img/${base}.jpg`;
+}
 let fileWorksPromise;
 function discoverFileWorks(){
   if(!fileWorksPromise) fileWorksPromise=(async()=>{
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=123',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=124',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];
@@ -586,7 +596,13 @@ function discoverFileWorks(){
     }
 
     const slot=async stem=>{
-      const [jpg,mp4]=await Promise.all([fileExists(`img/${stem}.jpg`,catalog),fileExists(`img/${stem}.mp4`,catalog)]);
+      const imageExts=['jpg','jpeg','png','webp','gif'];
+      const hits=await Promise.all([
+        ...imageExts.map(ext=>fileExists(`img/${stem}.${ext}`,catalog)),
+        fileExists(`img/${stem}.mp4`,catalog)
+      ]);
+      const jpg=hits.slice(0,imageExts.length).some(Boolean);
+      const mp4=hits[hits.length-1];
       return jpg||mp4?{stem,jpg,mp4}:null;
     };
     const findSlot=async candidates=>{
@@ -606,7 +622,7 @@ function discoverFileWorks(){
       const thumbCandidates=stemBases(`${num}-thumb`);
       const mainCandidates=stemBases(`${num}-main`);
       const [slots,thumbHit,explicitMain]=await Promise.all([
-        Promise.all(Array.from({length:10},(_,i)=>{
+        Promise.all(Array.from({length:20},(_,i)=>{
           const k=i+1;
           const part=String(k).padStart(2,'0');
           const bases=k===1
@@ -853,7 +869,7 @@ async function renderProject() {
     image.hidden=true;
     image.onload=()=>{image.hidden=false};
     image.onerror=()=>image.remove();
-    image.src='img/'+src+'.jpg';
+    image.src=mediaImageSrc(src);
     gallery.append(image);
   };
   if(w.mediaOrder&&w.mediaOrder.length){
