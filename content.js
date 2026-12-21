@@ -1131,8 +1131,17 @@ document.title=C.brand.title||C.brand.name;
    if(!src) return;
    const box=document.createElement('div');
    box.className='feat-inline';
-   mountFeatBleed(box,{src,isVideo:!!w.mainVideo,title:w.title,thumb:w.thumb,delayMs:0});
+   box.setAttribute('role','link');
+   box.setAttribute('aria-label', (w.title?String(w.title).replace(/<br\s*\/?>/gi,' '):'Project')+' — open project');
+   // Second mobile tap: video stage opens the project (row title alone does not).
+   box.addEventListener('click',e=>{
+     e.preventDefault();
+     e.stopPropagation();
+     location.assign(featuredOpen(w));
+   });
+   // Append before arming so delayMs:0 can set video src (arm checks isConnected).
    row.append(box);
+   mountFeatBleed(box,{src,isVideo:!!w.mainVideo,title:w.title,thumb:w.thumb,delayMs:0});
  };
  const FEAT_LIST_GAP=40;
  let featListRight=34;
@@ -1268,8 +1277,9 @@ document.title=C.brand.title||C.brand.name;
        closeFeatStage();
      };
      row.onclick=()=>{
+       // Desktop: click opens project. Mobile: first tap selects + plays; video stage opens.
        if(featuredDesktop()){location.assign(featuredOpen(w));return}
-       if(row.classList.contains('picked')){location.assign(featuredOpen(w));return}
+       if(row.classList.contains('picked')) return;
        $$('#s-selected .c-case.picked').forEach(el=>el.classList.remove('picked'));
        row.classList.add('picked');
        showFeatBg(w.id);
