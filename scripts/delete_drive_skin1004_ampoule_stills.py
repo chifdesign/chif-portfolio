@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """Delete duplicate SKIN1004 ampoule trio stills from Drive Concert folder.
 
-Removes the product still that was listed twice on project.html (frames 01 + 02)
-plus the matching thumb. Keeps Lab In Nature Visual film (…-03.mp4).
+Removes the product still that was listed twice on project.html (frames 01 + 02).
+Keeps Lab In Nature Visual film (…-03.mp4), later stills, and the project thumb.
 
 Matches Featured/*_SKIN1004_Concert_poster/ and deletes basenames:
 
   F_NN_NN-01.jpg
   F_NN_NN-02.jpg
-  F_NN_NN-thumb.jpg
 
 (also accepts legacy unprefixed names). Idempotent when already gone.
+Does not delete F_NN_NN-thumb.jpg — that thumb is the live Concert preview.
 
 Auth: GOOGLE_SERVICE_ACCOUNT_JSON — needs Editor (files.delete).
 """
@@ -43,9 +43,9 @@ CONCERT_FOLDER_RE = re.compile(
     r"(?:^|/)(?:Featured/)?\d{1,2}_SKIN1004_Concert_poster(?:/|$)",
     re.IGNORECASE,
 )
-# Frames 01/02 + thumb — the identical ampoule trio stills.
+# Frames 01/02 only — the identical ampoule stills. Keep the Concert thumb.
 DELETE_NAME_RE = re.compile(
-    r"^(?:F_)?(?:\d{1,2}_)?(?:\d{1,2}-)?(?:01|02|thumb)(?:\s*\d*)?\.(?:jpe?g|png|webp)$",
+    r"^(?:F_)?(?:\d{1,2}_)?(?:\d{1,2}-)?(?:01|02)(?:\s*\d*)?\.(?:jpe?g|png|webp)$",
     re.IGNORECASE,
 )
 KEEP_NAME_RE = re.compile(

@@ -3,9 +3,9 @@
 
 Auth (Drive mode): GOOGLE_SERVICE_ACCOUNT_JSON — needs Editor on the portfolio folder.
 
-Target layout (identity → slot). Latest: Concert → #2 after COSMAX (2026-12-19).
-  01 COSMAX · 02 Concert · 03 Magazine · 04 Belfry · 05 MO:RE
-  06 Brand Film · 07 COMMONLABS · 08 RIIZE · 09 Branding · …
+Target layout (identity → slot). Latest: Brand Film → #3 (2026-12-21).
+  01 COSMAX · 02 Concert · 03 Brand Film · 04 Magazine · 05 Belfry
+  06 MO:RE · 07 COMMONLABS · 08 RIIZE · 09 Branding · …
 
 Matching is by project suffix (identity), so the script is idempotent whether
 Drive/local is still original, partially wrong, or already correct.
@@ -38,16 +38,16 @@ from sync_drive_images import (  # noqa: E402
 
 RENAME_SCOPES = ["https://www.googleapis.com/auth/drive"]
 
-# Prior layout → new slot (documentation + logging). Concert (was 07) → 02;
-# former 02–06 shift +1. Slots 08–20 unchanged.
+# Prior layout → new slot (documentation + logging). Brand Film (was 06) → 03;
+# former 03–05 shift +1. Slots 01–02 and 07–20 unchanged.
 SLOT_MAP: dict[int, int] = {
     1: 1,
-    7: 2,
-    2: 3,
+    2: 2,
+    6: 3,
     3: 4,
     4: 5,
     5: 6,
-    6: 7,
+    7: 7,
     8: 8,
     9: 9,
     10: 10,
@@ -66,10 +66,10 @@ SLOT_MAP: dict[int, int] = {
 FINAL_FOLDERS: dict[int, str] = {
     1: "01_COSMAX",
     2: "02_SKIN1004_Concert_poster",
-    3: "03_SKIN1004_Magazine",
-    4: "04_Belfry_Whiskey",
-    5: "05_MO:RE",
-    6: "06_NO力_STUDIO_Brand_Film",
+    3: "03_NO力_STUDIO_Brand_Film",
+    4: "04_SKIN1004_Magazine",
+    5: "05_Belfry_Whiskey",
+    6: "06_MO:RE",
     7: "07_COMMONLABS",
     8: "08_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP",
     9: "09_NO力_STUDIO_Branding",
@@ -87,16 +87,16 @@ FINAL_FOLDERS: dict[int, str] = {
 }
 
 # Project suffix → target slot (identity; preferred over current NN_ prefix).
-# 2026-12-19: SKIN1004 Concert → #2 after COSMAX; Magazine/Belfry/MO:RE/Film/COMMONLABS +1.
+# 2026-12-21: NO力 Brand Film → #3; Magazine/Belfry/MO:RE shift +1.
 # Slot 20 stays hidden. MO:RE / MO_RE both accepted (Drive/local use the colon form).
 SUFFIX_TO_SLOT: dict[str, int] = {
     "COSMAX": 1,
     "SKIN1004_Concert_poster": 2,
-    "SKIN1004_Magazine": 3,
-    "Belfry_Whiskey": 4,
-    "MO:RE": 5,
-    "MO_RE": 5,
-    "NO力_STUDIO_Brand_Film": 6,
+    "NO力_STUDIO_Brand_Film": 3,
+    "SKIN1004_Magazine": 4,
+    "Belfry_Whiskey": 5,
+    "MO:RE": 6,
+    "MO_RE": 6,
     "COMMONLABS": 7,
     "SM_ENT_RIIZE_GET_A_GUITAR_POP-UP": 8,
     "NO力_STUDIO_Branding": 9,
@@ -195,6 +195,30 @@ def parse_folder(name: str) -> tuple[int | None, str] | None:
 
 def target_slot_for_suffix(suffix: str) -> int | None:
     return SUFFIX_TO_SLOT.get(suffix)
+
+
+def rewrite_featured_rel(repo_rel: str) -> str:
+    """Map a Drive/repo Featured path onto the identity slot for that project.
+
+    Sync uses this so a Viewer-only Drive tree with the previous NN_ / F_NN_
+    names still lands as the current Featured numbering. Already-correct paths
+    are unchanged. Unknown suffixes are left alone.
+    """
+    parts = [p for p in str(repo_rel or "").replace("\\", "/").split("/") if p]
+    if len(parts) < 3 or parts[0].lower() != "featured":
+        return repo_rel
+    parsed = parse_folder(parts[1])
+    if not parsed:
+        return repo_rel
+    old_slot, suffix = parsed
+    new_slot = target_slot_for_suffix(suffix)
+    if new_slot is None or old_slot is None:
+        return repo_rel
+    final_folder = FINAL_FOLDERS.get(new_slot, f"{new_slot:02d}_{suffix}")
+    filename = parts[-1]
+    rewritten = final_basename(filename, old_slot=old_slot, new_slot=new_slot)
+    new_parts = ["Featured", final_folder, *parts[2:-1], rewritten]
+    return "/".join(new_parts)
 
 
 def is_media(name: str) -> bool:

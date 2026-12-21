@@ -229,10 +229,11 @@ window.SITE = {
     { id:'design-one',   sec:'design', featured:'Beauty', tag:'3D motion', title:'COSMAX', sub:'Mineral Sunscreen Visualization', client:'COSMAX', year:'2026.09', imgs:['d1-1','d1-2'], desc:['코스맥스의 수분 기반 미네랄 선크림이 피부 본연의 톤을 살리는 과정을 3D 모션으로 표현했습니다. 성분 입자의 구조에서 시작해 한 방울의 크림이 피부 위에 퍼지는 장면으로 이어지며, 기존 미네랄 선크림의 백탁을 개선한 포뮬러의 투명한 마무리감을 보여줍니다.'], meta:{ Format:'3D Animation, Formulation Visualization' } },
     // Featured #02 (after COSMAX). Keep id design-seven for stable project.html?id= URLs.
     { id:'design-seven', sec:'design', featured:'Beauty', tag:'Branding', title:'SKIN1004', sub:'Lab In Nature Visual film', client:'Client B', year:'2026.12', imgs:['d7-1','d7-2'], desc:['짧은 설명.'], meta:{ Format:'Poster' } },
+    // Featured #03. Keep id design-five for stable project.html?id= URLs.
+    { id:'design-five',  sec:'design', featured:'LifeStyle', tag:'3D motion', title:'NO力 STUDIO', sub:'NO力 Studio Brand Film', client:'NO力 Studio', year:'2026.01', imgs:['d5-1','d5-2','d5-3','d5-4','d5-5'], desc:['소리와 스타일을 담은 청각 보조 기기 브랜드 ‘노력 스튜디오’의 필름 영상.'], meta:{ Format:'Brand Identity · Motion Design · Brand Film' } },
     { id:'design-two',   sec:'design', featured:'Beauty', tag:'Editorial', title:'SKIN1004', sub:'Magazine', client:'Client D', year:'2023', imgs:['d2-1','d2-2','d2-3','d2-4','d2-5','d2-6','d2-7'], desc:['짧은 설명.'], meta:{ Format:'Editorial' } },
     { id:'design-three', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Belfry Whiskey', sub:'3D Product Film', client:'—', year:'2026.01', imgs:['d3-1'], desc:['3D Product Film'], meta:{ Format:'—' } },
     { id:'design-four',  sec:'design', featured:'F&B', tag:'Uncategorized', title:'MO:RE', sub:'3D Product Film', client:'—', year:'2026.01', imgs:['d4-1'], desc:['3D Product Film'], meta:{ Format:'—' } },
-    { id:'design-five',  sec:'design', featured:'LifeStyle', tag:'3D motion', title:'NO力 STUDIO', sub:'NO力 Studio Brand Film', client:'NO力 Studio', year:'2025.04', imgs:['d5-1','d5-2','d5-3','d5-4','d5-5'], desc:['소리와 스타일을 담은 청각 보조 기기 브랜드 ‘노력 스튜디오’의 필름 영상.'], meta:{ Format:'Brand Identity · Motion Design · Brand Film' } },
     { id:'design-six',   sec:'design', featured:'Beauty', tag:'Web Design', title:'COMMONLABS', sub:'Key Visual & Web Design', client:'commonlabs', year:'2024.02', imgs:['d6-1','d6-2','d6-3','d6-4','d6-5'], desc:['커먼랩스 브랜드 비주얼과 웹사이트 디자인.'], meta:{ Format:'Brand Identity · Key Visual · Web Design' } },
     // Work 08–20. '—'는 실제 부제·클라이언트·연도·형식으로 교체하세요.
     // 대표 미디어는 img/d번호-1.jpg 또는 같은 이름의 MP4를 사용합니다.
@@ -268,10 +269,10 @@ const FILE_CATS=[['Beauty','Beauty'],['F&B','F&B'],['Ent','Ent.'],['LifeStyle','
 const FEATURED_PROJECT_FOLDERS={
   1:'01_COSMAX',
   2:'02_SKIN1004_Concert_poster',
-  3:'03_SKIN1004_Magazine',
-  4:'04_Belfry_Whiskey',
-  5:'05_MO:RE',
-  6:'06_NO力_STUDIO_Brand_Film',
+  3:'03_NO力_STUDIO_Brand_Film',
+  4:'04_SKIN1004_Magazine',
+  5:'05_Belfry_Whiskey',
+  6:'06_MO:RE',
   7:'07_COMMONLABS',
   8:'08_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP',
   9:'09_NO力_STUDIO_Branding',
@@ -522,7 +523,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=124',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=125',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];

@@ -15,6 +15,10 @@ LifeStyle/… still mirrored). It then rebuilds img/catalog.json.
 Featured list order can be set on Drive by renaming files with an F_NN prefix
 (e.g. Featured/01_COSMAX/F_01_01-thumb.jpg). Sync keeps those names; content.js
 reads order from catalog paths after rebuild. See docs/drive-image-sync.md.
+
+When Drive still has a previous Featured numbering, sync rewrites each
+Featured/NN_Project path to the identity slot in scripts/reorder_featured_slots.py
+so a later prune cannot restore the old list order.
 """
 
 from __future__ import annotations
@@ -61,7 +65,11 @@ def normalize_repo_rel(rel: str) -> str:
     parts = [p for p in rel.replace("\\", "/").split("/") if p and p != "."]
     if parts and parts[0].lower() == "img":
         parts = parts[1:]
-    return "/".join(parts)
+    repo_rel = "/".join(parts)
+    # Lazy import: reorder_featured_slots already imports this module.
+    from reorder_featured_slots import rewrite_featured_rel
+
+    return rewrite_featured_rel(repo_rel)
 
 
 def load_service_account_info(raw: str) -> dict:

@@ -23,10 +23,10 @@ One parent folder **`Featured`**, with one subfolder per project (slot 20 option
 Featured/
   01_COSMAX/
   02_SKIN1004_Concert_poster/
-  03_SKIN1004_Magazine/
-  04_Belfry_Whiskey/
-  05_MO:RE/
-  06_NO力_STUDIO_Brand_Film/
+  03_NO力_STUDIO_Brand_Film/
+  04_SKIN1004_Magazine/
+  05_Belfry_Whiskey/
+  06_MO:RE/
   07_COMMONLABS/
   …
   18_Cookie_Run_Pop-up/
@@ -54,6 +54,8 @@ Workflow: `.github/workflows/reorganize-drive-featured-projects.yml`
 | `Featured/06_SM_ENT_…/F_06_06-01.jpg` | Featured **06**, 슬롯 **06** |
 
 **순서 바꾸기:** 같은 프로젝트 파일들의 `F_03` → `F_01`처럼 숫자만 바꾼 뒤 Drive sync(또는 `scripts/rebuild_catalog.py`)로 `catalog.json`을 갱신하면 Featured 목록이 다시 정렬됩니다.
+
+Sync maps each `Featured/NN_Project` folder by project identity (`scripts/reorder_featured_slots.py`). If Drive still has the previous numbering, the download lands under the current slot so the next prune does not restore the old Featured list.
 
 ## 빠른 설정 체크리스트 (한국어)
 
