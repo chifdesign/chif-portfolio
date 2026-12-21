@@ -873,11 +873,14 @@ async function renderProject() {
     image.src=mediaImageSrc(src);
     const frame=frameFromMediaSrc(src);
     if(w.id==='design-seven'&&frame>=4&&frame<=13){
-      const screen=document.createElement('div');
-      screen.className='v-still-screen';
+      let grid=gallery.querySelector('.v-still-grid');
+      if(!grid){
+        grid=document.createElement('div');
+        grid.className='v-still-grid';
+        gallery.append(grid);
+      }
       image.classList.add('v-still-main');
-      screen.append(image);
-      gallery.append(screen);
+      grid.append(image);
       return;
     }
     gallery.append(image);
