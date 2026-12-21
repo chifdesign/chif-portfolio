@@ -231,9 +231,12 @@ window.SITE = {
     { id:'design-seven', sec:'design', featured:'Beauty', tag:'Branding', title:'SKIN1004', sub:'Lab In Nature Visual film', client:'Client B', year:'2026.12', imgs:['d7-1','d7-2'], desc:['짧은 설명.'], meta:{ Format:'Poster' } },
     // Featured #03. Keep id design-five for stable project.html?id= URLs.
     { id:'design-five',  sec:'design', featured:'LifeStyle', tag:'3D motion', title:'NO力 STUDIO', sub:'NO力 Studio Brand Film', client:'NO力 Studio', year:'2026.01', imgs:['d5-1','d5-2','d5-3','d5-4','d5-5'], desc:['소리와 스타일을 담은 청각 보조 기기 브랜드 ‘노력 스튜디오’의 필름 영상.'], meta:{ Format:'Brand Identity · Motion Design · Brand Film' } },
-    { id:'design-two',   sec:'design', featured:'Beauty', tag:'Editorial', title:'SKIN1004', sub:'Magazine', client:'Client D', year:'2023', imgs:['d2-1','d2-2','d2-3','d2-4','d2-5','d2-6','d2-7'], desc:['짧은 설명.'], meta:{ Format:'Editorial' } },
+    // Featured #04. Keep id design-three for stable project.html?id= URLs.
     { id:'design-three', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Belfry Whiskey', sub:'3D Product Film', client:'—', year:'2026.01', imgs:['d3-1'], desc:['3D Product Film'], meta:{ Format:'—' } },
+    // Featured #05. Keep id design-four for stable project.html?id= URLs.
     { id:'design-four',  sec:'design', featured:'F&B', tag:'Uncategorized', title:'MO:RE', sub:'3D Product Film', client:'—', year:'2026.01', imgs:['d4-1'], desc:['3D Product Film'], meta:{ Format:'—' } },
+    // Featured #06. Keep id design-two for stable project.html?id= URLs.
+    { id:'design-two',   sec:'design', featured:'Beauty', tag:'Editorial', title:'SKIN1004', sub:'New York Campaign', client:'Client D', year:'2026.06', imgs:['d2-1','d2-2','d2-3','d2-4','d2-5','d2-6','d2-7'], desc:['짧은 설명.'], meta:{ Format:'Editorial' } },
     { id:'design-six',   sec:'design', featured:'Beauty', tag:'Web Design', title:'COMMONLABS', sub:'Key Visual & Web Design', client:'commonlabs', year:'2024.02', imgs:['d6-1','d6-2','d6-3','d6-4','d6-5'], desc:['커먼랩스 브랜드 비주얼과 웹사이트 디자인.'], meta:{ Format:'Brand Identity · Key Visual · Web Design' } },
     // Work 08–20. '—'는 실제 부제·클라이언트·연도·형식으로 교체하세요.
     // 대표 미디어는 img/d번호-1.jpg 또는 같은 이름의 MP4를 사용합니다.
@@ -270,9 +273,9 @@ const FEATURED_PROJECT_FOLDERS={
   1:'01_COSMAX',
   2:'02_SKIN1004_Concert_poster',
   3:'03_NO力_STUDIO_Brand_Film',
-  4:'04_SKIN1004_Magazine',
-  5:'05_Belfry_Whiskey',
-  6:'06_MO:RE',
+  4:'04_Belfry_Whiskey',
+  5:'05_MO:RE',
+  6:'06_SKIN1004_Magazine',
   7:'07_COMMONLABS',
   8:'08_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP',
   9:'09_NO力_STUDIO_Branding',
@@ -523,7 +526,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=127',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=128',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];

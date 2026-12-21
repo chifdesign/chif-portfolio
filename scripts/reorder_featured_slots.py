@@ -3,9 +3,9 @@
 
 Auth (Drive mode): GOOGLE_SERVICE_ACCOUNT_JSON — needs Editor on the portfolio folder.
 
-Target layout (identity → slot). Latest: Brand Film → #3 (2026-12-21).
-  01 COSMAX · 02 Concert · 03 Brand Film · 04 Magazine · 05 Belfry
-  06 MO:RE · 07 COMMONLABS · 08 RIIZE · 09 Branding · …
+Target layout (identity → slot). Latest: SKIN1004 New York Campaign → #6 (2026-12-21).
+  01 COSMAX · 02 Concert · 03 Brand Film · 04 Belfry · 05 MO:RE
+  06 Magazine / New York Campaign · 07 COMMONLABS · 08 RIIZE · 09 Branding · …
 
 Matching is by project suffix (identity), so the script is idempotent whether
 Drive/local is still original, partially wrong, or already correct.
@@ -38,15 +38,15 @@ from sync_drive_images import (  # noqa: E402
 
 RENAME_SCOPES = ["https://www.googleapis.com/auth/drive"]
 
-# Prior layout → new slot (documentation + logging). Brand Film (was 06) → 03;
-# former 03–05 shift +1. Slots 01–02 and 07–20 unchanged.
+# Prior layout → new slot (documentation + logging). Magazine (was 04) → 06;
+# Belfry 05→04, MO:RE 06→05. Slots 01–03 and 07–20 unchanged.
 SLOT_MAP: dict[int, int] = {
     1: 1,
     2: 2,
-    6: 3,
-    3: 4,
-    4: 5,
-    5: 6,
+    3: 3,
+    5: 4,
+    6: 5,
+    4: 6,
     7: 7,
     8: 8,
     9: 9,
@@ -67,9 +67,9 @@ FINAL_FOLDERS: dict[int, str] = {
     1: "01_COSMAX",
     2: "02_SKIN1004_Concert_poster",
     3: "03_NO力_STUDIO_Brand_Film",
-    4: "04_SKIN1004_Magazine",
-    5: "05_Belfry_Whiskey",
-    6: "06_MO:RE",
+    4: "04_Belfry_Whiskey",
+    5: "05_MO:RE",
+    6: "06_SKIN1004_Magazine",
     7: "07_COMMONLABS",
     8: "08_SM_ENT_RIIZE_GET_A_GUITAR_POP-UP",
     9: "09_NO力_STUDIO_Branding",
@@ -87,16 +87,16 @@ FINAL_FOLDERS: dict[int, str] = {
 }
 
 # Project suffix → target slot (identity; preferred over current NN_ prefix).
-# 2026-12-21: NO力 Brand Film → #3; Magazine/Belfry/MO:RE shift +1.
+# 2026-12-21: SKIN1004 Magazine / New York Campaign → #6; Belfry/MO:RE shift -1.
 # Slot 20 stays hidden. MO:RE / MO_RE both accepted (Drive/local use the colon form).
 SUFFIX_TO_SLOT: dict[str, int] = {
     "COSMAX": 1,
     "SKIN1004_Concert_poster": 2,
     "NO力_STUDIO_Brand_Film": 3,
-    "SKIN1004_Magazine": 4,
-    "Belfry_Whiskey": 5,
-    "MO:RE": 6,
-    "MO_RE": 6,
+    "Belfry_Whiskey": 4,
+    "MO:RE": 5,
+    "MO_RE": 5,
+    "SKIN1004_Magazine": 6,
     "COMMONLABS": 7,
     "SM_ENT_RIIZE_GET_A_GUITAR_POP-UP": 8,
     "NO力_STUDIO_Branding": 9,
