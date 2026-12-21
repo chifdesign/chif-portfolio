@@ -1139,8 +1139,9 @@ document.title=C.brand.title||C.brand.name;
      e.stopPropagation();
      location.assign(featuredOpen(w));
    });
-   mountFeatBleed(box,{src,isVideo:!!w.mainVideo,title:w.title,thumb:w.thumb,delayMs:0});
+   // Append before arming so delayMs:0 can set video src (arm checks isConnected).
    row.append(box);
+   mountFeatBleed(box,{src,isVideo:!!w.mainVideo,title:w.title,thumb:w.thumb,delayMs:0});
  };
  const FEAT_LIST_GAP=40;
  let featListRight=34;
