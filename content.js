@@ -870,6 +870,19 @@ async function renderProject() {
     image.onload=()=>{image.hidden=false};
     image.onerror=()=>image.remove();
     image.src=mediaImageSrc(src);
+    const frame=frameFromMediaSrc(src);
+    if(w.id==='design-seven'&&frame>=4&&frame<=13){
+      const screen=document.createElement('div');
+      screen.className='v-still-screen';
+      const fill=new Image();
+      fill.className='v-still-fill';
+      fill.alt='';
+      fill.src=image.src;
+      image.classList.add('v-still-main');
+      screen.append(fill, image);
+      gallery.append(screen);
+      return;
+    }
     gallery.append(image);
   };
   if(w.mediaOrder&&w.mediaOrder.length){
