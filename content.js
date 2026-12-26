@@ -980,6 +980,60 @@ function featPoolHost(){
   document.body.appendChild(host);
   return host;
 }
+/* GitHub Pages can stall a moov-at-end MP4 after the browser aborts the first
+   range request and resumes. Those films are small; play them from a full blob
+   so hover does not freeze when the resume range never finishes. Faststart
+   films keep streaming. */
+function featReadBox(view, off){
+  if(off+8>view.byteLength) return null;
+  let size=view.getUint32(off);
+  const typ=String.fromCharCode(view.getUint8(off+4),view.getUint8(off+5),view.getUint8(off+6),view.getUint8(off+7));
+  if(size===1){
+    if(off+16>view.byteLength) return null;
+    size=view.getUint32(off+8)*2**32+view.getUint32(off+12);
+  }else if(size===0){
+    size=view.byteLength-off;
+  }
+  if(size<8) return null;
+  return {typ, size};
+}
+async function featMp4IndexAtEnd(src){
+  const res=await fetch(src,{headers:{Range:'bytes=0-262143'}});
+  if(!(res.ok||res.status===206)) return false;
+  const view=new DataView(await res.arrayBuffer());
+  let off=0;
+  while(off+8<=view.byteLength){
+    const box=featReadBox(view, off);
+    if(!box) break;
+    if(box.typ==='moov') return false;
+    // moov after media: Chrome has to seek the tail, then resume. Treat that as index-at-end
+    // even when this response already contains the whole file.
+    if(box.typ==='mdat') return true;
+    off+=box.size;
+  }
+  return false;
+}
+function attachFeatSrc(video, src){
+  const key=featAbsSrc(src);
+  if(video._featPrep&&video._featSrcKey===key) return video._featPrep;
+  video._featSrcKey=key;
+  video._featPrep=(async()=>{
+    let playSrc=src;
+    try{
+      if(await featMp4IndexAtEnd(src)){
+        const res=await fetch(src);
+        if(res.ok){
+          playSrc=URL.createObjectURL(await res.blob());
+          video._featObjectUrl=playSrc;
+        }
+      }
+    }catch(e){}
+    if(video._featSrcKey!==key) return;
+    if(video.getAttribute('src')!==playSrc) video.src=playSrc;
+    try{video.pause()}catch(e){}
+  })();
+  return video._featPrep;
+}
 function getFeatVideo(src, poster, title){
   const key=featAbsSrc(src);
   let video=featVideoPool.get(key);
@@ -987,14 +1041,14 @@ function getFeatVideo(src, poster, title){
     video=makeFeatVideo(poster);
     video.className='feat-main';
     if(title) video.setAttribute('aria-label', title);
-    video.src=src;
-    video.pause();
     featVideoPool.set(key, video);
     featPoolHost().appendChild(video);
+    attachFeatSrc(video, src);
   }else{
     if(poster&&!video.getAttribute('poster')) video.poster=poster;
     if(title) video.setAttribute('aria-label', title);
     if(!video.isConnected) featPoolHost().appendChild(video);
+    attachFeatSrc(video, src);
   }
   return video;
 }
@@ -1010,12 +1064,16 @@ function stashFeatVideos(box){
 function playFeatVideo(video){
   if(!video) return;
   const start=()=>video.play().catch(()=>{});
-  if(video.readyState>=2) start();
-  else if(!video._featPlayWait){
-    video._featPlayWait=true;
-    video.addEventListener('loadeddata',()=>{video._featPlayWait=false;start()},{once:true});
-  }
-  start();
+  const arm=()=>{
+    if(video.readyState>=2) start();
+    else if(!video._featPlayWait){
+      video._featPlayWait=true;
+      video.addEventListener('loadeddata',()=>{video._featPlayWait=false;start()},{once:true});
+    }
+    if(video.getAttribute('src')) start();
+  };
+  if(video._featPrep) video._featPrep.then(arm).catch(arm);
+  else arm();
 }
 function warmFeatVideos(works){
   if(!matchMedia('(hover:hover) and (min-width:821px)').matches) return;
@@ -1046,12 +1104,16 @@ function warmFeatVideos(works){
       }).catch(finish);
       else finish();
     };
-    if(video.readyState>=2) run();
-    else{
-      video.addEventListener('loadeddata', run, {once:true});
-      video.addEventListener('error', finish, {once:true});
-      setTimeout(finish, 6000);
-    }
+    const begin=()=>{
+      if(video.readyState>=2) run();
+      else{
+        video.addEventListener('loadeddata', run, {once:true});
+        video.addEventListener('error', finish, {once:true});
+        setTimeout(finish, 6000);
+      }
+    };
+    if(video._featPrep) video._featPrep.then(begin).catch(finish);
+    else begin();
   };
   primeNext();
 }
