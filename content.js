@@ -952,8 +952,8 @@ function shadeBrightCover(im){
    Videos use a still thumb for bleed (one decoder). Stills use a CSS bleed layer (one decode). */
 function makeFeatVideo(poster){
   const video=document.createElement('video');
-  video.muted=true;video.defaultMuted=true;video.loop=true;video.autoplay=true;video.playsInline=true;
-  video.preload='none';
+  video.muted=true;video.defaultMuted=true;video.loop=true;video.autoplay=false;video.playsInline=true;
+  video.preload='auto';
   video.setAttribute('muted','');
   video.setAttribute('playsinline','');
   video.setAttribute('webkit-playsinline','');
@@ -964,6 +964,96 @@ function clearFeatArm(box){
   if(!box||!box._featArm) return;
   clearTimeout(box._featArm);
   box._featArm=0;
+}
+function featAbsSrc(src){
+  try{return new URL(src,location.href).href}catch(e){return String(src||'')}
+}
+/* Keep one decoded Featured film per src so hover/tap can replay without a cold start. */
+const featVideoPool=new Map();
+function featPoolHost(){
+  let host=document.getElementById('feat-video-pool');
+  if(host) return host;
+  host=document.createElement('div');
+  host.id='feat-video-pool';
+  host.setAttribute('aria-hidden','true');
+  host.style.cssText='position:fixed;left:-9999px;top:0;width:640px;height:360px;opacity:0;overflow:hidden;pointer-events:none';
+  document.body.appendChild(host);
+  return host;
+}
+function getFeatVideo(src, poster, title){
+  const key=featAbsSrc(src);
+  let video=featVideoPool.get(key);
+  if(!video){
+    video=makeFeatVideo(poster);
+    video.className='feat-main';
+    if(title) video.setAttribute('aria-label', title);
+    video.src=src;
+    video.pause();
+    featVideoPool.set(key, video);
+    featPoolHost().appendChild(video);
+  }else{
+    if(poster&&!video.getAttribute('poster')) video.poster=poster;
+    if(title) video.setAttribute('aria-label', title);
+    if(!video.isConnected) featPoolHost().appendChild(video);
+  }
+  return video;
+}
+function stashFeatVideos(box){
+  if(!box) return;
+  const host=featPoolHost();
+  [...box.querySelectorAll('video')].forEach(video=>{
+    video.pause();
+    video.autoplay=false;
+    host.appendChild(video);
+  });
+}
+function playFeatVideo(video){
+  if(!video) return;
+  const start=()=>video.play().catch(()=>{});
+  if(video.readyState>=2) start();
+  else if(!video._featPlayWait){
+    video._featPlayWait=true;
+    video.addEventListener('loadeddata',()=>{video._featPlayWait=false;start()},{once:true});
+  }
+  start();
+}
+function warmFeatVideos(works){
+  if(!matchMedia('(hover:hover) and (min-width:821px)').matches) return;
+  const videos=[];
+  featuredOrdered(works||window.__fileWorks||[]).forEach(w=>{
+    if(w&&w.mainVideo) videos.push(getFeatVideo('img/'+w.mainVideo, w.thumb?`img/${w.thumb}`:'', w.title));
+  });
+  // Decode a first frame off-screen so the first hover is a play(), not a cold decoder start.
+  let i=0, priming=false;
+  const primeNext=()=>{
+    if(priming) return;
+    const video=videos[i++];
+    if(!video) return;
+    priming=true;
+    let done=false;
+    const finish=()=>{
+      if(done) return;
+      done=true;
+      if(!video.closest('#feat-stage, .feat-inline')) try{video.pause()}catch(e){}
+      priming=false;
+      primeNext();
+    };
+    const run=()=>{
+      const play=video.play();
+      if(play&&typeof play.then==='function') play.then(()=>{
+        if(video.requestVideoFrameCallback) video.requestVideoFrameCallback(()=>finish());
+        else setTimeout(finish, 40);
+      }).catch(finish);
+      else finish();
+    };
+    if(video.readyState>=2) run();
+    else{
+      video.addEventListener('loadeddata', run, {once:true});
+      video.addEventListener('error', finish, {once:true});
+      setTimeout(finish, 6000);
+    }
+  };
+  primeNext();
 }
 /* Blur only needs ~192px color; painting 4K thumbs through filter:blur is a main-thread tax. */
 function paintFeatBleed(box, url){
@@ -995,24 +1085,26 @@ function mountFeatBleed(box, {src, isVideo, title, thumb, delayMs=0}){
   clearFeatArm(box);
   const poster=thumb?`img/${thumb}`:'';
   if(isVideo){
+    const existing=box.querySelector('video.feat-main');
+    if(existing&&featAbsSrc(existing.currentSrc||existing.src||'')===featAbsSrc(src)){
+      playFeatVideo(existing);
+      return;
+    }
+    stashFeatVideos(box);
+    box.querySelectorAll('.feat-bleed, img.feat-main').forEach(el=>el.remove());
     // Permanent still bleed — avoids a second 20–35MB video decode for letterbox color.
     if(poster) paintFeatBleed(box, poster);
-    const main=makeFeatVideo(poster);
-    main.className='feat-main';
-    main.setAttribute('aria-label', title||'');
-    box.append(main);
+    const main=getFeatVideo(src, poster, title);
     const arm=()=>{
-      if(!box.isConnected||!main.isConnected) return;
-      main.preload='auto';
-      main.src=src;
-      const start=()=>main.play().catch(()=>{});
-      if(main.readyState>=2) start();
-      else main.addEventListener('loadeddata', start, {once:true});
-      start();
+      if(!box.isConnected) return;
+      if(main.parentNode!==box) box.append(main);
+      playFeatVideo(main);
     };
     if(delayMs>0) box._featArm=setTimeout(arm, delayMs);
     else arm();
   }else{
+    stashFeatVideos(box);
+    box.querySelectorAll('.feat-bleed, img.feat-main').forEach(el=>el.remove());
     paintFeatBleed(box, src);
     const main=new Image();
     main.className='feat-main';
@@ -1110,7 +1202,7 @@ document.title=C.brand.title||C.brand.name;
  const clearFeatInline=()=>{
    $$('#s-selected .feat-inline').forEach(box=>{
      clearFeatArm(box);
-     box.querySelectorAll('video').forEach(video=>video.pause());
+     stashFeatVideos(box);
      box.remove();
    });
  };
@@ -1120,7 +1212,7 @@ document.title=C.brand.title||C.brand.name;
    stage.classList.remove('on');
    stage.removeAttribute('data-id');
    stage.removeAttribute('data-src');
-   stage.querySelectorAll('video').forEach(video=>video.pause());
+   stashFeatVideos(stage);
    stage.replaceChildren();
    clearFeatInline();
    $$('#s-selected .c-case.picked').forEach(el=>el.classList.remove('picked'));
@@ -1224,12 +1316,13 @@ document.title=C.brand.title||C.brand.name;
    const src=w.mainVideo?`img/${w.mainVideo}`:w.thumb?`img/${w.thumb}`:'';
    if(stage.dataset.id===w.id&&stage.dataset.src===src&&stage.classList.contains('on')) return;
    clearFeatArm(stage);
+   stashFeatVideos(stage);
    stage.replaceChildren();
    stage.dataset.id=w.id;
    stage.dataset.src=src;
    if(!src){stage.classList.remove('on');return}
-   // Delay arming heavy video src so fast sweeps don't decode every title.
-   mountFeatBleed(stage,{src,isVideo:!!w.mainVideo,title:w.title,thumb:w.thumb,delayMs:w.mainVideo?120:40});
+   // Reused/preloaded films start immediately; stills stay cheap.
+   mountFeatBleed(stage,{src,isVideo:!!w.mainVideo,title:w.title,thumb:w.thumb,delayMs:0});
    stage.classList.add('on');
  };
  window.__closeFeatStage=closeFeatStage;
@@ -1311,6 +1404,7 @@ document.title=C.brand.title||C.brand.name;
    window.__fileWorks=files;
    const applyFiles=()=>{
      fillFeaturedList(files);
+     warmFeatVideos(files);
      bySec('design').forEach(w=>document.querySelectorAll(`[data-work="${CSS.escape(w.id)}"]`).forEach(node=>{
       const slot=node.matches('.sq, .im')?node:node.querySelector('.sq, .im');
       mountWorkPreview(w, slot);
@@ -1367,7 +1461,8 @@ document.title=C.brand.title||C.brand.name;
        if(picked&&work) showFeatStage(work);
      }
    };
-   afterIntro(applyFiles);
+   if(introSettled) applyFiles();
+   else afterIntro(applyFiles);
  });
 }
 {const ab=C.about;
@@ -1711,21 +1806,27 @@ function mountWorkPreview(work, slot){
     video.muted=true;
     video.defaultMuted=true;
     video.loop=true;
-    video.autoplay=true;
     video.playsInline=true;
-    video.preload='metadata';
+    video.preload='none';
     video.controls=false;
     video.setAttribute('muted','');
-    video.setAttribute('autoplay','');
     video.setAttribute('loop','');
     video.setAttribute('playsinline','');
     video.setAttribute('webkit-playsinline','');
     video.setAttribute('aria-label', work.title);
-    video.src='img/'+work.mainVideo;
-    const start=()=>video.play().catch(()=>{});
-    video.addEventListener('canplay', start, {once:true});
+    video.dataset.src='img/'+work.mainVideo;
     slot.prepend(video);
-    start();
+    // Grid films load/play only while Work grid is on screen — never under Featured hover.
+    const gridLive=document.body.dataset.sec==='design'&&!document.body.classList.contains('reel-on');
+    if(gridLive){
+      video.preload='metadata';
+      video.src=video.dataset.src;
+      video.autoplay=true;
+      video.setAttribute('autoplay','');
+      const start=()=>video.play().catch(()=>{});
+      video.addEventListener('canplay', start, {once:true});
+      start();
+    }
     return;
   }
   const preview=designPreview(work);
@@ -2171,6 +2272,18 @@ if(matchMedia('(pointer:fine)').matches){
       act=Math.round(m)%N;
     }
     const workVisible = onDesign && !$('#index').classList.contains('open');
+    const gridLive = workVisible && !document.body.classList.contains('reel-on');
+    if (!gridLive) {
+      document.querySelectorAll('#d-grid video').forEach(video=>{if(!video.paused) video.pause()});
+    } else {
+      document.querySelectorAll('#d-grid video.fg').forEach(video=>{
+        if(!video.getAttribute('src') && video.dataset.src){
+          video.preload='metadata';
+          video.src=video.dataset.src;
+        }
+        if(video.paused && (video.currentSrc||video.src)) video.play().catch(()=>{});
+      });
+    }
     if (!workVisible) {
       if(activeWorkVideo) setWorkVideo(null);
     } else if (document.body.classList.contains('reel-on')) {
