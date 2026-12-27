@@ -1041,6 +1041,8 @@ function getFeatVideo(src, poster, title){
     video=makeFeatVideo(poster);
     video.className='feat-main';
     if(title) video.setAttribute('aria-label', title);
+    video.style.width='1px';
+    video.style.height='1px';
     featVideoPool.set(key, video);
     featPoolHost().appendChild(video);
     attachFeatSrc(video, src);
@@ -1058,6 +1060,8 @@ function stashFeatVideos(box){
   [...box.querySelectorAll('video')].forEach(video=>{
     video.pause();
     video.autoplay=false;
+    video.style.width='1px';
+    video.style.height='1px';
     host.appendChild(video);
   });
 }
@@ -1117,7 +1121,7 @@ function warmFeatVideos(works){
   };
   primeNext();
 }
-/* Blur only needs ~192px color; painting 4K thumbs through filter:blur is a main-thread tax. */
+/* Blur the letterbox once into the canvas. A live CSS blur on the stage re-filters every video frame and shakes playback. */
 function paintFeatBleed(box, url){
   if(!box||!url) return null;
   const bleed=document.createElement('canvas');
@@ -1128,15 +1132,20 @@ function paintFeatBleed(box, url){
   tip.decoding='async';
   tip.onload=()=>{
     if(!bleed.isConnected) return;
-    const max=320;
-    const nw=tip.naturalWidth||max, nh=tip.naturalHeight||max;
-    const scale=Math.min(1, max/Math.max(nw,nh));
-    const cw=Math.max(1, Math.round(nw*scale));
-    const ch=Math.max(1, Math.round(nh*scale));
-    bleed.width=cw; bleed.height=ch;
+    const dw=Math.max(2, box.clientWidth||900);
+    const dh=Math.max(2, box.clientHeight||506);
+    bleed.width=dw; bleed.height=dh;
     try{
       const ctx=bleed.getContext('2d',{alpha:false});
-      if(ctx) ctx.drawImage(tip,0,0,cw,ch);
+      if(!ctx) return;
+      const nw=tip.naturalWidth||dw, nh=tip.naturalHeight||dh;
+      const ir=nw/nh, br=dw/dh, scale=1.22;
+      let dwid, dhei;
+      if(ir>br){ dhei=dh*scale; dwid=dhei*ir; }
+      else { dwid=dw*scale; dhei=dwid/ir; }
+      ctx.filter='blur(42px) saturate(1.2) brightness(.92)';
+      ctx.drawImage(tip, (dw-dwid)/2, (dh-dhei)/2, dwid, dhei);
+      ctx.filter='none';
     }catch(e){}
   };
   tip.src=url;
@@ -1160,6 +1169,8 @@ function mountFeatBleed(box, {src, isVideo, title, thumb, delayMs=0}){
     const arm=()=>{
       if(!box.isConnected) return;
       if(main.parentNode!==box) box.append(main);
+      main.style.width='';
+      main.style.height='';
       playFeatVideo(main);
     };
     if(delayMs>0) box._featArm=setTimeout(arm, delayMs);
