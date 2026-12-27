@@ -173,7 +173,7 @@ body.intro-on .c-bg i{animation-play-state:paused}
 .c-case .y{opacity:.55}
 #s-selected .about-page{display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start;min-height:100%;padding:calc(var(--hh,88px) + 24px) 34px calc(var(--fh,72px) + 24px)}
 #s-selected .c-cases{width:max-content;max-width:100%;margin-bottom:0}
-#s-selected .c-case{grid-template-columns:max-content minmax(0,1fr) max-content;gap:8px;padding:6px 0;font-size:12px;white-space:nowrap;transition:padding .35s var(--ease),color .25s,font-size .45s var(--ease)}
+#s-selected .c-case{grid-template-columns:max-content minmax(0,1fr) max-content;gap:8px;padding:6px 0;font-size:12px;white-space:nowrap;transition:color .25s,font-size .45s var(--ease);height:30px;box-sizing:border-box;align-items:center}
 #s-selected .c-case.picked{color:#ebebe9;font-size:18px}
 #s-selected .c-case b,#s-selected .c-case .n{font-weight:600}
 #s-selected .c-case .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -185,7 +185,7 @@ body.intro-on .c-bg i{animation-play-state:paused}
 #feat-stage .feat-bleed,#s-selected .feat-inline .feat-bleed{
   position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;
   background-size:cover;background-position:center;background-repeat:no-repeat;
-  filter:blur(42px) saturate(1.2) brightness(.92);transform:scale(1.22);transform-origin:center;z-index:0;pointer-events:none
+  z-index:0;pointer-events:none
 }
 #feat-stage .feat-main,#s-selected .feat-inline .feat-main,
 #feat-stage img:not(.feat-bleed),#feat-stage video:not(.feat-bleed){
@@ -196,7 +196,7 @@ body.intro-on .c-bg i{animation-play-state:paused}
   #s-selected{top:var(--hh,64px);bottom:var(--fh,72px)}
   #s-selected .about-page{padding:18px 22px 28px;justify-content:safe center;align-items:stretch}
   #s-selected .c-cases{width:100%;max-width:none}
-  #s-selected .c-case{grid-template-columns:max-content minmax(0,1fr);column-gap:8px;row-gap:0;align-items:start;padding:5px 0;font-size:9.5px;line-height:1.25;letter-spacing:0;white-space:normal;transition:padding .35s var(--ease),color .25s,font-size .35s var(--ease)}
+  #s-selected .c-case{grid-template-columns:max-content minmax(0,1fr);column-gap:8px;row-gap:0;align-items:start;padding:5px 0;font-size:9.5px;line-height:1.25;letter-spacing:0;white-space:normal;height:auto;transition:padding .35s var(--ease),color .25s,font-size .35s var(--ease)}
   #s-selected .c-case > span:first-child{min-width:0}
   #s-selected .c-case.picked{font-size:18px;line-height:1.25;letter-spacing:0}
   #s-selected .c-case b,
@@ -882,6 +882,6 @@ requestAnimationFrame(function(){
   </div>
 </div>
 
-<script src="content.js?v=130" defer></script>
+<script src="content.js?v=131" defer></script>
 </body>
 </html>
