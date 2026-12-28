@@ -49,6 +49,7 @@ PROTECTED_RELATIVE = {
 PROTECTED_FOLDERS = (
     "Featured/21_SkinCeuticals_AGE/",
     "Featured/22_LG_PraL/",
+    "Featured/23_GLOW_M/",
 )
 
 # Folders that Drive is allowed to prune against (missing remote → delete local).

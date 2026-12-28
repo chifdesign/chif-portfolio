@@ -231,18 +231,20 @@ window.SITE = {
     { id:'design-twentyone', sec:'design', mediaSlot:21, featured:'Beauty', tag:'3D motion', title:'SkinCeuticals — A.G.E', sub:'Interrupter Advanced', client:'SkinCeuticals', year:'2026', imgs:[], desc:['3D Product Film'], meta:{ Format:'3D Product Film' } },
     // Featured #03 (after SkinCeuticals).
     { id:'design-twentytwo', sec:'design', mediaSlot:22, featured:'Beauty', tag:'3D motion', title:'LG Pra.L', sub:'Beneath the surface', client:'LG Pra.L', year:'', imgs:[], desc:['3D Product Film'], meta:{ Format:'3D Product Film' } },
-    // Featured #04. Keep id design-seven for stable project.html?id= URLs.
+    // Featured #04 (after LG Pra.L).
+    { id:'design-twentythree', sec:'design', mediaSlot:23, featured:'Beauty', tag:'3D motion', title:'GLOW M', sub:'Hyper Glow Shot', client:'GLOW M', year:'', imgs:[], desc:['GLOW M의 HYPER GLOW SHOT이 피부의 여러 깊이에 동시에 작용하며 필요한 곳에 에너지를 정밀하게 전달하는 과정을 3D 모션으로 표현했습니다. 디바이스 헤드에서 시작된 에너지가 피부 속과 겉을 함께 케어하는 장면으로 이어지며, 시간이 지날수록 탄탄하게 조여지는 피부와 개선된 탄력, 매끄러운 피부결을 보여줍니다.'], meta:{ Format:'3D Animation, Product Visualization' } },
+    // Featured #05. Keep id design-seven for stable project.html?id= URLs.
     { id:'design-seven', sec:'design', featured:'Beauty', tag:'Branding', title:'SKIN1004', sub:'Lab In Nature Visual film', client:'Client B', year:'2026.12', imgs:['d7-1','d7-2'], desc:['짧은 설명.'], meta:{ Format:'Poster' } },
-    // Featured #05. Keep id design-five for stable project.html?id= URLs.
+    // Featured #06. Keep id design-five for stable project.html?id= URLs.
     { id:'design-five',  sec:'design', featured:'LifeStyle', tag:'3D motion', title:'NO力 STUDIO', sub:'NO力 Studio Brand Film', client:'NO力 Studio', year:'2026.01', imgs:['d5-1','d5-2','d5-3','d5-4','d5-5'], desc:['소리와 스타일을 담은 청각 보조 기기 브랜드 ‘노력 스튜디오’의 필름 영상.'], meta:{ Format:'Brand Identity · Motion Design · Brand Film' } },
-    // Featured #06. Keep id design-three for stable project.html?id= URLs.
+    // Featured #07. Keep id design-three for stable project.html?id= URLs.
     { id:'design-three', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Belfry Whiskey', sub:'3D Product Film', client:'—', year:'2026.01', imgs:['d3-1'], desc:['3D Product Film'], meta:{ Format:'—' } },
-    // Featured #07. Keep id design-four for stable project.html?id= URLs.
+    // Featured #08. Keep id design-four for stable project.html?id= URLs.
     { id:'design-four',  sec:'design', featured:'F&B', tag:'Uncategorized', title:'MO:RE', sub:'3D Product Film', client:'—', year:'2026.01', imgs:['d4-1'], desc:['3D Product Film'], meta:{ Format:'—' } },
-    // Featured #08. Keep id design-two for stable project.html?id= URLs.
+    // Featured #09. Keep id design-two for stable project.html?id= URLs.
     { id:'design-two',   sec:'design', featured:'Beauty', tag:'Editorial', title:'SKIN1004', sub:'New York Campaign', client:'Client D', year:'2026.06', imgs:['d2-1','d2-2','d2-3','d2-4','d2-5','d2-6','d2-7'], desc:['짧은 설명.'], meta:{ Format:'Editorial' } },
     { id:'design-six',   sec:'design', featured:'Beauty', tag:'Web Design', title:'COMMONLABS', sub:'Key Visual & Web Design', client:'commonlabs', year:'2024.02', imgs:['d6-1','d6-2','d6-3','d6-4','d6-5'], desc:['커먼랩스 브랜드 비주얼과 웹사이트 디자인.'], meta:{ Format:'Brand Identity · Key Visual · Web Design' } },
-    // Work 10–21. '—'는 실제 부제·클라이언트·연도·형식으로 교체하세요.
+    // Work 11–22. '—'는 실제 부제·클라이언트·연도·형식으로 교체하세요.
     // 대표 미디어는 img/d번호-1.jpg 또는 같은 이름의 MP4를 사용합니다.
     { id:'design-eight', sec:'design', featured:'Ent.', tag:'Branding', title:'SM ENT RIIZE <br>GET A GUITAR POP-UP', sub:'Album Package & Goods Design', client:'SM Entertainment', year:'2023.05', imgs:['d8-1','d8-2','d8-3','d8-4','d8-5'], desc:['공연 아이덴티티, 포스터, 아티스트 SNS 그래픽과 상세 페이지.'], meta:{ Format:'poster, social' } },
     { id:'design-nine', sec:'design', featured:'LifeStyle', tag:'Branding', title:'NO力 STUDIO', sub:'NO力 Studio Branding', client:'NO力 STUDIO', year:'2026.01', imgs:['d9-1','d9-2','d9-3','d9-4','d9-5'], desc:['짧은 설명.'], meta:{ Format:'—' } },
@@ -294,7 +296,8 @@ const FEATURED_PROJECT_FOLDERS={
   18:'18_Cookie_Run_Pop-up',
   19:'19_Yune',
   21:'21_SkinCeuticals_AGE',
-  22:'22_LG_PraL'
+  22:'22_LG_PraL',
+  23:'23_GLOW_M'
 };
 /** Slot 20 may sync from Drive (Featured/20_*) but must not show in Featured/Work UI. */
 const HIDDEN_DESIGN_SLOTS=new Set([20]);
@@ -558,7 +561,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=146',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=147',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];
