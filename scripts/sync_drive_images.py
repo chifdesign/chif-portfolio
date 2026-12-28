@@ -48,6 +48,7 @@ PROTECTED_RELATIVE = {
 # Repo-managed project folders that are not on Drive yet. --prune keeps them.
 PROTECTED_FOLDERS = (
     "Featured/21_SkinCeuticals_AGE/",
+    "Featured/22_LG_PraL/",
 )
 
 # Folders that Drive is allowed to prune against (missing remote → delete local).
