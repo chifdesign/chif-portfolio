@@ -45,6 +45,11 @@ PROTECTED_RELATIVE = {
     "chif-intro.mp4",
 }
 
+# Repo-managed project folders that are not on Drive yet. --prune keeps them.
+PROTECTED_FOLDERS = (
+    "Featured/21_SkinCeuticals_AGE/",
+)
+
 # Folders that Drive is allowed to prune against (missing remote → delete local).
 PRUNE_ROOTS = ("Featured", "Beauty", "F&B", "Ent", "LifeStyle")
 
@@ -261,6 +266,8 @@ def download_file(service, file_id: str, dest: Path) -> None:
 
 def should_keep_local(rel: str) -> bool:
     if rel in PROTECTED_RELATIVE:
+        return True
+    if rel.startswith(PROTECTED_FOLDERS):
         return True
     # Protect consulting/strategy stills and other root chrome unless Drive owns them.
     if "/" not in rel:
