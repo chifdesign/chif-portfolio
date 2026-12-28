@@ -555,7 +555,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=141',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=142',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];
@@ -1505,9 +1505,8 @@ document.title=C.brand.title||C.brand.name;
      const row=document.createElement('div');row.className='c-case';
      const lineTitle=String(w.title).replace(/<br\s*\/?>/gi,' ');
      const subText=w.sub&&w.sub!=='—'?w.sub:'';
-     const yearText=w.year&&w.year!=='—'?w.year:'';
      const num=(listId==='#s-cases'?featuredSortKey(w):designWorkNum(w))||(list.querySelectorAll('.c-case').length+1);
-     row.innerHTML=`<span class="n">${pad(num)}.</span><span class="t"><b>${lineTitle}</b>${subText?`<span class="sub y">${subText}</span>`:''}</span>${yearText?`<span class="y year">${yearText}</span>`:''}`;
+     row.innerHTML=`<span class="n">${pad(num)}.</span><span class="t"><b>${lineTitle}</b>${subText?`<span class="sub y">${subText}</span>`:''}</span>`;
      if(!sImgs[w.id]&&!w.mainVideo&&w.thumb){
        afterIntro(()=>{
          if(sImgs[w.id]) return;
