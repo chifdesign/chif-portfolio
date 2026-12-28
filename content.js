@@ -229,18 +229,20 @@ window.SITE = {
     { id:'design-one',   sec:'design', featured:'Beauty', tag:'3D motion', title:'COSMAX', sub:'Mineral Sunscreen Visualization', client:'COSMAX', year:'2026.09', imgs:['d1-1','d1-2'], desc:['코스맥스의 수분 기반 미네랄 선크림이 피부 본연의 톤을 살리는 과정을 3D 모션으로 표현했습니다. 성분 입자의 구조에서 시작해 한 방울의 크림이 피부 위에 퍼지는 장면으로 이어지며, 기존 미네랄 선크림의 백탁을 개선한 포뮬러의 투명한 마무리감을 보여줍니다.'], meta:{ Format:'3D Animation, Formulation Visualization' } },
     // Featured #02 (after COSMAX). mediaSlot keeps existing Featured folder numbers unchanged.
     { id:'design-twentyone', sec:'design', mediaSlot:21, featured:'Beauty', tag:'3D motion', title:'SkinCeuticals — A.G.E', sub:'Interrupter Advanced', client:'SkinCeuticals', year:'2026', imgs:[], desc:['3D Product Film'], meta:{ Format:'3D Product Film' } },
-    // Featured #03. Keep id design-seven for stable project.html?id= URLs.
+    // Featured #03 (after SkinCeuticals).
+    { id:'design-twentytwo', sec:'design', mediaSlot:22, featured:'Beauty', tag:'3D motion', title:'LG Pra.L', sub:'Beneath the surface', client:'LG Pra.L', year:'', imgs:[], desc:['3D Product Film'], meta:{ Format:'3D Product Film' } },
+    // Featured #04. Keep id design-seven for stable project.html?id= URLs.
     { id:'design-seven', sec:'design', featured:'Beauty', tag:'Branding', title:'SKIN1004', sub:'Lab In Nature Visual film', client:'Client B', year:'2026.12', imgs:['d7-1','d7-2'], desc:['짧은 설명.'], meta:{ Format:'Poster' } },
-    // Featured #04. Keep id design-five for stable project.html?id= URLs.
+    // Featured #05. Keep id design-five for stable project.html?id= URLs.
     { id:'design-five',  sec:'design', featured:'LifeStyle', tag:'3D motion', title:'NO力 STUDIO', sub:'NO力 Studio Brand Film', client:'NO力 Studio', year:'2026.01', imgs:['d5-1','d5-2','d5-3','d5-4','d5-5'], desc:['소리와 스타일을 담은 청각 보조 기기 브랜드 ‘노력 스튜디오’의 필름 영상.'], meta:{ Format:'Brand Identity · Motion Design · Brand Film' } },
-    // Featured #05. Keep id design-three for stable project.html?id= URLs.
+    // Featured #06. Keep id design-three for stable project.html?id= URLs.
     { id:'design-three', sec:'design', featured:'Beauty', tag:'Uncategorized', title:'Belfry Whiskey', sub:'3D Product Film', client:'—', year:'2026.01', imgs:['d3-1'], desc:['3D Product Film'], meta:{ Format:'—' } },
-    // Featured #06. Keep id design-four for stable project.html?id= URLs.
+    // Featured #07. Keep id design-four for stable project.html?id= URLs.
     { id:'design-four',  sec:'design', featured:'F&B', tag:'Uncategorized', title:'MO:RE', sub:'3D Product Film', client:'—', year:'2026.01', imgs:['d4-1'], desc:['3D Product Film'], meta:{ Format:'—' } },
-    // Featured #07. Keep id design-two for stable project.html?id= URLs.
+    // Featured #08. Keep id design-two for stable project.html?id= URLs.
     { id:'design-two',   sec:'design', featured:'Beauty', tag:'Editorial', title:'SKIN1004', sub:'New York Campaign', client:'Client D', year:'2026.06', imgs:['d2-1','d2-2','d2-3','d2-4','d2-5','d2-6','d2-7'], desc:['짧은 설명.'], meta:{ Format:'Editorial' } },
     { id:'design-six',   sec:'design', featured:'Beauty', tag:'Web Design', title:'COMMONLABS', sub:'Key Visual & Web Design', client:'commonlabs', year:'2024.02', imgs:['d6-1','d6-2','d6-3','d6-4','d6-5'], desc:['커먼랩스 브랜드 비주얼과 웹사이트 디자인.'], meta:{ Format:'Brand Identity · Key Visual · Web Design' } },
-    // Work 09–20. '—'는 실제 부제·클라이언트·연도·형식으로 교체하세요.
+    // Work 10–21. '—'는 실제 부제·클라이언트·연도·형식으로 교체하세요.
     // 대표 미디어는 img/d번호-1.jpg 또는 같은 이름의 MP4를 사용합니다.
     { id:'design-eight', sec:'design', featured:'Ent.', tag:'Branding', title:'SM ENT RIIZE <br>GET A GUITAR POP-UP', sub:'Album Package & Goods Design', client:'SM Entertainment', year:'2023.05', imgs:['d8-1','d8-2','d8-3','d8-4','d8-5'], desc:['공연 아이덴티티, 포스터, 아티스트 SNS 그래픽과 상세 페이지.'], meta:{ Format:'poster, social' } },
     { id:'design-nine', sec:'design', featured:'LifeStyle', tag:'Branding', title:'NO力 STUDIO', sub:'NO力 Studio Branding', client:'NO力 STUDIO', year:'2026.01', imgs:['d9-1','d9-2','d9-3','d9-4','d9-5'], desc:['짧은 설명.'], meta:{ Format:'—' } },
@@ -291,7 +293,8 @@ const FEATURED_PROJECT_FOLDERS={
   17:'17_Dauspice',
   18:'18_Cookie_Run_Pop-up',
   19:'19_Yune',
-  21:'21_SkinCeuticals_AGE'
+  21:'21_SkinCeuticals_AGE',
+  22:'22_LG_PraL'
 };
 /** Slot 20 may sync from Drive (Featured/20_*) but must not show in Featured/Work UI. */
 const HIDDEN_DESIGN_SLOTS=new Set([20]);
@@ -555,7 +558,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=144',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=145',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];
@@ -852,6 +855,10 @@ async function renderProject() {
   $('#v-title').append(sub);
   $('#v-client').textContent = w.client || '—';
   $('#v-year').textContent = w.year || '—';
+  if (!String(w.year || '').trim()) {
+    $('#v-year').parentElement.hidden = true;
+    $('#v-year').closest('.project-info').classList.add('no-year');
+  }
   $('#v-desc').innerHTML = metaHTML(w);
   let prevHref = workURL(list[(index + list.length - 1) % list.length], tag);
   let nextHref = workURL(list[(index + 1) % list.length], tag);

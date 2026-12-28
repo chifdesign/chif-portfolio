@@ -61,6 +61,7 @@ nav[aria-label="Project actions"]{background:#0b0b0b;color:#ebebe9;border-bottom
 .logo img{width:100%;height:auto;display:block}
 main{min-height:100vh;background:rgba(250,250,248,.78)}
 .project-info{display:grid;grid-template-columns:2fr 1fr .7fr 2.3fr;border-bottom:1px solid var(--line)}
+.project-info.no-year{grid-template-columns:2fr 1fr 3fr}
 .project-info>*{min-width:0;padding:10px;overflow-wrap:anywhere}
 .project-info>*+*{border-left:1px solid var(--line)}
 #v-title{font:500 18px/1.2 var(--ui)}
@@ -81,7 +82,8 @@ main{min-height:100vh;background:rgba(250,250,248,.78)}
 .v-img .v-media-title + img,
 .v-img .v-media-title + video{margin-top:8px}
 @media(max-width:700px){
-  .project-info{grid-template-columns:1fr 1fr}
+  .project-info,.project-info.no-year{grid-template-columns:1fr 1fr}
+  .project-info.no-year #v-title+div{grid-column:1/-1}
   #v-title,#v-desc{grid-column:1/-1}
   #v-title{border-bottom:1px solid var(--line)}
   #v-title+div,#v-desc{border-left:0}
@@ -99,4 +101,4 @@ main{min-height:100vh;background:rgba(250,250,248,.78)}
     <div id="v-desc"></div>
   </section>
   <div class="v-img" id="v-img"></div>
-</main><script src="content.js?v=136" defer></script></body></html>
+</main><script src="content.js?v=137" defer></script></body></html>
