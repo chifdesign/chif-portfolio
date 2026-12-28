@@ -32,11 +32,14 @@ Featured/
   18_Cookie_Run_Pop-up/
   19_Yune/
   20_…          ← optional holding folder (any name starting 20_; staging)
+  21_SkinCeuticals_AGE/  ← shown as Featured #02 via mediaSlot:21 in content.js
 ```
 
 Media filenames keep the `F_NN_` prefix (and Work-slot basename), e.g. `Featured/01_COSMAX/F_01_01-thumb.jpg`.
 
-**Slot 20:** Images may live in `Featured/20_*` and sync into `img/catalog.json`, but `content.js` keeps `design-twenty` empty (`featured:''`, no title) and **never** shows slot 20 in Featured Work or the Work grid (`HIDDEN_DESIGN_SLOTS = {20}`). Put files there to stage assets only (“추가하면 뒤에서부터”); opt in later by filling the work row. Public Featured list is slots **01–19**.
+**Slot 20:** Images may live in `Featured/20_*` and sync into `img/catalog.json`, but `content.js` keeps `design-twenty` empty (`featured:''`, no title) and **never** shows slot 20 in Featured Work or the Work grid (`HIDDEN_DESIGN_SLOTS = {20}`). Put files there to stage assets only (“추가하면 뒤에서부터”); opt in later by filling the work row. Public Featured list shows media slots **01–19** plus **21**.
+
+**Inserted projects (`mediaSlot`):** `design-twentyone` (SkinCeuticals — A.G.E) stores media in `Featured/21_SkinCeuticals_AGE/` and is placed second in the `content.js` design list. Its list number comes from that position, and `F_NN` values at or after it shift down by one. Other works keep their existing media slot numbers.
 
 Reorganize script (Editor required for moves): `scripts/reorganize_drive_featured_projects.py`  
 Workflow: `.github/workflows/reorganize-drive-featured-projects.yml`
@@ -104,7 +107,7 @@ Workflow: [`.github/workflows/sync-drive-images.yml`](../.github/workflows/sync-
 - **Also:** push to `main` that changes the workflow or `scripts/*sync*` files (used when API dispatch is unavailable)  
 - Behavior: download/update files from Drive → prune Featured/genre-folder files missing remotely → rebuild `img/catalog.json` → bump `content.js` catalog `?v=` → commit & push if anything changed  
 
-Protected from prune: root chrome such as `logo.png`, `about.jpg`, `chif-intro.*`, and other root-level `img/` files not under Featured / the four legacy category folders.
+Protected from prune: root chrome such as `logo.png`, `about.jpg`, `chif-intro.*`, and other root-level `img/` files not under Featured / the four legacy category folders. `PROTECTED_FOLDERS` in `scripts/sync_drive_images.py` also keeps `Featured/21_SkinCeuticals_AGE/`, which is stored in the repo and is not on Drive.
 
 Reorganize workflow: [`.github/workflows/reorganize-drive-featured-projects.yml`](../.github/workflows/reorganize-drive-featured-projects.yml) — creates `Featured/NN_*`, moves media from genre folders, then syncs.
 
