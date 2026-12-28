@@ -178,6 +178,20 @@ body.intro-on .c-bg i{animation-play-state:paused}
 #s-selected .c-case b,#s-selected .c-case .n{font-weight:600}
 #s-selected .c-case .t{min-width:0;overflow:hidden;text-overflow:ellipsis}
 #s-selected .c-case .sub::before{content:" — "}
+.feat-list{display:contents}
+.feat-list-bar{display:none}
+@media(min-width:821px){
+  #s-selected.feat-aligned{overflow:hidden}
+  #s-selected.feat-aligned .about-page{justify-content:flex-start;height:100%;padding-top:var(--feat-top);padding-bottom:0}
+  #s-selected.feat-aligned .feat-list{display:block;position:relative;flex:none;max-width:100%;height:var(--feat-h);border-top:1px solid rgba(255,255,255,.14);border-bottom:1px solid rgba(255,255,255,.14)}
+  #s-selected.feat-aligned .c-cases{height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  #s-selected.feat-aligned .c-cases::-webkit-scrollbar{display:none}
+  #s-selected.feat-aligned .c-case:first-child{border-top:0}
+  #s-selected.feat-aligned .c-case:last-child{border-bottom:0}
+  #s-selected.feat-aligned .feat-list-bar.on{display:block;position:absolute;top:0;bottom:0;left:100%;width:14px;cursor:default;touch-action:none}
+  .feat-list-bar i{position:absolute;top:0;left:7px;width:2px;border-radius:1px;background:rgba(235,235,233,.3);transition:background .25s}
+  .feat-list-bar:hover i,.feat-list-bar.drag i{background:rgba(235,235,233,.6)}
+}
 #s-selected .c-bg::after{content:"";position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.08);pointer-events:none}
 #feat-stage{position:fixed;z-index:2;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .45s var(--ease);background:#000}
 #feat-stage.on{opacity:1}
@@ -748,7 +762,10 @@ requestAnimationFrame(function(){
     <div class="c-bg" id="s-bg"></div>
     <div id="feat-stage" aria-hidden="true"></div>
     <article class="about-page work-page">
-      <div class="c-cases" id="s-cases"></div>
+      <div class="feat-list" id="feat-list">
+        <div class="c-cases" id="s-cases"></div>
+        <div class="feat-list-bar" id="feat-list-bar" aria-hidden="true"><i></i></div>
+      </div>
     </article>
   </section>
 
@@ -882,6 +899,6 @@ requestAnimationFrame(function(){
   </div>
 </div>
 
-<script src="content.js?v=132" defer></script>
+<script src="content.js?v=133" defer></script>
 </body>
 </html>

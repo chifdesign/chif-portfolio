@@ -555,7 +555,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=140',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=141',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];
@@ -1339,14 +1339,32 @@ document.title=C.brand.title||C.brand.name;
  };
  const FEAT_LIST_GAP=40;
  let featListRight=34;
+ const featSection=$('#s-selected');
+ const featList=$('#s-cases');
+ const featBar=$('#feat-list-bar');
+ const featThumb=featBar.firstElementChild;
+ let featBox=null;
+ const syncFeatBar=()=>{
+   const view=featList.clientHeight, total=featList.scrollHeight;
+   const on=!!featBox&&total>view+1;
+   featBar.classList.toggle('on',on);
+   if(!on) return;
+   const h=Math.max(24, view*view/total);
+   featThumb.style.height=h+'px';
+   featThumb.style.transform=`translateY(${(view-h)*featList.scrollTop/(total-view)}px)`;
+ };
  const lockFeatListColumn=()=>{
    const list=document.querySelector('#s-cases');
    if(!list){featListRight=34;return}
    if(innerWidth<=820){
      list.style.width='';
      featListRight=34;
+     featBox=null;
+     featSection.classList.remove('feat-aligned');
+     syncFeatBar();
      return;
    }
+   const keepScroll=list.scrollTop;
    const cases=[...list.querySelectorAll('.c-case')];
    const picked=cases.filter(row=>row.classList.contains('picked'));
    cases.forEach(row=>row.style.setProperty('transition','none'));
@@ -1361,6 +1379,16 @@ document.title=C.brand.title||C.brand.name;
    featListRight=list.getBoundingClientRect().right;
    picked.forEach(row=>row.classList.add('picked'));
    cases.forEach(row=>row.style.removeProperty('transition'));
+   // Pin the list to the preview box so its top and bottom lines match the video edges.
+   featBox=featStageBox();
+   featSection.classList.toggle('feat-aligned',!!featBox);
+   if(featBox){
+     featSection.style.setProperty('--feat-top',featBox.top+'px');
+     featSection.style.setProperty('--feat-h',featBox.height+'px');
+     featSection.scrollTop=0;
+     list.scrollTop=keepScroll;
+   }
+   syncFeatBar();
  };
  const featFrame=()=>{
    const vh=innerHeight, vw=innerWidth;
@@ -1381,7 +1409,7 @@ document.title=C.brand.title||C.brand.name;
    }
    return {vh,vw,edge,width,height};
  };
- const placeFeatStage=()=>{
+ const featStageBox=()=>{
    const {vh,edge,width:frameWidth,height:frameHeight}=featFrame();
    let width=frameWidth, height=frameHeight;
    let left=edge-width;
@@ -1406,7 +1434,12 @@ document.title=C.brand.title||C.brand.name;
      top=Math.max(topLimit, (vh-height)/2);
      if(top+height>bottomLimit) top=Math.max(topLimit, bottomLimit-height);
    }
-   if(width<220||height<120){stage.classList.remove('on');return false}
+   if(width<220||height<120) return null;
+   return {top,left,width,height};
+ };
+ const placeFeatStage=()=>{
+   if(!featBox){stage.classList.remove('on');return false}
+   const {top,left,width,height}=featBox;
    stage.style.top=top+'px';
    stage.style.left=left+'px';
    stage.style.width=width+'px';
@@ -1433,8 +1466,39 @@ document.title=C.brand.title||C.brand.name;
    if(featPlaceRaf||!hoverId) return;
    featPlaceRaf=requestAnimationFrame(()=>{featPlaceRaf=0;if(hoverId) placeFeatStage()});
  };
- $('#s-selected').addEventListener('scroll',requestFeatPlace,{passive:true});
+ featList.addEventListener('scroll',syncFeatBar,{passive:true});
+ featBar.addEventListener('pointerdown',e=>{
+   if(e.button!==0) return;
+   e.preventDefault();
+   const thumbH=featThumb.offsetHeight;
+   const track=featBar.clientHeight-thumbH;
+   if(track<=0) return;
+   const barTop=featBar.getBoundingClientRect().top;
+   const grab=e.target===featThumb?e.clientY-featThumb.getBoundingClientRect().top:thumbH/2;
+   const move=ev=>{
+     const ratio=Math.min(1,Math.max(0,(ev.clientY-barTop-grab)/track));
+     featList.scrollTop=ratio*(featList.scrollHeight-featList.clientHeight);
+   };
+   const end=()=>{
+     featBar.classList.remove('drag');
+     featBar.removeEventListener('pointermove',move);
+     featBar.removeEventListener('pointerup',end);
+     featBar.removeEventListener('pointercancel',end);
+   };
+   featBar.setPointerCapture(e.pointerId);
+   featBar.classList.add('drag');
+   featBar.addEventListener('pointermove',move);
+   featBar.addEventListener('pointerup',end);
+   featBar.addEventListener('pointercancel',end);
+   move(e);
+ });
+ featBar.addEventListener('wheel',e=>{featList.scrollTop+=e.deltaY},{passive:true});
  addEventListener('resize',()=>{lockFeatListColumn();requestFeatPlace()});
+ if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{
+   if(document.body.classList.contains('intro-on')) return;
+   lockFeatListColumn();
+   requestFeatPlace();
+ });
  const appendCases=(listId,works)=>{
    const list=$(listId);
    works.forEach(w=>{
