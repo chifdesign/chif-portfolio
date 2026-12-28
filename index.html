@@ -188,8 +188,8 @@ body.intro-on .c-bg i{animation-play-state:paused}
   #s-selected.feat-aligned .c-cases::-webkit-scrollbar{display:none}
   #s-selected.feat-aligned .c-case:first-child{border-top:0}
   #s-selected.feat-aligned .c-case:last-child{border-bottom:0}
-  #s-selected.feat-aligned .feat-list-bar.on{display:block;position:absolute;top:0;bottom:0;left:100%;width:14px;cursor:default;touch-action:none}
-  .feat-list-bar i{position:absolute;top:0;left:6px;width:4px;border-radius:2px;background:rgba(235,235,233,.3);transition:background .25s}
+  #s-selected.feat-aligned .feat-list-bar.on{display:block;position:absolute;top:-1px;bottom:-1px;left:calc(100% + 12px);width:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.04);cursor:default;touch-action:none}
+  .feat-list-bar i{position:absolute;top:2px;left:2px;width:4px;border-radius:2px;background:rgba(235,235,233,.4);transition:background .25s}
   .feat-list-bar:hover i,.feat-list-bar.drag i{background:rgba(235,235,233,.6)}
 }
 #s-selected .c-bg::after{content:"";position:absolute;inset:0;z-index:1;background:rgba(0,0,0,.08);pointer-events:none}
@@ -897,6 +897,6 @@ requestAnimationFrame(function(){
   </div>
 </div>
 
-<script src="content.js?v=134" defer></script>
+<script src="content.js?v=135" defer></script>
 </body>
 </html>
