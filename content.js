@@ -555,7 +555,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=142',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=143',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];
@@ -1349,9 +1349,10 @@ document.title=C.brand.title||C.brand.name;
    const on=!!featBox&&total>view+1;
    featBar.classList.toggle('on',on);
    if(!on) return;
-   const h=Math.max(24, view*view/total);
+   const track=featBar.clientHeight-featThumb.offsetTop*2;
+   const h=Math.max(24, track*view/total);
    featThumb.style.height=h+'px';
-   featThumb.style.transform=`translateY(${(view-h)*featList.scrollTop/(total-view)}px)`;
+   featThumb.style.transform=`translateY(${(track-h)*featList.scrollTop/(total-view)}px)`;
  };
  const lockFeatListColumn=()=>{
    const list=document.querySelector('#s-cases');
@@ -1471,9 +1472,10 @@ document.title=C.brand.title||C.brand.name;
    if(e.button!==0) return;
    e.preventDefault();
    const thumbH=featThumb.offsetHeight;
-   const track=featBar.clientHeight-thumbH;
+   const inset=featThumb.offsetTop;
+   const track=featBar.clientHeight-inset*2-thumbH;
    if(track<=0) return;
-   const barTop=featBar.getBoundingClientRect().top;
+   const barTop=featBar.getBoundingClientRect().top+featBar.clientTop+inset;
    const grab=e.target===featThumb?e.clientY-featThumb.getBoundingClientRect().top:thumbH/2;
    const move=ev=>{
      const ratio=Math.min(1,Math.max(0,(ev.clientY-barTop-grab)/track));
