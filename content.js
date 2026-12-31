@@ -561,7 +561,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=150',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=151',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];
