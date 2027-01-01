@@ -927,8 +927,9 @@ async function renderProject() {
     }
     gallery.append(image);
   };
-  // GLOW M: frame 02 plays full width like the main film; frames 03-07 follow in one row.
+  // GLOW M: frames 02 and 04 play full width like the main film; frames 03, 05, 06, and 07 follow in a 2x2 grid.
   const clipGrid=w.id==='design-twentythree';
+  const pendingClips=[];
   const addClip=(item,frame)=>{
     let grid=gallery.querySelector('.v-clip-grid');
     if(!grid){
@@ -964,13 +965,14 @@ async function renderProject() {
     w.mediaOrder.forEach(item=>{
       const frame=frameFromMediaSrc(item.src);
       if(clipGrid&&item.type==='video'&&frame===8) return;
-      if(clipGrid&&item.type==='video'&&frame>=3&&frame<=7){addClip(item,frame);return}
+      if(clipGrid&&item.type==='video'&&(frame===3||frame>=5&&frame<=7)){pendingClips.push([item,frame]);return}
       if(item.type==='video'){
         addVideo(item.src, item.poster, item.title);
-        if(clipGrid&&frame===2) gallery.lastElementChild?.classList.add('v-clip-lead');
+        if(clipGrid&&(frame===2||frame===4)) gallery.lastElementChild?.classList.add('v-clip-lead');
       }
       else addImage(item.src, w.title, item.title);
     });
+    pendingClips.forEach(([item,frame])=>addClip(item,frame));
     if(clipGrid) gallery.dispatchEvent(new Event('clipgridready'));
     return;
   }
