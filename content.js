@@ -561,7 +561,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=152',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=153',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];
@@ -927,11 +927,47 @@ async function renderProject() {
     }
     gallery.append(image);
   };
+  // GLOW M: frames 02-07 play together in one screen below the main film.
+  const clipGrid=w.id==='design-twentythree';
+  const addClip=(item,frame)=>{
+    let grid=gallery.querySelector('.v-clip-grid');
+    if(!grid){
+      grid=document.createElement('div');
+      grid.className='v-clip-grid';
+      gallery.append(grid);
+    }
+    const video=document.createElement('video');
+    video.src='img/'+item.src;
+    video.muted=true;
+    video.defaultMuted=true;
+    video.loop=true;
+    video.playsInline=true;
+    video.preload='auto';
+    video.setAttribute('muted','');
+    video.setAttribute('loop','');
+    video.setAttribute('playsinline','');
+    video.setAttribute('webkit-playsinline','');
+    video.setAttribute('aria-label', `${String(w.title).trim()} ${String(frame).padStart(2,'0')}`);
+    video.onerror=()=>video.remove();
+    video.dataset.want='1';
+    grid.append(video);
+  };
+  if(clipGrid){
+    const clipObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+      const video=entry.target;
+      if(entry.isIntersecting){video.dataset.want='1';video.play().catch(()=>{})}
+      else{delete video.dataset.want;video.pause()}
+    }));
+    gallery.addEventListener('clipgridready',()=>gallery.querySelectorAll('.v-clip-grid video').forEach(video=>clipObserver.observe(video)),{once:true});
+  }
   if(w.mediaOrder&&w.mediaOrder.length){
     w.mediaOrder.forEach(item=>{
+      const frame=frameFromMediaSrc(item.src);
+      if(clipGrid&&item.type==='video'&&frame>=2&&frame<=7){addClip(item,frame);return}
       if(item.type==='video') addVideo(item.src, item.poster, item.title);
       else addImage(item.src, w.title, item.title);
     });
+    if(clipGrid) gallery.dispatchEvent(new Event('clipgridready'));
     return;
   }
   if (w.video) addVideo(w.video, w.poster);
