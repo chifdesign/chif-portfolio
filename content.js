@@ -927,7 +927,7 @@ async function renderProject() {
     }
     gallery.append(image);
   };
-  // GLOW M: frames 02-08 play together in one screen below the main film.
+  // GLOW M: frame 02 plays full width like the main film; frames 03-07 follow in one row.
   const clipGrid=w.id==='design-twentythree';
   const addClip=(item,frame)=>{
     let grid=gallery.querySelector('.v-clip-grid');
@@ -958,13 +958,17 @@ async function renderProject() {
       if(entry.isIntersecting){video.dataset.want='1';video.play().catch(()=>{})}
       else{delete video.dataset.want;video.pause()}
     }));
-    gallery.addEventListener('clipgridready',()=>gallery.querySelectorAll('.v-clip-grid video').forEach(video=>clipObserver.observe(video)),{once:true});
+    gallery.addEventListener('clipgridready',()=>gallery.querySelectorAll('.v-clip-grid video, .v-clip-lead').forEach(video=>clipObserver.observe(video)),{once:true});
   }
   if(w.mediaOrder&&w.mediaOrder.length){
     w.mediaOrder.forEach(item=>{
       const frame=frameFromMediaSrc(item.src);
-      if(clipGrid&&item.type==='video'&&frame>=2&&frame<=8){addClip(item,frame);return}
-      if(item.type==='video') addVideo(item.src, item.poster, item.title);
+      if(clipGrid&&item.type==='video'&&frame===8) return;
+      if(clipGrid&&item.type==='video'&&frame>=3&&frame<=7){addClip(item,frame);return}
+      if(item.type==='video'){
+        addVideo(item.src, item.poster, item.title);
+        if(clipGrid&&frame===2) gallery.lastElementChild?.classList.add('v-clip-lead');
+      }
       else addImage(item.src, w.title, item.title);
     });
     if(clipGrid) gallery.dispatchEvent(new Event('clipgridready'));
