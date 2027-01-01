@@ -561,7 +561,7 @@ function discoverFileWorks(){
     let catalogList=[];
     let catalog=null;
     try{
-      const res=await fetch('img/catalog.json?v=153',{cache:'no-store'});
+      const res=await fetch('img/catalog.json?v=154',{cache:'no-store'});
       if(res.ok){
         catalogList=await res.json();
         if(!Array.isArray(catalogList)) catalogList=[];
@@ -927,7 +927,7 @@ async function renderProject() {
     }
     gallery.append(image);
   };
-  // GLOW M: frames 02-07 play together in one screen below the main film.
+  // GLOW M: frames 02-08 play together in one screen below the main film.
   const clipGrid=w.id==='design-twentythree';
   const addClip=(item,frame)=>{
     let grid=gallery.querySelector('.v-clip-grid');
@@ -963,7 +963,7 @@ async function renderProject() {
   if(w.mediaOrder&&w.mediaOrder.length){
     w.mediaOrder.forEach(item=>{
       const frame=frameFromMediaSrc(item.src);
-      if(clipGrid&&item.type==='video'&&frame>=2&&frame<=7){addClip(item,frame);return}
+      if(clipGrid&&item.type==='video'&&frame>=2&&frame<=8){addClip(item,frame);return}
       if(item.type==='video') addVideo(item.src, item.poster, item.title);
       else addImage(item.src, w.title, item.title);
     });
